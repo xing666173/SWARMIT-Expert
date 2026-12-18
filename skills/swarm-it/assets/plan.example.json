@@ -1,0 +1,46 @@
+{
+  "version": "V1",
+  "goal": "离线计算样本 [2, 8, 2, 4] 的描述统计，交付可复算的 JSON 和核对记录。",
+  "clarifications": [
+    "保留重复值。偶数个数据取排序后中间两项的算术平均作为中位数。",
+    "同题两案独立完成。结果都正确时，优先选择更易复算、依赖更少的实现。"
+  ],
+  "planner": "按可复算性拆分计算、独立手算、逐项核对三项任务。",
+  "requirements": [
+    {"id":"R1","text":"交付 summary.json 及生成它的 compute.py。","acceptance":"JSON 仅有 count、sum、mean、median 四个数值字段，依次等于 4、16、4、3。脚本只用 Python 标准库。"},
+    {"id":"R2","text":"保留独立复算与最终核对证据。","acceptance":"reference.md 展示排序和计算式。verification.md 按字段列出实测值、手算值与结论，并记录所选 JSON 的 SHA-256。"}
+  ],
+  "tasks": [
+    {
+      "id":"P01",
+      "title":"生成统计结果",
+      "requirements":["R1"],
+      "depends":[],
+      "acceptance":"在各自工作目录用 python compute.py 重新生成 summary.json，核验字段和值，两案互不读取。",
+      "variants":[
+        {"id":"A","tool":"Python 3.11+ · statistics、json","reason":"使用标准库的均值和中位数函数，便于检查定义。","checks":["写出 compute.py","生成并核对 JSON"]},
+        {"id":"B","tool":"Python 3.11+ · sorted、sum、json","reason":"直接展示中间两项的选取过程，便于逐步复算。","checks":["写出 compute.py","生成并核对 JSON"]}
+      ]
+    },
+    {
+      "id":"P02",
+      "title":"独立手算对照",
+      "requirements":["R2"],
+      "depends":[],
+      "acceptance":"仅用输入样本，写出 reference.md，包含排序序列、样本数、总和、均值及中位数的推导。",
+      "variants":[
+        {"id":"A","tool":"手算与 Markdown","reason":"独立于两份计算脚本，便于定位共同错误。","checks":["排序与推导","核对重复值"]}
+      ]
+    },
+    {
+      "id":"P03",
+      "title":"逐项核对选定结果",
+      "requirements":["R1","R2"],
+      "depends":["P01","P02"],
+      "acceptance":"只读已采用的 summary.json 和 reference.md，生成 verification.md。四项都应一致，指纹应能从原始 JSON 文件字节复算。",
+      "variants":[
+        {"id":"A","tool":"Python 3.11+ · json、hashlib 与 Markdown","reason":"按字段比较，保留可追溯的原文件指纹。","checks":["比较四项数据","写入核对记录及指纹"]}
+      ]
+    }
+  ]
+}

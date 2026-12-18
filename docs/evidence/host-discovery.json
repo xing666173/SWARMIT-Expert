@@ -1,0 +1,166 @@
+{
+  "at": "2026-12-17T10:11:39.921218+00:00",
+  "python": "3.13.11",
+  "system": "Windows",
+  "host_probe": true,
+  "scope": "Temporary unapproved project. Real CLI, files and loopback HTTP. No model turns or trust changes.",
+  "installed_handlers": 12,
+  "projected": [
+    "findings.md",
+    "progress.md",
+    "subExcel.md",
+    "task_plan.md"
+  ],
+  "plan": "163ff09217a17e2154c24fbba5725944ce93fd47d9d863ac97d4b7fab17c6380",
+  "viewer_phases": [
+    "intake",
+    "draft",
+    "cancelled"
+  ],
+  "rows": 4,
+  "registration": {
+    "ok": false,
+    "skill": true,
+    "hooks": {
+      "SessionStart": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "UserPromptSubmit": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "PreToolUse": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "PermissionRequest": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "PostToolUse": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "PreCompact": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "PostCompact": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "SubagentStart": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "SubagentStop": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "Stop": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "Interrupt": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      },
+      "SessionEnd": {
+        "ok": false,
+        "matches": false,
+        "enabled": false,
+        "hash": null,
+        "count": 0,
+        "trust": "unknown",
+        "source": "unknown"
+      }
+    },
+    "errors": [
+      "核查项目信任、hooks 开关、定义、来源和 /hooks 逐项审阅状态"
+    ],
+    "version": "0.178.0-alpha.5",
+    "warnings": 0
+  },
+  "gate_issues": [
+    "核查项目信任、hooks 开关、定义、来源和 /hooks 逐项审阅状态",
+    "宿主未核实全部 SWARM_IT hooks 和 Skill",
+    "等待当前主会话近期四文件回读 · PreToolUse",
+    "等待当前主会话近期四文件回读 · PostToolUse",
+    "用户尚未确认当前方案",
+    "请先用 capacity 登记实际可用容量",
+    "请核实本会话当前持久模式并记录依据"
+  ],
+  "not_observed": [
+    "SessionStart",
+    "UserPromptSubmit",
+    "PreToolUse",
+    "PermissionRequest",
+    "PostToolUse",
+    "PreCompact",
+    "PostCompact",
+    "SubagentStart",
+    "SubagentStop",
+    "Stop",
+    "Interrupt",
+    "SessionEnd"
+  ],
+  "denied_reservation": true,
+  "records_retained": true,
+  "ok": true
+}

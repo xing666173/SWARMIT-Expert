@@ -1,0 +1,167 @@
+[
+  {
+    "at": "2026-12-17T09:48:18.510+00:00",
+    "name": "discovery",
+    "matches": 1,
+    "scope": "repo"
+  },
+  {
+    "at": "2026-12-17T09:48:18.510+00:00",
+    "name": "explicit-skill",
+    "sha256": "513ef3555036fa2f6e63ae439b2fe2424a01a64f1fd24461b25f24a3d2cf6a57",
+    "instructions_only": true
+  },
+  {
+    "at": "2026-12-17T09:48:18.673+00:00",
+    "name": "session",
+    "thread": "63aac48c3a76",
+    "model": "gpt-6.3-astra"
+  },
+  {
+    "at": "2026-12-17T09:48:18.673+00:00",
+    "name": "thread/started",
+    "thread": "63aac48c3a76",
+    "status": null,
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T09:48:18.673+00:00",
+    "name": "hook-registration",
+    "project_count": 0,
+    "trusted": 0
+  },
+  {
+    "at": "2026-12-17T09:48:18.690+00:00",
+    "name": "turn/started",
+    "thread": "63aac48c3a76",
+    "status": "inProgress",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T09:48:23.723+00:00",
+    "name": "hook/completed",
+    "event": "sessionStart",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:48:24.521+00:00",
+    "name": "hook/completed",
+    "event": "userPromptSubmit",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:48:24.521+00:00",
+    "name": "item/started",
+    "item": "userMessage",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:24.521+00:00",
+    "name": "item/completed",
+    "item": "userMessage",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:27.125+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:28.629+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:28.858+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "63aac48c3a76",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T09:48:29.535+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "63aac48c3a76",
+    "chars": 43
+  },
+  {
+    "at": "2026-12-17T09:48:29.535+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:41.120+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:41.235+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:45.826+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "63aac48c3a76"
+  },
+  {
+    "at": "2026-12-17T09:48:45.832+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "63aac48c3a76",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T09:48:50.793+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "63aac48c3a76",
+    "chars": 534
+  },
+  {
+    "at": "2026-12-17T09:48:51.660+00:00",
+    "name": "hook/completed",
+    "event": "stop",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:48:51.660+00:00",
+    "name": "turn/completed",
+    "thread": "63aac48c3a76",
+    "status": "completed",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T09:48:51.660+00:00",
+    "name": "skill-response",
+    "mentions_workflow": true,
+    "mentions_trust": true,
+    "mentions_persistent": true,
+    "mentions_confirmation": true
+  }
+]

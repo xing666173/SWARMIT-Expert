@@ -1,0 +1,202 @@
+SWARM_IT 0.1.0 — Windows regression report · 2026-12-17
+SWARM_IT_TEST_CODEX=1  SWARM_IT_TEST_HOOK_REPLAY=1
+Optional checks include real App Server discovery and real project command execution with synthetic hook input.
+No model calls, new trust grants, or proof of real SWARM_IT hook invocation in this suite.
+
+CPython 3.13.11, parent Python process only
+python -B -X utf8 -m coverage run --source=skills/swarm-it/scripts -m unittest discover -s tests -v
+test_bad_merge_input_does_not_roll_back_an_independent_dispatch (test_adversarial.RecoveryWindows.test_bad_merge_input_does_not_roll_back_an_independent_dispatch) ... ok
+test_cancel_requires_per_worker_evidence_without_faking_receipts (test_adversarial.RecoveryWindows.test_cancel_requires_per_worker_evidence_without_faking_receipts) ... ok
+test_delayed_previous_stop_does_not_complete_a_followup (test_adversarial.RecoveryWindows.test_delayed_previous_stop_does_not_complete_a_followup) ... ok
+test_drift_in_archived_merge_source_blocks_downstream_dispatch (test_adversarial.RecoveryWindows.test_drift_in_archived_merge_source_blocks_downstream_dispatch) ... ok
+test_failed_candidate_needs_a_stop_receipt_before_delivery (test_adversarial.RecoveryWindows.test_failed_candidate_needs_a_stop_receipt_before_delivery) ... ok
+test_failed_source_retires_unstarted_merge_without_blocking_retry (test_adversarial.RecoveryWindows.test_failed_source_retires_unstarted_merge_without_blocking_retry) ... ok
+test_held_worker_must_stop_before_archiving_plan (test_adversarial.RecoveryWindows.test_held_worker_must_stop_before_archiving_plan) ... ok
+test_interrupted_compaction_can_retry_on_same_thread (test_adversarial.RecoveryWindows.test_interrupted_compaction_can_retry_on_same_thread) ... ok
+test_interrupted_compaction_needs_new_owner_and_fresh_evidence (test_adversarial.RecoveryWindows.test_interrupted_compaction_needs_new_owner_and_fresh_evidence) ... ok
+test_interrupted_delivery_is_hidden_until_all_projections_are_current (test_adversarial.RecoveryWindows.test_interrupted_delivery_is_hidden_until_all_projections_are_current) ... ok
+test_pause_in_launch_window_separates_uncertain_from_unused_slots (test_adversarial.RecoveryWindows.test_pause_in_launch_window_separates_uncertain_from_unused_slots) ... ok
+test_stopped_planned_candidate_requires_a_new_round (test_adversarial.RecoveryWindows.test_stopped_planned_candidate_requires_a_new_round) ... ok
+test_stopped_worker_can_be_replaced_but_not_reused_without_receipt (test_adversarial.RecoveryWindows.test_stopped_worker_can_be_replaced_but_not_reused_without_receipt) ... ok
+test_stopping_inflight_merge_retires_it_when_its_source_failed (test_adversarial.RecoveryWindows.test_stopping_inflight_merge_retires_it_when_its_source_failed) ... ok
+test_unbind_and_rebind_cannot_clear_same_thread_compaction_gap (test_adversarial.RecoveryWindows.test_unbind_and_rebind_cannot_clear_same_thread_compaction_gap) ... ok
+test_unreviewed_submission_cannot_lose_stop_by_revision_cancel_or_reuse (test_adversarial.RecoveryWindows.test_unreviewed_submission_cannot_lose_stop_by_revision_cancel_or_reuse) ... ok
+test_concurrent_start_only_one_process_owns_marker (test_board.LifecycleTests.test_concurrent_start_only_one_process_owns_marker) ... ok
+test_crash_releases_lock_and_backup_preserves_old_marker (test_board.LifecycleTests.test_crash_releases_lock_and_backup_preserves_old_marker) ... ok
+test_directory_and_hard_links_are_not_opened_as_files (test_board.LifecycleTests.test_directory_and_hard_links_are_not_opened_as_files) ... ok
+test_real_cli_simultaneous_start_and_restart (test_board.LifecycleTests.test_real_cli_simultaneous_start_and_restart) ... ok
+test_transient_sharing_failure_rechecks_token_before_retry (test_board.LifecycleTests.test_transient_sharing_failure_rechecks_token_before_retry) ... ok
+test_unrelated_marker_or_log_is_preserved (test_board.LifecycleTests.test_unrelated_marker_or_log_is_preserved) ... ok
+test_assets_and_headers (test_board.ViewerTests.test_assets_and_headers) ... ok
+test_explicit_port_is_exclusive (test_board.ViewerTests.test_explicit_port_is_exclusive) ... ok
+test_fresh_snapshots_and_error_redaction (test_board.ViewerTests.test_fresh_snapshots_and_error_redaction) ... ok
+test_host_origin_and_opening_navigation (test_board.ViewerTests.test_host_origin_and_opening_navigation) ... ok
+test_loopback_read_only_and_opaque_per_start_url (test_board.ViewerTests.test_loopback_read_only_and_opaque_per_start_url) ... ok
+test_cancel_is_terminal_preserves_history_and_requires_restore (test_controls.Controls.test_cancel_is_terminal_preserves_history_and_requires_restore) ... ok
+test_compaction_denies_already_reserved_dispatch (test_controls.Controls.test_compaction_denies_already_reserved_dispatch) ... ok
+test_crlf_plan_confirmation_checks_exact_bytes (test_controls.Controls.test_crlf_plan_confirmation_checks_exact_bytes) ... ok
+test_cutover_rejects_an_old_child_despite_matching_subject (test_controls.Controls.test_cutover_rejects_an_old_child_despite_matching_subject) ... ok
+test_duplicate_json_field_rejected_before_confirm (test_controls.Controls.test_duplicate_json_field_rejected_before_confirm) ... ok
+test_first_binding_of_unconfirmed_terminal_draft_preserves_fingerprint (test_controls.Controls.test_first_binding_of_unconfirmed_terminal_draft_preserves_fingerprint) ... ok
+test_hook_failure_survives_repair_and_forces_fresh_receipts (test_controls.Controls.test_hook_failure_survives_repair_and_forces_fresh_receipts) ... ok
+test_intake_records_before_planning_and_remains_non_dispatchable (test_controls.Controls.test_intake_records_before_planning_and_remains_non_dispatchable) ... ok
+test_local_execution_cannot_replace_a_native_launch (test_controls.Controls.test_local_execution_cannot_replace_a_native_launch) ... ok
+test_local_strict_chain_delivers_without_child_stops (test_controls.Controls.test_local_strict_chain_delivers_without_child_stops) ... ok
+test_long_row_ids_do_not_truncate_json_or_inject_report_content (test_controls.Controls.test_long_row_ids_do_not_truncate_json_or_inject_report_content) ... ok
+test_missing_precompact_cannot_be_replaced_by_a_late_session_start (test_controls.Controls.test_missing_precompact_cannot_be_replaced_by_a_late_session_start) ... ok
+test_multiple_corrections_and_bounded_subexcel_readback (test_controls.Controls.test_multiple_corrections_and_bounded_subexcel_readback) ... ok
+test_no_serial_shortcut_for_independent_routes (test_controls.Controls.test_no_serial_shortcut_for_independent_routes) ... ok
+test_no_tool_permit_no_fresh_worker (test_controls.Controls.test_no_tool_permit_no_fresh_worker) ... ok
+test_postcompact_alone_requires_a_successful_readback (test_controls.Controls.test_postcompact_alone_requires_a_successful_readback) ... ok
+test_pre_dispatch_source_drift_and_rejection (test_controls.Controls.test_pre_dispatch_source_drift_and_rejection) ... ok
+test_reverse_launch_registration_consumes_exactly_one_permit (test_controls.Controls.test_reverse_launch_registration_consumes_exactly_one_permit) ... ok
+test_reversed_json_order_is_still_a_strict_chain (test_controls.Controls.test_reversed_json_order_is_still_a_strict_chain) ... ok
+test_serial_shortcut_rejected_for_branch_even_if_only_one_root (test_controls.Controls.test_serial_shortcut_rejected_for_branch_even_if_only_one_root) ... ok
+test_bad_graph_fails_before_render (test_diagram.DiagramTests.test_bad_graph_fails_before_render) ... ok
+test_dag_order_routes_and_cross_rank_dependencies (test_diagram.DiagramTests.test_dag_order_routes_and_cross_rank_dependencies) ... ok
+test_separate_lanes_and_full_titles_for_wide_graphs (test_diagram.DiagramTests.test_separate_lanes_and_full_titles_for_wide_graphs) ... ok
+test_untrusted_values_cannot_execute_or_assert_approval (test_diagram.DiagramTests.test_untrusted_values_cannot_execute_or_assert_approval) ... ok
+test_command_and_required_binary_are_probed_without_execution (test_discovery.DiscoveryTests.test_command_and_required_binary_are_probed_without_execution) ... ok
+test_default_project_search_and_bounded_manifest (test_discovery.DiscoveryTests.test_default_project_search_and_bounded_manifest) ... ok
+test_denies_traversal_and_bad_manifests (test_discovery.DiscoveryTests.test_denies_traversal_and_bad_manifests) ... ok
+test_diagram_fallback_and_bad_inputs (test_discovery.DiscoveryTests.test_diagram_fallback_and_bad_inputs) ... ok
+test_exact_names_are_distinct_from_alternatives (test_discovery.DiscoveryTests.test_exact_names_are_distinct_from_alternatives) ... ok
+test_folded_compatibility_comments_and_private_values (test_discovery.DiscoveryTests.test_folded_compatibility_comments_and_private_values) ... ok
+test_link_cannot_escape_search (test_discovery.DiscoveryTests.test_link_cannot_escape_search) ... ok
+test_plan_has_planners_but_task_is_specific (test_discovery.DiscoveryTests.test_plan_has_planners_but_task_is_specific) ... ok
+test_plugin_and_duplicate_name_with_secrets (test_discovery.DiscoveryTests.test_plugin_and_duplicate_name_with_secrets) ... ok
+test_policy_and_mcp (test_discovery.DiscoveryTests.test_policy_and_mcp) ... ok
+test_web_and_modeling_alternatives_keep_host_dependencies_unknown (test_discovery.DiscoveryTests.test_web_and_modeling_alternatives_keep_host_dependencies_unknown) ... ok
+test_archived_copy_and_offline_cli (test_evidence.EvidenceTests.test_archived_copy_and_offline_cli) ... ok
+test_browser_skipped_state_or_second_navigation (test_evidence.EvidenceTests.test_browser_skipped_state_or_second_navigation) ... ok
+test_duplicate_keys_and_unexamined_metadata (test_evidence.EvidenceTests.test_duplicate_keys_and_unexamined_metadata) ... ok
+test_followup_compaction_and_recall (test_evidence.EvidenceTests.test_followup_compaction_and_recall) ... ok
+test_interruption_and_cold_resume (test_evidence.EvidenceTests.test_interruption_and_cold_resume) ... ok
+test_missing_and_modified_artifacts_in_all_groups (test_evidence.EvidenceTests.test_missing_and_modified_artifacts_in_all_groups) ... ok
+test_parallelism_and_target_of_interaction (test_evidence.EvidenceTests.test_parallelism_and_target_of_interaction) ... ok
+test_reassignment_drift_and_gate_boundary (test_evidence.EvidenceTests.test_reassignment_drift_and_gate_boundary) ... ok
+test_unlisted_file_and_unsafe_manifest_path (test_evidence.EvidenceTests.test_unlisted_file_and_unsafe_manifest_path) ... ok
+test_view_real_http_only_checked_snapshot_until_interrupt (test_evidence.EvidenceTests.test_view_real_http_only_checked_snapshot_until_interrupt) ... ok
+test_view_requires_verified_default_and_exclusive_mode (test_evidence.EvidenceTests.test_view_requires_verified_default_and_exclusive_mode) ... ok
+test_real_codex_untrusted_profile (test_hooks.CodexDiscoveryIntegration.test_real_codex_untrusted_profile)
+No credentials, no trust edits, no model. Test the installed CLI parser. ... ok
+test_drift_and_wrong_source_fail_closed (test_hooks.CodexProtocolTests.test_drift_and_wrong_source_fail_closed) ... ok
+test_handshake_has_no_write_or_approval_rpc (test_hooks.CodexProtocolTests.test_handshake_has_no_write_or_approval_rpc) ... ok
+test_reports_host_version_not_probe_version (test_hooks.CodexProtocolTests.test_reports_host_version_not_probe_version) ... ok
+test_skill_missing_disabled_shadowed_or_wrong_scope (test_hooks.CodexProtocolTests.test_skill_missing_disabled_shadowed_or_wrong_scope) ... ok
+test_synthetic_catalog_and_exact_match (test_hooks.CodexProtocolTests.test_synthetic_catalog_and_exact_match) ... ok
+test_dispatch_failure_denies_without_disclosing_secrets (test_hooks.HookTests.test_dispatch_failure_denies_without_disclosing_secrets) ... ok
+test_event_allowlist_and_context_wire_shape (test_hooks.HookTests.test_event_allowlist_and_context_wire_shape) ... ok
+test_ignores_foreign_or_unbound_run_and_rejects_corrupt_metadata (test_hooks.HookTests.test_ignores_foreign_or_unbound_run_and_rejects_corrupt_metadata) ... ok
+test_merge_preserves_other_hooks_and_trust_indices (test_hooks.HookTests.test_merge_preserves_other_hooks_and_trust_indices) ... ok
+test_refuses_directory_links_inside_script_tree (test_hooks.HookTests.test_refuses_directory_links_inside_script_tree) ... ok
+test_rejects_conflicts_without_mutating (test_hooks.HookTests.test_rejects_conflicts_without_mutating) ... ok
+test_shell_replay_rejects_changed_package_before_entrypoint (test_hooks.HookTests.test_shell_replay_rejects_changed_package_before_entrypoint) ... ok
+test_existing_skill_or_json_ambiguity_never_overwritten (test_install.InstallTests.test_existing_skill_or_json_ambiguity_never_overwritten) ... ok
+test_explicit_merge_and_byte_for_byte_rollback (test_install.InstallTests.test_explicit_merge_and_byte_for_byte_rollback) ... ok
+test_interrupted_uninstall_continues_from_retained_manifest (test_install.InstallTests.test_interrupted_uninstall_continues_from_retained_manifest) ... ok
+test_interrupted_update_after_config_write_can_be_recovered (test_install.InstallTests.test_interrupted_update_after_config_write_can_be_recovered) ... ok
+test_io_failure_rolls_back_new_files_and_unchanged_config (test_install.InstallTests.test_io_failure_rolls_back_new_files_and_unchanged_config) ... ok
+test_linked_config_or_package_rejected (test_install.InstallTests.test_linked_config_or_package_rejected) ... ok
+test_preview_install_repeat_uninstall (test_install.InstallTests.test_preview_install_repeat_uninstall) ... ok
+test_unexpected_aliases_and_home_rejected (test_install.InstallTests.test_unexpected_aliases_and_home_rejected) ... ok
+test_uninstall_checks_all_files_before_any_write (test_install.InstallTests.test_uninstall_checks_all_files_before_any_write) ... ok
+test_12_configured_commands_with_synthetic_events (test_install.InstalledPackageTest.test_12_configured_commands_with_synthetic_events)
+Real package/shell/ledger. All event inputs are synthetic, outside Codex. ... ok
+test_real_installed_cli_and_guarded_command (test_install.InstalledPackageTest.test_real_installed_cli_and_guarded_command) ... ok
+test_bad_report_does_not_mutate_checkpoints_or_evidence (test_model.LifecycleTests.test_bad_report_does_not_mutate_checkpoints_or_evidence) ... ok
+test_corrections_require_individual_ack_and_review (test_model.LifecycleTests.test_corrections_require_individual_ack_and_review) ... ok
+test_fair_capacity_and_dependency_selection (test_model.LifecycleTests.test_fair_capacity_and_dependency_selection) ... ok
+test_hold_preserves_pending_correction (test_model.LifecycleTests.test_hold_preserves_pending_correction) ... ok
+test_no_duplicate_worker_or_subject (test_model.LifecycleTests.test_no_duplicate_worker_or_subject) ... ok
+test_no_unreviewed_reactivation_or_false_positive (test_model.LifecycleTests.test_no_unreviewed_reactivation_or_false_positive) ... ok
+test_pause_releases_reservation_and_waits_for_registered_workers (test_model.LifecycleTests.test_pause_releases_reservation_and_waits_for_registered_workers) ... ok
+test_capacity_and_staleness_constraints (test_model.PlanTests.test_capacity_and_staleness_constraints) ... ok
+test_example_and_invalid_fields (test_model.PlanTests.test_example_and_invalid_fields) ... ok
+test_no_auto_confirmation_or_mutable_alias (test_model.PlanTests.test_no_auto_confirmation_or_mutable_alias) ... ok
+test_revise_requires_safe_point_and_fresh_confirmation (test_model.PlanTests.test_revise_requires_safe_point_and_fresh_confirmation) ... ok
+test_checksum_and_current_source_are_both_required (test_package.PackageTests.test_checksum_and_current_source_are_both_required) ... ok
+test_extracted_cli_rebuild_install_and_uninstall (test_package.PackageTests.test_extracted_cli_rebuild_install_and_uninstall) ... ok
+test_failed_checksum_update_preserves_previous_release (test_package.PackageTests.test_failed_checksum_update_preserves_previous_release) ... ok
+test_file_aliases_and_output_directory_links_are_refused (test_package.PackageTests.test_file_aliases_and_output_directory_links_are_refused) ... ok
+test_manifest_cannot_add_paths_and_tampering_fails_before_publication (test_package.PackageTests.test_manifest_cannot_add_paths_and_tampering_fails_before_publication) ... ok
+test_reproducible_whitelist_and_utf8 (test_package.PackageTests.test_reproducible_whitelist_and_utf8) ... ok
+test_assembly_resets_acceptance_and_detects_changes (test_quality.QualityTests.test_assembly_resets_acceptance_and_detects_changes) ... ok
+test_hash_drift_before_selection_can_be_reviewed_and_retried (test_quality.QualityTests.test_hash_drift_before_selection_can_be_reviewed_and_retried) ... ok
+test_manifest_rejects_traversal_duplicates_and_changed_source (test_quality.QualityTests.test_manifest_rejects_traversal_duplicates_and_changed_source) ... ok
+test_merge_is_a_distinct_candidate_with_its_own_review (test_quality.QualityTests.test_merge_is_a_distinct_candidate_with_its_own_review) ... ok
+test_partial_rework_preserves_unrelated_and_blocks_busy_downstream (test_quality.QualityTests.test_partial_rework_preserves_unrelated_and_blocks_busy_downstream) ... ok
+test_rejected_merged_version_preserves_best_individual (test_quality.QualityTests.test_rejected_merged_version_preserves_best_individual) ... ok
+test_rework_after_integration_invalidates_transitive_dependents (test_quality.QualityTests.test_rework_after_integration_invalidates_transitive_dependents) ... ok
+test_wait_for_all_reviews_select_one_archive_other (test_quality.QualityTests.test_wait_for_all_reviews_select_one_archive_other) ... ok
+test_all_mixed_callback_orderings (test_reuse.InterleavingTests.test_all_mixed_callback_orderings)
+See docs/research/hooks.md §5. Host, clock ordering, storage and board are simulated. ... ok
+test_followup_permit_cannot_authorize_first_launch (test_reuse.ReuseTests.test_followup_permit_cannot_authorize_first_launch) ... ok
+test_new_worker_registers_before_reuse (test_reuse.ReuseTests.test_new_worker_registers_before_reuse) ... ok
+test_no_reuse_when_every_slot_already_issued_for_spawn (test_reuse.ReuseTests.test_no_reuse_when_every_slot_already_issued_for_spawn) ... ok
+test_reuse_registers_after_new_thread_event (test_reuse.ReuseTests.test_reuse_registers_after_new_thread_event) ... ok
+test_reuse_registers_before_new_thread_event (test_reuse.ReuseTests.test_reuse_registers_before_new_thread_event) ... ok
+test_v2_reverse_registration_keeps_each_dispatch_sequence (test_reuse.ReuseTests.test_v2_reverse_registration_keeps_each_dispatch_sequence) ... ok
+test_compaction_checkpoint_and_interruption (test_runtime.Workflow.test_compaction_checkpoint_and_interruption) ... ok
+test_controlled_worker_and_stale_round (test_runtime.Workflow.test_controlled_worker_and_stale_round) ... ok
+test_no_approval_missing_signal_blocked_and_stale (test_runtime.Workflow.test_no_approval_missing_signal_blocked_and_stale) ... ok
+test_real_disk_http_simulated_host_all_gates (test_runtime.Workflow.test_real_disk_http_simulated_host_all_gates) ... ok
+test_rebind_with_damaged_projection_preserves_stop_receipt (test_runtime.Workflow.test_rebind_with_damaged_projection_preserves_stop_receipt) ... ok
+test_receipt_is_not_authorization (test_runtime.Workflow.test_receipt_is_not_authorization) ... ok
+test_reservation_guard_review_and_duplicate (test_runtime.Workflow.test_reservation_guard_review_and_duplicate) ... ok
+test_revise_rejects_old_fingerprint_and_keeps_history (test_runtime.Workflow.test_revise_rejects_old_fingerprint_and_keeps_history) ... ok
+test_process_contention_cannot_double_reserve_or_exceed_capacity (test_scheduling.SchedulingTests.test_process_contention_cannot_double_reserve_or_exceed_capacity) ... ok
+test_refill_covers_third_task_before_second_variant (test_scheduling.SchedulingTests.test_refill_covers_third_task_before_second_variant) ... ok
+test_seeded_random_dags_capacity_retry_and_partial_rework (test_scheduling.SchedulingTests.test_seeded_random_dags_capacity_retry_and_partial_rework) ... ok
+test_bad_checksum_does_not_replace_projections (test_store.StoreTests.test_bad_checksum_does_not_replace_projections) ... ok
+test_clean_conflict_preserves_manual_bytes_and_recovers (test_store.StoreTests.test_clean_conflict_preserves_manual_bytes_and_recovers) ... ok
+test_concurrent_checked_processes (test_store.StoreTests.test_concurrent_checked_processes) ... ok
+test_dirty_external_edit_is_backed_up_before_replay (test_store.StoreTests.test_dirty_external_edit_is_backed_up_before_replay) ... ok
+test_exception_rolls_back_database_and_projection (test_store.StoreTests.test_exception_rolls_back_database_and_projection) ... ok
+test_exit_mid_projection_recovers_exact_committed_state (test_store.StoreTests.test_exit_mid_projection_recovers_exact_committed_state) ... ok
+test_hardlinked_projection_and_database_refused (test_store.StoreTests.test_hardlinked_projection_and_database_refused) ... ok
+test_owner_and_run_name_are_unique (test_store.StoreTests.test_owner_and_run_name_are_unique) ... ok
+test_owner_transfer_restores_projection_and_retains_historical_stop (test_store.StoreTests.test_owner_transfer_restores_projection_and_retains_historical_stop) ... ok
+test_redirected_backup_directory_is_refused (test_store.StoreTests.test_redirected_backup_directory_is_refused) ... ok
+test_repair_after_each_missing_record_and_all_four (test_store.StoreTests.test_repair_after_each_missing_record_and_all_four) ... ok
+test_utf8_pipes_markup_and_multiline_reports (test_store.StoreTests.test_utf8_pipes_markup_and_multiline_reports) ... ok
+
+----------------------------------------------------------------------
+Ran 152 tests in 110.619s
+
+OK
+
+python -B -X utf8 -m coverage report
+Name                                             Stmts   Miss  Cover
+--------------------------------------------------------------------
+skills\swarm-it\scripts\swarm.py                   109     22    80%
+skills\swarm-it\scripts\swarm_it\__init__.py         1      0   100%
+skills\swarm-it\scripts\swarm_it\board.py          220     45    80%
+skills\swarm-it\scripts\swarm_it\codex.py          124     18    85%
+skills\swarm-it\scripts\swarm_it\common.py          70      4    94%
+skills\swarm-it\scripts\swarm_it\controller.py     219     12    95%
+skills\swarm-it\scripts\swarm_it\diagram.py        104      0   100%
+skills\swarm-it\scripts\swarm_it\discovery.py      236     18    92%
+skills\swarm-it\scripts\swarm_it\hooks.py          123      7    94%
+skills\swarm-it\scripts\swarm_it\model.py          309      3    99%
+skills\swarm-it\scripts\swarm_it\quality.py        181      0   100%
+skills\swarm-it\scripts\swarm_it\records.py         57      0   100%
+skills\swarm-it\scripts\swarm_it\runtime.py        274     10    96%
+skills\swarm-it\scripts\swarm_it\store.py          213      5    98%
+--------------------------------------------------------------------
+TOTAL                                             2240    144    94%
+
+CPython 3.11.8 and 3.14.9 (summaries)
+python -I -S -B -X utf8 -m unittest discover -s tests -v
+
+3.11.8
+----------------------------------------------------------------------
+Ran 152 tests in 105.126s
+
+OK
+
+3.14.9
+----------------------------------------------------------------------
+Ran 152 tests in 103.743s
+
+OK

@@ -1,0 +1,12 @@
+.lab/
+.planning/
+.swarm-it/
+try-*/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+.swarm-it-user/
