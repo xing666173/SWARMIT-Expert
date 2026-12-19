@@ -23,9 +23,9 @@ class UserScope(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name).resolve()
-        self.home = self.base / "用户 Home"
+        self.home = self.base / "user Home"
         self.home.mkdir()
-        self.root = self.base / "无项目 工作文件夹"
+        self.root = self.base / "no project working folder"
         self.root.mkdir()
         user.run(self.home, apply=True)
         self.script = hooks.user_entry(self.home)
@@ -91,18 +91,21 @@ class UserScope(unittest.TestCase):
         return json.loads(p.stdout)
 
     def begin(self, **kwargs):
-        return self.call("intake", "--goal", "隔离测试", **kwargs)
+        return self.call("intake", "--goal", "isolated test", **kwargs)
 
     def test_user_hook_does_nothing_until_explicit_request_or_binding(self):
         self.assertEqual(self.event("PreCompact", actual=True), {})
-        for prompt in ("plain", "问一下 $swarm-it", "$swarm-it-more", "[$swarm-it](project/SKILL.md)"):
+        for prompt in ("plain", "ask $swarm-it", "$swarm-it-more", "[$swarm-it](project/SKILL.md)"):
             self.assertEqual(self.event("UserPromptSubmit", prompt=prompt), {})
-        out = self.event("UserPromptSubmit", prompt="$swarm-it 秘密样本", actual=True)
+        out = self.event("UserPromptSubmit", prompt="$swarm-it secret sample", actual=True)
         message = out["hookSpecificOutput"]["additionalContext"]
-        self.assertIn("已绑定任务、已选路径或已加载正文时沿用原入口", message)
-        self.assertIn("仅在均不存在时读取用户版", message)
+        self.assertIn(
+            "Keep the current entry point if the run is bound, a path was selected, or the skill instructions are loaded",
+            message,
+        )
+        self.assertIn("Otherwise, read the entire user skill", message)
         self.assertIn(str(self.script.parent.parent / "SKILL.md"), message)
-        self.assertNotIn("秘密样本", message)
+        self.assertNotIn("secret sample", message)
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_broken_unrelated_ledger_never_blocks_foreign_session(self):
@@ -140,10 +143,10 @@ class UserScope(unittest.TestCase):
         recs = self.call("receipts")
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0]["subject"], principal("child")[:16])
-        self.assertIn("上级", self.begin(cwd=child, expect=2)["error"])
+        self.assertIn("parent", self.begin(cwd=child, expect=2)["error"])
 
     def test_two_workspaces_same_run_id_and_concurrent_writers(self):
-        other = self.base / "Git 项目"
+        other = self.base / "Git project"
         other.mkdir()
         (other / ".git").mkdir()
         self.begin()
@@ -196,10 +199,10 @@ class UserScope(unittest.TestCase):
         user.installer.run(self.root, apply=True)
         local = hooks.entrypoint(self.root)
         self.begin(session="A")
-        self.assertIn("另一", self.begin(session="A", script=local, expect=2)["error"])
+        self.assertIn("another", self.begin(session="A", script=local, expect=2)["error"])
         self.call("unbind")
         self.begin(session="A", script=local)
-        self.assertIn("另一", self.call("bind", "--evidence", "fixture", expect=2)["error"])
+        self.assertIn("another", self.call("bind", "--evidence", "fixture", expect=2)["error"])
         self.assertEqual(self.event(), {})
 
     def test_old_version_binds_after_user_version(self):
@@ -294,7 +297,7 @@ class UserScope(unittest.TestCase):
                 return original(root, relative)
 
             with patch.dict(os.environ, self.env), patch.object(user_routes, "safe", inaccessible):
-                with self.assertRaisesRegex(ValueError, "索引损坏"):
+                with self.assertRaisesRegex(ValueError, "index is corrupt"):
                     user_routes.route(self.root, principal("A"))
                 self.assertIsNone(user_routes.route(self.root, principal("unrelated")))
 

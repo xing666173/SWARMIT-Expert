@@ -51,18 +51,18 @@ class ReconcileTests(unittest.TestCase):
         def advice(key):
             return next(p["action"] for p in self.cmd("watch")["checks"] if p.get("key") == key)
 
-        self.assertIn("登记同批有效线程", advice(editor))
+        self.assertIn("register the other valid threads", advice(editor))
         self.fire("Interrupt")
         self.assertEqual(self.cmd("status")["phase"], "paused")
-        self.assertNotIn("登记同批有效线程", advice(editor))
+        self.assertNotIn("register the other valid threads", advice(editor))
         for key in (editor, other):
             self.assertIn("stop", advice(key))
-            self.assertIn("恢复", advice(key))
-        self.assertNotIn("重新派工", self.wave.view()[editor]["next"])
+            self.assertIn("before resuming", advice(key))
+        self.assertNotIn("redispatch", self.wave.view()[editor]["next"])
         flow.credentials()
-        self.reject((other, other), reason="已暂停派工")
+        self.reject((other, other), reason="Dispatch is paused")
         for key in (other, editor):
-            with self.assertRaisesRegex(common.SwarmError, "核实停止"):
+            with self.assertRaisesRegex(common.SwarmError, "verify that work has stopped"):
                 self.cmd("resume", "--evidence", "still waiting")
             self.fire("SubagentStop", child=key)
             self.cmd("stop", key, "--reason", "verified interrupted worker")
@@ -80,13 +80,13 @@ class ReconcileTests(unittest.TestCase):
         def advice():
             return next(p["action"] for p in self.cmd("watch")["checks"] if p.get("key") == key)
 
-        self.assertRegex(advice(), "stop.*恢复后.*retry")
+        self.assertRegex(advice(), "stop.*After resuming.*retry")
         self.cmd("stop", key, "--reason", "verified interrupted worker")
-        self.assertRegex(advice(), "检查.*恢复后.*改派")
-        with self.assertRaisesRegex(common.SwarmError, "先恢复"):
+        self.assertRegex(advice(), "Inspect.*reassign.*after resuming")
+        with self.assertRaisesRegex(common.SwarmError, "Resume"):
             self.cmd("retry", key, "--reason", "too soon")
         self.cmd("resume", "--evidence", "verified late checkpoint")
-        self.assertNotIn("恢复后", advice())
+        self.assertNotIn("after resuming", advice())
         new = self.cmd("retry", key, "--reason", "new worker")["key"]
         self.assertIn(new, self.cmd("watch")["ready"])
 
@@ -118,12 +118,12 @@ class ReconcileTests(unittest.TestCase):
         previous = self.cmd("watch")["checks"]
         self.cmd("pause", "--reason", "verify before continuing")
         actions = {p.get("key", p.get("task")): p["action"] for p in self.cmd("watch")["checks"]}
-        self.assertRegex(actions["P01-A-1"], "检查.*恢复后.*择优")
-        self.assertRegex(actions["P01"], "恢复后.*选择")
-        self.assertRegex(actions[key], "恢复后.*复验")
+        self.assertRegex(actions["P01-A-1"], "Inspect.*select a candidate.*after resuming")
+        self.assertRegex(actions["P01"], "Select.*after resuming")
+        self.assertRegex(actions[key], "Review.*after resuming")
         self.cmd("audit", key, "--evidence", "verified draft during pause")
         output.write_bytes(b"later change")
-        self.assertRegex(str(self.cmd("watch")["checks"]), "人工核验.*恢复后.*修正")
+        self.assertRegex(str(self.cmd("watch")["checks"]), "Verify manually.*fix.*after resuming")
         output.write_bytes(b"draft")
         self.cmd("resume", "--evidence", "verified")
         self.assertEqual(self.cmd("watch")["checks"], previous)
@@ -176,7 +176,7 @@ class ReconcileTests(unittest.TestCase):
         self.fire("PreToolUse", tool_name="collaboration.send_message")
         self.cmd("capacity", 1, "--evidence", "only explicit permits are in flight")
         self.reject((target, worker), reason="--via-followup")
-        self.reject((target, worker), flags=("--via-message",), reason="超额")
+        self.reject((target, worker), flags=("--via-message",), reason="Over capacity")
         self.wave.batch((target, worker), flags=("--via-followup",))
         rows = self.wave.view()
         self.assertEqual(rows[target]["dispatch_seq"], seq)

@@ -43,9 +43,9 @@ class HookFlow(unittest.TestCase):
 
     def assert_interrupted(self):
         self.flow.credentials()
-        self.assertIn("压缩", str(self.cmd("preflight")["issues"]))
-        self.assertIn("压缩", str(self.host()["errors"]))
-        with self.assertRaisesRegex(SwarmError, "压缩"):
+        self.assertIn("compaction", str(self.cmd("preflight")["issues"]))
+        self.assertIn("compaction", str(self.host()["errors"]))
+        with self.assertRaisesRegex(SwarmError, "[Cc]ompaction"):
             self.cmd("resume", "--evidence", "late completion")
 
     def test_failed_session_boundary_survives_later_tool_failure_and_repair(self):

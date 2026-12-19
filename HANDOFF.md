@@ -1,39 +1,42 @@
-# SWARM_IT 0.4.0-rc1 接手指南
+# SWARM_IT 0.4.0-rc1 handoff guide
 
-隔离候选版，未部署。通信契约沿用 0.3.0。新增独立上下文派工提示、`--brief`、`review` 与 `select` 的 `--also` 批量选项，以及同版摘要去重。恢复和异常时应使用完整记录。历史验证记录对应各自标注的版本。
+This isolated candidate had not been deployed to the everyday environment at handoff. It retains the 0.3.0 communication contract and adds dispatch guidance for independent contexts, the global `--brief` option, `--also` batches for `review` and `select`, and duplicate summary suppression within a version. Use full records during recovery or when investigating errors. Historical verification results apply to the versions named in each report.
 
-新版按每个确认版核实至少八名不同原生子代理，支持[单题八案](skills/swarm-it/assets/plan.single.json)与[依赖分工](skills/swarm-it/assets/plan.eight.json)。旧任务不足八人时保留记录，修订任务图并重新确认。已结束的历史任务不必重跑。
+Every confirmed plan version now requires at least eight distinct native subagents. See [eight variants of one task](skills/swarm-it/assets/plan.single.json) and [assignments with dependencies](skills/swarm-it/assets/plan.eight.json). For an unfinished older run with fewer participants, preserve its records, revise the diagram, and obtain confirmation again. Completed historical runs need no rerun.
 
-用户级升级前用原版本预览检查、备份并卸载，按[安装说明](docs/user-scope.md)安装新版。安装器不设置宿主并发，不代替用户信任变更后的命令。核对脚本和看板时使用当前发行包，避免混用旧项目副本。看板对发布中状态增加短暂重读，持续不同步时仍须检查。
+Before a user-level upgrade, use the original release to preview the installation, back it up, and uninstall it. Follow the [user installation guide](docs/user-scope.md) for the new version. The installer leaves host concurrency settings and trust decisions for changed commands to the user. Use scripts and the board from the same release to avoid mixing in old project copies. The board briefly retries reads during publication. Investigate any persistent discrepancy.
 
-## 当前验收范围
+## Historical RC2 checks
 
-RC2 新增[横纵向交互分析](docs/coordination.md)和可筛选的实时分工树。需求清楚可跳过访谈。五名原生工作者在隔离任务中核对消息计数，独立两稿各通过 24 个共同用例，B 入选。故意漏掉的来源字段经历拒收、关联纠偏、换版、签收和复验。真实子线程发现进度回显含全队详情，修复后由原线程验证。新版不替用户批准计划、hooks 或持久模式。真实登记使用隔离夹具，详见发行目录的 REPORT.md。
+RC2 added [analysis of peer and lead communication](docs/coordination.md) and a filterable live assignment tree. Clear requirements can proceed without an interview. In one isolated task, five native workers checked message counts. Each of two independent solutions passed the same 24 cases, and the lead selected B. An intentionally omitted source field led to rejection, a linked correction, a new revision, acceptance, and a recheck. A real worker thread found that progress responses exposed details for the whole team. The same thread verified the fix.
 
-## 上一候选版记录
+The trial recorded real activity in an isolated fixture. The original release directory included a separate `REPORT.md`. The skill leaves plan confirmation, hook trust, and persistent mode approval to the user.
 
-RC1 五名真实原生工作者，峰值三名，分批执行当时版本的五人示例。字段与样本双方互发，首版含有意引入的负时间差。拒收后完成 C1 本人回执、换版、签收及独立复验。两份统计脚本按相同十组用例验证，B 入选。第五人对三份已选来源逐一签收并复跑。试验在独立录入任务图和派工状态的夹具中进行，实际收发、文件、工作者 CLI、HTTP 和浏览器均为实测。保留在集成阶段，未伪造宿主回执或正式交付。详见[交互设计](docs/interaction.md)。
+## Historical RC1 checks
 
-上述 RC1/RC2 记录保留历史人数与当时的验证范围。
+Five real native workers ran the five-agent example of that release in batches, with three active at peak. The schema and sample owners exchanged their files. The first version contained a deliberately negative time difference. After rejection, the responsible worker acknowledged correction C1 directly, issued a revision, and obtained acceptance and independent verification. Two statistics scripts ran against the same ten test sets. B was selected. The fifth worker acknowledged each of the three selected inputs and reran the check.
 
+The trial used a fixture in which the diagram and dispatch state were entered separately. It exercised real messages, files, the worker CLI, HTTP, and the browser. The run stopped at integration. No host receipts or formal delivery were fabricated. See the [interaction design](docs/interaction.md).
 
-2026-12-18 · Windows · 用户级隔离候选版
+These RC1 and RC2 records retain their original participant counts and verification scope. They predate the current eight-agent minimum.
 
-1. 先看[用户级安装与验收](docs/user-scope.md)。用户版由 `install_user.py` 部署，项目版仍使用 `install.py`。两种安装均先预览，已有同名项目时先核实当前任务。不要同时对同一会话使用两种入口。
-2. 解压后运行 `python -I -S -B -X utf8 skills/swarm-it/scripts/swarm.py --version` 核对 `0.4.0-rc1`。用 `python -I -S -B -X utf8 tools/probe_user_turns.py` 重做隔离宿主实验，查看每个用例的正文与来源标记。负对照同样需要符合预期。
-3. 这份包没有部署到日常环境。默认用户目录写入有额外开关。新 hooks 未获授权，桌面端实际点选、真实事件回调、持久模式与新派工仍需另验。用户级 hooks 会作用于所有工作区，审阅前请核对影响。发行目录旁的报告与证据对应本候选版。
-4. 以下为第二轮及首版的项目级交接资料。历史截图、测试数量和原生实验仍归原始版本。另见[项目安装](docs/installation.md)、[恢复及交付检查](docs/contract.md)和[操作说明](skills/swarm-it/references/operations.md)。
+## Windows user-level candidate handoff on December 18, 2026
 
-## 第二轮复查重点
+1. Read the [user installation and acceptance guide](docs/user-scope.md). Use `install_user.py` for a user installation and `install.py` for a project installation. Preview either installation first. If an existing project skill has the same name, identify the current run before proceeding. Use one entry point per session.
+2. After extraction, run `python -I -S -B -X utf8 skills/swarm-it/scripts/swarm.py --version` and check for `0.4.0-rc1`. Repeat the isolated host experiment with `python -I -S -B -X utf8 tools/probe_user_turns.py`. Inspect the skill body and source markers for every case, including the expected results for negative controls.
+3. This package had not been deployed to the everyday environment. Writing to the default user directory requires an additional flag. The new hooks had not been authorized. Desktop selection, live event callbacks, persistent mode, and fresh dispatch still needed separate verification. User hooks affect every workspace. Check their impact before reviewing them. The reports and evidence alongside the original candidate release applied to that candidate.
+4. The remaining sections cover the second review round and original project release. Their screenshots, test counts, and native trials belong to those versions. See [project installation](docs/installation.md), [recovery and delivery checks](docs/contract.md), and [operations](skills/swarm-it/references/operations.md).
 
-1. 已安装旧版时先用旧发行包核对和卸载。保留数据库、项目 hooks 原件和四份记录。建议在新临时项目检验，避免混用不同版本的看板和安装器。
-2. 复核 `watch` 与并行回报，留意 `state_changed`、冲突备份、回读故障和迟到文件。先核对回执和原生线程，再处理未结束的轮次。
-3. `active` 阶段多人乱序回报时，先检查许可、回执和工作目录。消息唤醒的旧线程先单独用 `--via-message` 登记，其余显式派工收齐实际标识后用 `start --also` 整批登记。若已 `paused`，先逐项核实剩余的预留已停工并记录普通 `stop`，再恢复和改派有效任务。主库繁忙时若出现回读故障，按[事件手册](skills/swarm-it/references/hooks.md)核对待处理标记。
-4. 在隔离项目运行 `python -I -S -B -X utf8 -m unittest discover -s tests`。另附的第二轮交付目录提供三版复核脚本、差异补丁和结果。
+## Second-round review priorities
 
-## 先看结果
+1. Use the old release to check and remove any earlier installation. Preserve the database, original project hooks, and all four records. Prefer a new temporary project to avoid mixing installers and boards from different releases.
+2. Review `watch` alongside concurrent reports. Look for `state_changed`, conflict backups, readback failures, and late files. Check receipts and native threads before handling unfinished rounds.
+3. If several reports arrive out of order during `active`, check the permits, receipts, and working directories. Register old threads awakened by messages individually with `--via-message` first. Collect the actual IDs for the remaining explicit assignments, then register them together with `start --also`. If the run is already `paused`, check each remaining reservation for stopped work and record a normal `stop` for each. Resume and reassign eligible tasks afterward. For readback failures while the main database is busy, inspect pending markers as described in the [event guide](skills/swarm-it/references/hooks.md).
+4. Run `python -I -S -B -X utf8 -m unittest discover -s tests` in an isolated project. The separate second-round delivery directory included a script for reviewing three versions, a patch, and the results.
 
-在解压后的根目录使用 Python 3.11+ 和 PowerShell 7。以下检查不消耗模型额度。`smoke.py` 要在临时项目建档和管理看板，请从普通终端或 Codex 主会话运行。子线程没有建档权限。
+## Inspect the recorded results
+
+Use Python 3.11+ and PowerShell 7 in the extracted release root. These checks consume no model quota. Run `smoke.py` from an ordinary terminal or the lead Codex session. It needs to create a run in a temporary project and manage a board. Worker threads cannot create runs.
 
 ```powershell
 python -B tools/verify_evidence.py --json
@@ -41,13 +44,13 @@ python -B tools/smoke.py
 python -B tools/verify_evidence.py --view
 ```
 
-1. 核验器应报告 13 份工作文件、4 份集成副本、检测到故意改坏的旧版，以及两条原生子回合重叠 16,680 毫秒。
-2. `smoke.py` 在临时目录实际安装，检查四文件和看板从受理、草稿到取消的变化，然后卸载。加 `--with-host` 可核对真实 Codex 发现结果。新项目未获信任时，应看到 `registration.ok=false` 和派工被拒。
-3. 打开 `--view` 输出的本机地址。展开 `P01-B-1` 查看坏输入与纠偏，检查 `P01-C-1` 的整合依据，比较 `P03-A-1` 至 `A-3` 的中断、接手和返工。此处显示已结束的归档。按 Ctrl+C 停止。检查[最终 JSON](docs/evidence/field/releases/42-36c3a9d324/P01/summary.json)和[逐项复验](docs/evidence/field/releases/42-36c3a9d324/P03/verification.md)。
+1. The verifier should report 13 work files, four integrated copies, detection of the deliberately damaged earlier version, and 16,680 milliseconds of overlap between two native subagent turns.
+2. The smoke test installs into a temporary directory, checks the four records and board through intake, draft, and cancellation, then uninstalls. Add `--with-host` to inspect real Codex discovery. For a new untrusted project, expect `registration.ok=false` and refused dispatch.
+3. Open the local URL printed by `--view`. Expand `P01-B-1` to inspect the bad input and correction. Review the integration rationale for `P01-C-1`. Compare interruption, takeover, and rework across `P03-A-1` through `P03-A-3`. This is a completed archive. Press Ctrl+C to stop. Inspect the [final JSON](docs/evidence/field/releases/42-36c3a9d324/P01/summary.json) and [itemized verification](docs/evidence/field/releases/42-36c3a9d324/P03/verification.md).
 
-按 [使用指南的预览步骤](GUIDE.md#1-在新目录预览)启动草稿，在保持页面打开的同时写一条发现，观察序号和时间。
+For a live draft, follow the [preview instructions](GUIDE.md#1-preview-in-a-new-directory). Keep the page open while adding a finding and watch the sequence number and timestamp change.
 
-开发机原工作区另保留了真实联测目录。仅当本机存在 `.lab/field` 时，在该工作区根目录的普通 PowerShell 或原绑定主会话中运行下列命令。第一条查询地址，最后一条在审阅完再执行。其他 Codex 主会话只能查询该任务的地址。停止后地址失效。随机地址及任务数据库不随 ZIP 分发。
+The original development workspace retained a separate live integration directory. Run these commands only if `.lab/field` exists there, from that workspace root in an ordinary PowerShell terminal or the originally bound lead session. The first CLI call retrieves the URL. Run the last command only after review. Other Codex lead sessions can only query the board address for that run. The URL expires on shutdown. The ZIP omits the random URL and run database.
 
 ```powershell
 $Cli = 'skills/swarm-it/scripts/swarm.py'
@@ -55,24 +58,24 @@ python -B $Cli --root .lab/field --run live board url
 python -B $Cli --root .lab/field --run live board stop
 ```
 
-## 第一次正式验收
+## First formal acceptance run
 
-按[安装说明](docs/installation.md)选择独立项目，先预览改动。下列步骤需在目标项目的真实 Codex 会话核对，未观察到的事件保持待验证。
+Select an isolated project and preview changes as described in the [installation guide](docs/installation.md). Check these steps in a real Codex session for the target project. Leave events pending until observed.
 
-- [ ] 审阅项目、安装包、解释器和 12 条命令。只有你决定信任后，才在新会话检查 `doctor` 的路径、命令、唯一性、启用与信任。不要手工写信任或补发回执。
-- [ ] 用 [使用指南的统计任务](GUIDE.md#3-在-codex-中使用)显式调用 `$swarm-it`。检查 `intake` 即建四文件、两层选型、按需澄清、生成 `plan.html` 和重新出图。确认前不得派工。确认后核对版本和完整指纹。
-- [ ] 核实本会话持久模式、主线程工具前后事件、回读摘要和真实看板。`preflight` 通过后再预留名额。首批派工后核对 `SubagentStart` 与 `identify`、工作目录和实际产物。跟踪一条指令、对应回执和复验。
-- [ ] 在可中断测试任务中写入新的检查点，再触发真实压缩。观察 `PreCompact → PostCompact → SessionStart(compact)`。让模型复述确认版、待办和纠偏项。恢复后重核模式、在途对象与四文件。
-- [ ] 复核 `SubagentStop`、择优、集成和每条需求的交付证据。按[事件清单 B11](docs/requirements.md#b11-各类事件的验收差额)另查中断、正常退出和恢复。若待办未清或临时配置未还原，保留现场查因。
+- [ ] Review the project, package, interpreter, and 12 commands. Only after deciding to trust them, open a new session and inspect paths, commands, uniqueness, enablement, and trust with `doctor`. Never enter trust records manually or supply missing receipts.
+- [ ] Explicitly invoke `$swarm-it` using the [statistics example](GUIDE.md#3-use-the-skill-in-codex). Check that `intake` creates all four files immediately. Check both stages of tool selection, clarification as needed, generation of `plan.html`, and diagram revision. Wait for confirmation before dispatch. Verify the version and full fingerprint after confirmation.
+- [ ] Verify persistent mode for this session, events before and after lead tool calls, readback summaries, and a real board. Reserve slots only after `preflight` passes. After initial dispatch, check `SubagentStart`, `identify`, working directories, and actual artifacts. Follow one instruction through acknowledgment and recheck.
+- [ ] In an interruptible test run, write a fresh checkpoint and trigger real compaction. Observe `PreCompact → PostCompact → SessionStart(compact)`. Ask the model to restate the confirmed version, outstanding work, and corrections. After recovery, check the mode, active assignments, and all four files again.
+- [ ] Inspect `SubagentStop`, selection, integration, and delivery evidence for every requirement. Check interruption, normal exit, and recovery separately against the [B11 event checklist](docs/requirements.md#b11-verification-gaps-by-event). Preserve the current state for investigation if work remains or temporary settings have yet to be restored.
 
-在发行包根目录只读复查，替换 `$Project` 和实际任务编号。退出码 3 表示仍有未观察项，2 表示存在阻塞或错误。即使返回 0，也要对照模型回答和实际交付物。
+For a read-only check from the release root, set `$Project` and replace `case-1` with the actual run ID. Exit code 3 means some events remain unobserved. Code 2 indicates a block or error. Even with code 0, compare the model's reply with the actual deliverables.
 
 ```powershell
 python -B tools/verify_host.py --root $Project --run case-1
 ```
 
-## 后续修缮
+## Future maintenance
 
-先看[十类实测与回归](docs/test-report.md)、[逐项对照](docs/requirements.md)和[已知限制](docs/limitations.md)。重点复核不同宿主的事件覆盖和在途恢复。调度与门禁见[架构决策](docs/architecture.md)和[运行手册](skills/swarm-it/references/operations.md)。本地脚本无法直接操纵当前原生代理树或持续查询持久模式，派工与纠偏通信由主代理执行。
+Start with [ten categories of live and regression checks](docs/test-report.md), the [requirements mapping](docs/requirements.md), and [known limitations](docs/limitations.md). Focus on event coverage across hosts and recovery of in-flight work. See the [architecture decisions](docs/architecture.md) and [operations manual](skills/swarm-it/references/operations.md) for scheduling and dispatch checks. Local scripts cannot directly control the current native agent tree or continuously query persistent mode. The lead handles dispatch and corrective communication.
 
-源码改动后按 [AGENTS.md](AGENTS.md)运行测试并重建发行包。升级前用原发行版预览卸载，保留完整任务库。新脚本树会改变校验依据，重新审阅后再使用。
+After source changes, run the tests in [AGENTS.md](AGENTS.md) and rebuild the package. Before an upgrade, preview removal with the original release and preserve the entire task database. Changes to the script tree affect integrity checks. Review the new scripts before use.

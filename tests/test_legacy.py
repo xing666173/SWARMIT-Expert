@@ -49,7 +49,7 @@ class LegacyProjectionTests(unittest.TestCase):
         self.assertEqual(self.cmd("watch", actor="")["checks"], [])
         report = test_review_recovery.verify_host.local(self.flow.fixture.root, test_store.RUN)
         self.assertFalse(report["errors"])
-        self.assertEqual(report["events"]["PreToolUse"]["evidence"], "本版回读")
+        self.assertEqual(report["events"]["PreToolUse"]["evidence"], "Current readback")
         self.assertEqual(self.db.db.read_bytes(), raw)
         self.assertIsNone(self.cmd("recover", "--preserve")["backup"])
         self.assertEqual(self.flow.fixture.projections(), before)

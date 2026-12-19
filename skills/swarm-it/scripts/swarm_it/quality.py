@@ -23,15 +23,15 @@ from .model import (
 def files(directory, paths):
     require(
         paths and len(set(p.replace("\\", "/").casefold() for p in paths)) == len(paths),
-        "请给出不同的相对文件路径",
+        "Specify distinct relative file paths",
     )
     return [artifact(directory, p) for p in paths]
 
 
 def verify(directory, manifest):
-    require(manifest, "缺少产物")
+    require(manifest, "Missing artifacts")
     for entry in manifest:
-        require(artifact(directory, entry["path"]) == entry, "产物已变化 · " + entry["path"])
+        require(artifact(directory, entry["path"]) == entry, "Artifact changed · " + entry["path"])
 
 
 def verify_row(home, row):
@@ -45,7 +45,10 @@ def verify_dependencies(s, home, row):
     pending, seen = [row], set()
     while pending:
         node = pending.pop()
-        require(node["inputs"] == {d: s["selected"].get(d) for d in node["depends"]}, "上游版本已失效")
+        require(
+            node["inputs"] == {d: s["selected"].get(d) for d in node["depends"]},
+            "Upstream version is no longer valid",
+        )
         for keys, allowed in (
             (node["inputs"].values(), {"selected"}),
             (node["sources"], {"passed", "rejected", "selected"}),
@@ -66,21 +69,28 @@ def blocked_inputs(s, home):
             continue
         candidate = dict(row, inputs={d: s["selected"][d] for d in row["depends"]})
         if uncertain_release(row, home):
-            retry_hint = "，恢复后按需 retry" if s["phase"] == "paused" else " 并 retry"
-            blocked[row["key"]] = "已释放预留的目录出现产物或无法核实，确认停工后记录 stop" + retry_hint
+            retry_hint = ". After resuming, run retry if needed" if s["phase"] == "paused" else " and retry"
+            blocked[row["key"]] = (
+                "The released directory contains output or cannot be verified. Confirm work has stopped, "
+                "then run stop" + retry_hint
+            )
             continue
         try:
             folder = safe(home, row["directory"])
             if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
-                blocked[row["key"]] = "工作目录已有内容，请核对来源并保留现场"
+                blocked[row["key"]] = (
+                    "The work directory already has contents. Check their origin and preserve them"
+                )
                 continue
         except (ValueError, OSError):
-            blocked[row["key"]] = "工作目录不可用，请核对路径与权限"
+            blocked[row["key"]] = "Work directory unavailable. Check the path and permissions"
             continue
         try:
             verify_dependencies(s, home, candidate)
         except (ValueError, OSError) as exc:
-            blocked[row["key"]] = "依赖失效，核对上游或合并原稿 · " + str(exc)
+            blocked[row["key"]] = (
+                "Invalid dependency. Check the upstream version or merge sources · " + str(exc)
+            )
     return blocked
 
 
@@ -88,11 +98,11 @@ def retry(s, key, reason):
     old = lookup(s, key, {"failed", "stopped"})
     require(
         s["phase"] == "active" and old["task"] not in s["selected"],
-        "请先恢复，已采用的任务须通过 rework 返工",
+        "Resume first. Use rework for tasks with a selected variant",
     )
     reason = clean(reason)
     old["status"] = "superseded"
-    event(s, "retry", "改派原因 · " + reason, old)
+    event(s, "retry", "Reason for reassignment · " + reason, old)
     new = add_row(
         s,
         task_for(s, old["task"]),
@@ -102,26 +112,36 @@ def retry(s, key, reason):
     new["replaces"] = key
     if old.get("previous_sources"):
         new["previous_sources"] = list(old["previous_sources"])
-    event(s, "retry", "接替 " + key + " · " + reason, new)
+    event(s, "retry", "Replaces " + key + " · " + reason, new)
     return new
 
 
 def merge(s, home, keys, variant, tool, reason):
-    require(s["phase"] == "active" and len(set(keys)) == len(keys) >= 2, "合并至少需要两个不同的通过版本")
+    require(
+        s["phase"] == "active" and len(set(keys)) == len(keys) >= 2,
+        "Merging requires at least two distinct variants that passed review",
+    )
     rows = [lookup(s, k, {"passed"}) for k in keys]
     task = rows[0]["task"]
-    require(task not in s["selected"] and all(r["task"] == task for r in rows), "须为同一未采用任务")
-    require(all(r["status"] in REVIEWABLE for r in current(s, task)), "等所有候选完成复验再合并")
+    require(
+        task not in s["selected"] and all(r["task"] == task for r in rows),
+        "All variants must belong to the same task with no selection yet",
+    )
+    require(
+        all(r["status"] in REVIEWABLE for r in current(s, task)),
+        "Wait until all candidates have been reviewed before merging",
+    )
     slug(variant)
     require(
-        not any(r["variant"].lower() == variant.lower() for r in current(s, task)), "合并稿须使用新编号"
+        not any(r["variant"].lower() == variant.lower() for r in current(s, task)),
+        "Use a new variant ID for the merge",
     )
     prefix = (task + "-" + variant).lower()
     require(
         not any(
             (r["task"] + "-" + r["variant"]).lower() == prefix and r["task"] != task for r in s["rows"]
         ),
-        "合并编号冲突",
+        "Merge ID conflict",
     )
     for r in rows:
         verify_row(home, r)
@@ -129,33 +149,36 @@ def merge(s, home, keys, variant, tool, reason):
     item = add_row(
         s,
         task_for(s, task),
-        dict(id=variant, tool=clean(tool), reason=clean(reason), checks=["整合并复查来源"]),
+        dict(id=variant, tool=clean(tool), reason=clean(reason), checks=["Merge and verify the sources"]),
         keys,
     )
-    event(s, "merge", "、".join(keys) + " · " + reason, item)
+    event(s, "merge", ", ".join(keys) + " · " + reason, item)
     return item
 
 
 def select(s, home, key, reason):
-    reason = clean(reason, "按相同标准比较的结论")
+    reason = clean(reason, "Comparison result using the same criteria")
     row = lookup(s, key, {"passed"})
     task = row["task"]
-    require(s["phase"] == "active" and task not in s["selected"], "任务已选定或未处于执行阶段")
+    require(
+        s["phase"] == "active" and task not in s["selected"],
+        "A variant has already been selected or the run is inactive",
+    )
     pool = current(s, task)
-    require(all(r["status"] in REVIEWABLE for r in pool), "候选尚未全部复验")
+    require(all(r["status"] in REVIEWABLE for r in pool), "Some candidates still need review")
     for r in pool:
         if r["status"] == "passed":
             verify_row(home, r)
             verify_dependencies(s, home, r)
     for r in pool:
         if r["status"] == "passed" and r is not row:
-            r.update(status="rejected", next="保留原稿")
-            event(s, "reject", "改用 " + key, r)
+            r.update(status="rejected", next="Retain the original")
+            event(s, "reject", "Selected instead · " + key, r)
         elif r["status"] == "failed":
-            r["next"] = "已采用 " + key + "，保留本稿失败证据"
+            r["next"] = "Selected " + key + ". Keep failure evidence for this variant"
             event(s, "reject", r["next"], r)
     s["selected"][task] = key
-    row.update(status="selected", next="下游仅使用该版本", selection_reason=reason)
+    row.update(status="selected", next="Use only this version downstream", selection_reason=reason)
     event(s, "select", reason, row)
 
 
@@ -170,13 +193,16 @@ def affected(s, task):
 
 
 def rework(s, task, reason, home=None):
-    require(s["phase"] in {"active", "integrating"} and task in s["selected"], "请指定已采用的任务")
+    require(
+        s["phase"] in {"active", "integrating"} and task in s["selected"],
+        "Specify a task with a selected variant",
+    )
     scope = affected(s, task)
     targets = [r for r in current(s) if r["task"] in scope]
     busy = [r["key"] for r in targets if r["status"] in LIVE or uncertain_release(r, home)]
-    require(not busy, "先通知受影响的代理在检查点停止并记录 stop · " + ", ".join(busy))
-    reason = clean(reason, "返工失败证据")
-    event(s, "rework", task + " · " + reason + " · 失效范围 " + "、".join(sorted(scope)))
+    require(not busy, "Ask affected agents to stop at a checkpoint and run stop first · " + ", ".join(busy))
+    reason = clean(reason, "Evidence of the failure requiring rework")
+    event(s, "rework", task + " · " + reason + " · Invalidated tasks · " + ", ".join(sorted(scope)))
     for t in s["plan"]["tasks"]:
         tid = t["id"]
         if tid not in scope:
@@ -185,7 +211,7 @@ def rework(s, task, reason, home=None):
         rows = current(s, tid)
         for r in rows:
             r["status"] = "superseded"
-            event(s, "invalidate", "需重新验证 · " + reason, r)
+            event(s, "invalidate", "Verification required again · " + reason, r)
         # A second upstream failure may reach a route already being rechecked.
         # Keep that route, not every variant from the original plan. Unselected
         # merges need fresh source reviews before they can be proposed again.
@@ -196,27 +222,27 @@ def rework(s, task, reason, home=None):
             )
             new["replaces"] = old["key"]
             new["previous_sources"] = list(old["sources"] or old.get("previous_sources", []))
-            origin = "原采用版 " if chosen else "接替 "
+            origin = "Previously selected " if chosen else "Replaces "
             event(s, "rework", origin + old["key"] + " · " + reason, new)
     if s["integration"]:
-        event(s, "archive", "保留未通过的整合目录 " + s["integration"]["directory"])
+        event(s, "archive", "Retained failed integration directory " + s["integration"]["directory"])
     s.update(integration=None, acceptance={}, phase="active")
 
 
 def verify_selected(s, home):
-    require(len(s["selected"]) == len(s["plan"]["tasks"]), "仍有任务未采用")
+    require(len(s["selected"]) == len(s["plan"]["tasks"]), "Some tasks still need a selected variant")
     for t in s["plan"]["tasks"]:
         r = lookup(s, s["selected"][t["id"]], {"selected"})
         require(
             t["id"] == r["task"] and all(c["ack"] and c["retest"] for c in r["corrections"]),
-            "未完成纠偏闭环",
+            "Corrections remain unresolved",
         )
         verify_row(home, r)
         verify_dependencies(s, home, r)
 
 
 def integrate(s, home):
-    require(s["phase"] == "active", "只可从执行阶段进入集成")
+    require(s["phase"] == "active", "Integration requires an active run")
     verify_selected(s, home)
     suffix = secrets.token_hex(5)
     folder = "releases/" + str(s["seq"] + 1) + "-" + suffix
@@ -235,7 +261,7 @@ def integrate(s, home):
                 fout.flush()
                 os.fsync(fout.fileno())
             new = artifact(dest, relative)
-            require(new["sha256"] == item["sha256"], "复制期间产物发生变化")
+            require(new["sha256"] == item["sha256"], "Artifact changed during copying")
             manifest.append(new)
     s.update(
         integration={
@@ -247,7 +273,9 @@ def integrate(s, home):
         phase="integrating",
         acceptance={},
     )
-    event(s, "integration", "已整合采用稿 · " + folder + " · " + str(len(manifest)) + " 份文件")
+    event(
+        s, "integration", "Selected variants integrated · " + folder + " · " + str(len(manifest)) + " files"
+    )
     return s["integration"]
 
 
@@ -256,7 +284,7 @@ def _check_custom_inventory(directory, manifest):
     root = safe(directory, "_final")
     if not root.exists() and not manifest:
         return
-    require(root.is_dir(), "定制交付目录异常")
+    require(root.is_dir(), "Invalid custom delivery directory")
     expected = {os.path.normcase(item["path"]) for item in manifest}
     pending = [root]
     while pending:
@@ -267,14 +295,18 @@ def _check_custom_inventory(directory, manifest):
                 pending.append(path)
             else:
                 key = os.path.normcase(relative)
-                require(key in expected, "定制目录含未登记文件，请核对后完整登记或移出 · " + relative)
+                require(
+                    key in expected,
+                    "Unregistered file in the custom directory. Check it, "
+                    "then register all files or move it out · " + relative,
+                )
                 expected.remove(key)
-    require(not expected, "定制交付目录缺少已登记文件")
+    require(not expected, "The custom delivery directory is missing registered files")
 
 
 def assembled(s, home, paths, note):
     """Seal a custom assembled deliverable while retaining all original inputs."""
-    require(s["phase"] == "integrating" and s["integration"], "须先集成")
+    require(s["phase"] == "integrating" and s["integration"], "Integrate first")
     verify_selected(s, home)
     integ = s["integration"]
     directory = safe(home, integ["directory"])
@@ -282,22 +314,24 @@ def assembled(s, home, paths, note):
     manifest = files(directory, paths)
     require(
         all(f["path"].startswith("_final/") for f in manifest),
-        "最终定制产物应放在本次整合目录的 _final/ 下",
+        "Place custom deliverables under _final/ in the current integration directory",
     )
     note = clean(note)
     _check_custom_inventory(directory, manifest)
     integ["assembled"] = manifest
     s["acceptance"] = {}
-    event(s, "integration", "已登记定制交付并重置整体复验 · " + note)
+    event(s, "integration", "Registered custom delivery and reset final review · " + note)
     for item in manifest:
         path = integ["directory"] + "/" + item["path"]
-        event(s, "integration", f"定制产物 · {path} · {item['size']} B · SHA-256 {item['sha256']}")
+        event(s, "integration", f"Custom artifact · {path} · {item['size']} B · SHA-256 {item['sha256']}")
 
 
 def verify_release_files(s, home):
     """Read-only integrity check, also usable after the task has closed."""
     data = s["integration"]
-    require(data["sources"] == s["selected"], "整合采用稿已失效")
+    require(
+        data["sources"] == s["selected"], "The integrated sources no longer match the selected variants"
+    )
     directory = safe(home, data["directory"])
     for k in ["artifacts", "assembled"]:
         if data.get(k):
@@ -306,24 +340,30 @@ def verify_release_files(s, home):
 
 
 def verify_integration(s, home):
-    require(s["phase"] == "integrating" and s["integration"], "未进入集成阶段")
+    require(s["phase"] == "integrating" and s["integration"], "The run is not in the integration phase")
     verify_selected(s, home)
     verify_release_files(s, home)
 
 
 def accept(s, home, req, note):
     verify_integration(s, home)
-    require(req in {x["id"] for x in s["plan"]["requirements"]}, "需求不存在")
-    s["acceptance"][req] = clean(note, "逐项核验证据")
+    require(req in {x["id"] for x in s["plan"]["requirements"]}, "Unknown requirement")
+    s["acceptance"][req] = clean(note, "Evidence for this requirement")
     event(s, "accept", req + " · " + note)
 
 
 def deliver(s, home, note):
     verify_integration(s, home)
-    require(set(s["acceptance"]) == {x["id"] for x in s["plan"]["requirements"]}, "仍有需求未复验")
-    require(all(x.get("restored") for x in s["temporary"].values()), "还有临时配置未恢复")
-    require(all(r["status"] in REVIEWABLE for r in current(s)), "仍有未决任务")
+    require(
+        set(s["acceptance"]) == {x["id"] for x in s["plan"]["requirements"]},
+        "Some requirements still need review",
+    )
+    require(
+        all(x.get("restored") for x in s["temporary"].values()),
+        "Some temporary settings still need to be restored",
+    )
+    require(all(r["status"] in REVIEWABLE for r in current(s)), "Some tasks remain unresolved")
     note = clean(note)
     s["phase"] = "delivered"
-    event(s, "deliver", "整体复验通过 · " + note)
+    event(s, "deliver", "Final review passed · " + note)
     return s["integration"]

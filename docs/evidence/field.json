@@ -1,7 +1,7 @@
 {
   "acceptance": {
-    "R1": "新目录的 P01/compute.py 及 summary.json 逐字节一致，读回四字段等于 4、16、4、3",
-    "R2": "实跑 PowerShell 逐个比对 A-3 和上游文件，手算、四字段、SHA-256 均一致"
+    "R1": "In the new directory, P01/compute.py and summary.json match their sources byte for byte. Reading back the four fields gave 4, 16, 4, 3.",
+    "R2": "A PowerShell check compared A-3 and each upstream file. The manual calculations, all four fields and the SHA-256 hashes matched."
   },
   "capacity": 3,
   "confirmed": true,
@@ -11,362 +11,362 @@
       "at": "2026-12-17T09:06:06.009+00:00",
       "key": "",
       "kind": "plan",
-      "message": "V1 · 初始设计"
+      "message": "V1 · Initial design"
     },
     {
       "at": "2026-12-17T09:06:06.315+00:00",
       "key": "P01-A-1",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:06:06.315+00:00",
       "key": "P02-A-1",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:06:06.315+00:00",
       "key": "P01-B-1",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:07:04.271+00:00",
       "key": "P01-A-1",
       "kind": "start",
-      "message": "已派给 /root/check_guide"
+      "message": "Assigned to /root/check_guide"
     },
     {
       "at": "2026-12-17T09:07:04.478+00:00",
       "key": "P01-B-1",
       "kind": "start",
-      "message": "已派给 /root/agent_research"
+      "message": "Assigned to /root/agent_research"
     },
     {
       "at": "2026-12-17T09:07:04.681+00:00",
       "key": "P02-A-1",
       "kind": "start",
-      "message": "已派给 /root/hook_research"
+      "message": "Assigned to /root/hook_research"
     },
     {
       "at": "2026-12-17T09:07:04.890+00:00",
       "key": "P01-A-1",
       "kind": "report",
-      "message": "正在用 Python statistics 独立编写 compute.py · 提交核验"
+      "message": "Writing compute.py independently with the Python statistics module · Submit for review"
     },
     {
       "at": "2026-12-17T09:07:13.747+00:00",
       "key": "P01-B-1",
       "kind": "report",
-      "message": "输入检查未通过 · 等待纠偏 · input.json 解析失败，JSONDecodeError 第 1 行第 9 列，已保留 parse_failure.txt"
+      "message": "Input validation failed · Awaiting correction · Could not parse input.json. JSONDecodeError at line 1, column 9. Saved parse_failure.txt."
     },
     {
       "at": "2026-12-17T09:07:20.850+00:00",
       "key": "P01-B-1",
       "kind": "correct",
-      "message": "R1 · 已修复 input.json 截断。保留失败证据，重新读取并验证 4 个整数，执行通用实现，核验四字段与哈希。"
+      "message": "R1 · Fixed the truncation in input.json. Keep the failure evidence, reread and validate the four integers, run the general implementation and check all four fields and hashes."
     },
     {
       "at": "2026-12-17T09:07:38.019+00:00",
       "key": "P01-A-1",
       "kind": "report",
-      "message": "已核对产物 · 提交"
+      "message": "Checked artifacts · Submit"
     },
     {
       "at": "2026-12-17T09:07:38.020+00:00",
       "key": "P01-A-1",
       "kind": "submit",
-      "message": "已运行 statistics 方案，样本和额外重复值、半整数中位数样例通过"
+      "message": "Ran the statistics implementation. The sample and extra cases with duplicate values and half-integer medians passed."
     },
     {
       "at": "2026-12-17T09:07:54.480+00:00",
       "key": "P01-B-1",
       "kind": "report",
-      "message": "按纠偏要求重新验证 · 重新提交 · 代理已回执 R1，保留解析失败证据，重算并核对文件摘要"
+      "message": "Retest after correction · Resubmit · The agent acknowledged R1, kept the parse failure evidence, reran the calculation and checked the file hashes."
     },
     {
       "at": "2026-12-17T09:07:54.671+00:00",
       "key": "P02-A-1",
       "kind": "report",
-      "message": "已核对产物 · 提交"
+      "message": "Checked artifacts · Submit"
     },
     {
       "at": "2026-12-17T09:07:54.671+00:00",
       "key": "P02-A-1",
       "kind": "submit",
-      "message": "手算、首尾重排和独立复算 4、16、4、3"
+      "message": "Calculated by hand, paired the sorted extremes and independently confirmed 4, 16, 4, 3."
     },
     {
       "at": "2026-12-17T09:07:54.867+00:00",
       "key": "P02-A-1",
       "kind": "review",
-      "message": "复验通过 · 主代理读回原文及散列，核对排序后的中间数 2 与 4，重复值均保留"
+      "message": "Review passed · The lead agent checked the original text and hash, confirmed that the sorted middle values were 2 and 4 and verified that both copies of 2 remained."
     },
     {
       "at": "2026-12-17T09:07:55.061+00:00",
       "key": "P02-A-1",
       "kind": "select",
-      "message": "独立手算与核验条件一致，采用 P02-A-1"
+      "message": "The independent manual calculation meets the criteria. Selected P02-A-1."
     },
     {
       "at": "2026-12-17T09:07:55.410+00:00",
       "key": "P01-A-1",
       "kind": "review",
-      "message": "复验通过 · 在独立副本重跑结果与提交逐字节相同，四字段与手算一致"
+      "message": "Review passed · A rerun in a separate copy reproduced the submission byte for byte. All four fields matched the manual calculation."
     },
     {
       "at": "2026-12-17T09:08:06.542+00:00",
       "key": "P01-B-1",
       "kind": "report",
-      "message": "已核对产物 · 提交"
+      "message": "Checked artifacts · Submit"
     },
     {
       "at": "2026-12-17T09:08:06.543+00:00",
       "key": "P01-B-1",
       "kind": "submit",
-      "message": "读取修复的四整数数组，独立核对中间两项平均且保留失败记录"
+      "message": "Read the repaired four-integer array, independently checked the average of the two middle values and kept the failure record."
     },
     {
       "at": "2026-12-17T09:08:15.245+00:00",
       "key": "P01-B-1",
       "kind": "review",
-      "message": "复验通过 · 故障记录和原始坏输入指纹吻合，独立副本重新读取修正输入运行，结果逐字节相同，语义与 A 和手算一致"
+      "message": "Review passed · The failure record matches the original invalid input hash. A separate copy read the corrected input and reproduced the output byte for byte. The values agree with A and the manual calculation."
     },
     {
       "at": "2026-12-17T09:08:15.434+00:00",
       "key": "P01-C-1",
       "kind": "merge",
-      "message": "P01-A-1、P01-B-1 · 整合 A 的标准库实现及 B 的直接复算以便交叉验证"
+      "message": "P01-A-1, P01-B-1 · Combine A's standard library implementation with B's direct calculation for cross-checking."
     },
     {
       "at": "2026-12-17T09:08:15.630+00:00",
       "key": "P01-C-1",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:08:40.883+00:00",
       "key": "P01-C-1",
       "kind": "start",
-      "message": "已派给 /root/check_guide"
+      "message": "Assigned to /root/check_guide"
     },
     {
       "at": "2026-12-17T09:08:41.084+00:00",
       "key": "P01-C-1",
       "kind": "report",
-      "message": "只读复查 A 与 B，独立整合两条复算路径 · 提交核验"
+      "message": "Reviewing A and B read-only and independently combining the two methods · Submit for review"
     },
     {
       "at": "2026-12-17T09:09:28.346+00:00",
       "key": "P01-C-1",
       "kind": "report",
-      "message": "已核对产物 · 提交"
+      "message": "Checked artifacts · Submit"
     },
     {
       "at": "2026-12-17T09:09:28.346+00:00",
       "key": "P01-C-1",
       "kind": "submit",
-      "message": "独立累加交叉验证；代理边界、非法输入和故障注入共 12 项"
+      "message": "Cross-checked by summing independently. The agent ran 12 checks covering boundaries, invalid input and fault injection."
     },
     {
       "at": "2026-12-17T09:09:28.541+00:00",
       "key": "P01-C-1",
       "kind": "review",
-      "message": "复验通过 · 主代理取副本单脚本独立复算，输出与 A 逐字节相同，与 B 和 P02 四项一致。检查了原稿与合并逻辑。"
+      "message": "Review passed · The lead agent reran a standalone copy of the script. Its output was identical to A byte for byte, and all four fields matched B and P02. The agent checked the originals and the merge logic."
     },
     {
       "at": "2026-12-17T09:09:28.738+00:00",
       "key": "P01-A-1",
       "kind": "reject",
-      "message": "改用 P01-C-1"
+      "message": "Switched to P01-C-1"
     },
     {
       "at": "2026-12-17T09:09:28.738+00:00",
       "key": "P01-B-1",
       "kind": "reject",
-      "message": "改用 P01-C-1"
+      "message": "Switched to P01-C-1"
     },
     {
       "at": "2026-12-17T09:09:28.738+00:00",
       "key": "P01-C-1",
       "kind": "select",
-      "message": "三个版本都达标。C 保留单命令复算和 A 相同依赖，还能识别双路径不一致，四项小样本可接受重复排序。"
+      "message": "All three variants passed. C uses one command and the same dependencies as A. It also detects discrepancies between the two methods. Sorting twice is acceptable for this four-item sample."
     },
     {
       "at": "2026-12-17T09:09:28.933+00:00",
       "key": "P03-A-1",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:09:48.960+00:00",
       "key": "P03-A-1",
       "kind": "start",
-      "message": "已派给 /root/check_guide"
+      "message": "Assigned to /root/check_guide"
     },
     {
       "at": "2026-12-17T09:10:07.259+00:00",
       "key": "P03-A-1",
       "kind": "report",
-      "message": "记录两个上游哈希 · 生成核对文件"
+      "message": "Record the two upstream hashes · Create the verification file"
     },
     {
       "at": "2026-12-17T09:10:07.450+00:00",
       "key": "P03-A-1",
       "kind": "stop",
-      "message": "故障注入。interrupt_agent 前 running，list_agents 实查 interrupted。首个检查点已保存，未生成 verification.md。"
+      "message": "Injected an interruption. Status was running before interrupt_agent. list_agents confirmed interrupted. The first checkpoint was saved. No verification.md was produced."
     },
     {
       "at": "2026-12-17T09:10:07.649+00:00",
       "key": "P03-A-1",
       "kind": "retry",
-      "message": "改派原因 · 重派给另一原生代理，依据上游原文件与已保存的哈希重新核对"
+      "message": "Reason for reassignment · A different native agent will recheck the upstream files against the saved hashes."
     },
     {
       "at": "2026-12-17T09:10:07.649+00:00",
       "key": "P03-A-2",
       "kind": "retry",
-      "message": "接替 P03-A-1 · 重派给另一原生代理，依据上游原文件与已保存的哈希重新核对"
+      "message": "Taking over from P03-A-1 · A different native agent will recheck the upstream files against the saved hashes."
     },
     {
       "at": "2026-12-17T09:10:07.850+00:00",
       "key": "P03-A-2",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:10:35.772+00:00",
       "key": "P03-A-2",
       "kind": "start",
-      "message": "已派给 /root/agent_research"
+      "message": "Assigned to /root/agent_research"
     },
     {
       "at": "2026-12-17T09:10:54.991+00:00",
       "key": "P03-A-2",
       "kind": "report",
-      "message": "已核对产物 · 提交"
+      "message": "Checked artifacts · Submit"
     },
     {
       "at": "2026-12-17T09:10:54.992+00:00",
       "key": "P03-A-2",
       "kind": "submit",
-      "message": "接手上轮检查点，重算两份上游哈希、四项手算字段"
+      "message": "Resumed from the previous checkpoint. Recomputed both upstream hashes and all four fields by hand."
     },
     {
       "at": "2026-12-17T09:10:55.197+00:00",
       "key": "P03-A-2",
       "kind": "review",
-      "message": "复验通过 · 主代理逐项阅读实测、公式和核对结论，核实 JSON 与手算文件指纹均等于上轮检查点"
+      "message": "Review passed · The lead agent checked the observed values, formulas and conclusions and confirmed that the JSON and manual calculation hashes matched the previous checkpoint."
     },
     {
       "at": "2026-12-17T09:10:55.412+00:00",
       "key": "P03-A-2",
       "kind": "select",
-      "message": "实际中断后换人接手完成，已通过所有检查"
+      "message": "A different agent took over after the actual interruption and completed the task. All checks passed."
     },
     {
       "at": "2026-12-17T09:10:55.665+00:00",
       "key": "",
       "kind": "integration",
-      "message": "已整合采用稿 · releases/34-88a34f6b20 · 4 份文件"
+      "message": "Integrated selected variants · releases/34-88a34f6b20 · 4 files"
     },
     {
       "at": "2026-12-17T09:11:09.183+00:00",
       "key": "",
       "kind": "accept",
-      "message": "R1 · 核对实际集成目录，四个统计值与手算一致"
+      "message": "R1 · Checked the integration directory. All four statistics match the manual calculation."
     },
     {
       "at": "2026-12-17T09:11:09.668+00:00",
       "key": "",
       "kind": "rework",
-      "message": "P03 · 注入集成副本字节漂移，accept R2 已实际拒绝。保留原稿与其余通过分支，重做核对文件并复验。 · 失效范围 P03"
+      "message": "P03 · Changed bytes in the integrated copy. The accept R2 command rejected it. Keep the originals and other passing branches. Redo the verification file and retest. · Invalidated P03"
     },
     {
       "at": "2026-12-17T09:11:09.668+00:00",
       "key": "P03-A-2",
       "kind": "invalidate",
-      "message": "需重新验证 · 注入集成副本字节漂移，accept R2 已实际拒绝。保留原稿与其余通过分支，重做核对文件并复验。"
+      "message": "Retest required · Changed bytes in the integrated copy. The accept R2 command rejected it. Keep the originals and other passing branches. Redo the verification file and retest."
     },
     {
       "at": "2026-12-17T09:11:09.668+00:00",
       "key": "P03-A-3",
       "kind": "rework",
-      "message": "原采用版 P03-A-2 · 注入集成副本字节漂移，accept R2 已实际拒绝。保留原稿与其余通过分支，重做核对文件并复验。"
+      "message": "Previously selected P03-A-2 · Changed bytes in the integrated copy. The accept R2 command rejected it. Keep the originals and other passing branches. Redo the verification file and retest."
     },
     {
       "at": "2026-12-17T09:11:09.668+00:00",
       "key": "",
       "kind": "archive",
-      "message": "保留未通过的整合目录 releases/34-88a34f6b20"
+      "message": "Kept the failed integration directory releases/34-88a34f6b20"
     },
     {
       "at": "2026-12-17T09:11:09.866+00:00",
       "key": "P03-A-3",
       "kind": "reserve",
-      "message": "预留独立目录和并发名额"
+      "message": "Reserved a dedicated directory and a concurrency slot"
     },
     {
       "at": "2026-12-17T09:11:25.596+00:00",
       "key": "P03-A-3",
       "kind": "start",
-      "message": "已派给 /root/agent_research"
+      "message": "Assigned to /root/agent_research"
     },
     {
       "at": "2026-12-17T09:12:42.085+00:00",
       "key": "P03-A-3",
       "kind": "report",
-      "message": "已核对产物 · 提交"
+      "message": "Checked artifacts · Submit"
     },
     {
       "at": "2026-12-17T09:12:42.085+00:00",
       "key": "P03-A-3",
       "kind": "submit",
-      "message": "从原始 JSON 和手算重新逐字段实测，补充验收时的原文件指纹核对办法"
+      "message": "Rechecked each field against the original JSON and manual calculation. Added steps for checking source hashes at acceptance."
     },
     {
       "at": "2026-12-17T09:12:58.469+00:00",
       "key": "P03-A-3",
       "kind": "review",
-      "message": "复验通过 · 核对来源哈希、条件、结果与 PowerShell 复验步骤，四字段匹配且元件完好"
+      "message": "Review passed · Checked source hashes, criteria, results and the PowerShell verification steps. All four fields matched and the components were intact."
     },
     {
       "at": "2026-12-17T09:12:58.693+00:00",
       "key": "P03-A-3",
       "kind": "select",
-      "message": "采用新核对文件，并对集成副本再次逐文件验证"
+      "message": "Selected the new verification file and rechecked each integrated copy"
     },
     {
       "at": "2026-12-17T09:12:58.928+00:00",
       "key": "",
       "kind": "integration",
-      "message": "已整合采用稿 · releases/42-36c3a9d324 · 4 份文件"
+      "message": "Integrated selected variants · releases/42-36c3a9d324 · 4 files"
     },
     {
       "at": "2026-12-17T09:12:59.288+00:00",
       "key": "",
       "kind": "accept",
-      "message": "R1 · 新目录的 P01/compute.py 及 summary.json 逐字节一致，读回四字段等于 4、16、4、3"
+      "message": "R1 · In the new directory, P01/compute.py and summary.json match their sources byte for byte. Reading back the four fields gave 4, 16, 4, 3."
     },
     {
       "at": "2026-12-17T09:12:59.525+00:00",
       "key": "",
       "kind": "accept",
-      "message": "R2 · 实跑 PowerShell 逐个比对 A-3 和上游文件，手算、四字段、SHA-256 均一致"
+      "message": "R2 · A PowerShell check compared A-3 and each upstream file. The manual calculations, all four fields and the SHA-256 hashes matched."
     },
     {
       "at": "2026-12-17T09:12:59.764+00:00",
       "key": "",
       "kind": "deliver",
-      "message": "整体复验通过 · 开发联测终点，全部采用稿与新目录的 4 份文件均核实。此结论仅覆盖业务流程，未声称测试宿主挂载。"
+      "message": "Overall review passed · The development run ended after checking every selected variant and the four files in the new directory. This covers the workflow only. Host hook registration was outside the test."
     }
   ],
   "gates": {
     "board": true,
     "hooks": "unknown",
     "issues": [
-      "原生代理实做，状态机由隔离测试驱动。未获新 hooks 授权，非正式派工。"
+      "Native agents performed the work. An isolated test drove the state machine. The new hooks lacked authorization, so this was a development run only."
     ],
     "persistent": "unknown"
   },
@@ -385,13 +385,13 @@
       },
       {
         "path": "P02/reference.md",
-        "sha256": "7f9fd6b5af51dae35bac8fddc389f9ca463854bc629ce816f329766aea53d87d",
-        "size": 567
+        "sha256": "a362fd706070cf093b61c7ba167aa8b7cecb3ce6e1ff8a340a0824100f4f7659",
+        "size": 632
       },
       {
         "path": "P03/verification.md",
-        "sha256": "9c856cfc402ffadb5da8284de29a078df46e25d8c8dc2042b770a4c63a2822a9",
-        "size": 1676
+        "sha256": "1e0dcbf421b97ac3356246389e0f919364fabe2573086eb2d22e4770c2942ac2",
+        "size": 1796
       }
     ],
     "at": "2026-12-17T09:12:58.928+00:00",
@@ -406,75 +406,75 @@
   "phase": "delivered",
   "plan": {
     "clarifications": [
-      "保留重复值。偶数个数据取排序后中间两项的算术平均作为中位数。",
-      "同题两案独立完成。结果都正确时，优先选择更易复算、依赖更少的实现。"
+      "Keep duplicate values. For an even number of items, the median is the arithmetic mean of the two middle values after sorting.",
+      "Develop two independent solutions. If both are correct, prefer the one that is easier to reproduce and has fewer dependencies."
     ],
-    "goal": "【开发联测 · 独立于宿主信任】离线计算样本 [2, 8, 2, 4] 的描述统计，交付可复算的 JSON 和核对记录。",
-    "planner": "按可复算性拆分计算、独立手算、逐项核对三项任务。",
+    "goal": "[Development run independent of host trust] Compute descriptive statistics for [2, 8, 2, 4] offline. Deliver reproducible JSON and a verification record.",
+    "planner": "Split the work into calculation, independent manual calculation and field-by-field verification for reproducibility.",
     "requirements": [
       {
-        "acceptance": "JSON 仅有 count、sum、mean、median 四个数值字段，依次等于 4、16、4、3。脚本只用 Python 标准库。",
+        "acceptance": "The JSON must contain exactly four numeric fields. The values of count, sum, mean and median must be 4, 16, 4 and 3 respectively. Use only the Python standard library.",
         "id": "R1",
-        "text": "交付 summary.json 及生成它的 compute.py。"
+        "text": "Deliver summary.json and the compute.py script that generates it."
       },
       {
-        "acceptance": "reference.md 展示排序和计算式。verification.md 按字段列出实测值、手算值与结论，并记录所选 JSON 的 SHA-256。",
+        "acceptance": "Show the sorted values and calculations in reference.md. In verification.md, record the observed value, manual result and verdict for each field, plus the SHA-256 of the selected JSON.",
         "id": "R2",
-        "text": "保留独立复算与最终核对证据。"
+        "text": "Keep evidence of the independent calculation and final verification."
       }
     ],
     "tasks": [
       {
-        "acceptance": "在各自工作目录用 python compute.py 重新生成 summary.json，核验字段和值，两案互不读取。",
+        "acceptance": "In each working directory, run python compute.py to regenerate summary.json and check the fields and values. Neither variant may read the other.",
         "depends": [],
         "id": "P01",
         "requirements": [
           "R1"
         ],
-        "title": "生成统计结果",
+        "title": "Compute sample statistics",
         "variants": [
           {
             "checks": [
-              "写出 compute.py",
-              "生成并核对 JSON"
+              "Write compute.py",
+              "Generate and check the JSON"
             ],
             "id": "A",
-            "reason": "使用标准库的均值和中位数函数，便于检查定义。",
-            "tool": "Python 3.11+ · statistics、json"
+            "reason": "Standard library functions for the mean and median make the definitions easy to check.",
+            "tool": "Python 3.11+ · statistics, json"
           },
           {
             "checks": [
-              "写出 compute.py",
-              "生成并核对 JSON"
+              "Write compute.py",
+              "Generate and check the JSON"
             ],
             "id": "B",
-            "reason": "直接展示中间两项的选取过程，便于逐步复算。",
-            "tool": "Python 3.11+ · sorted、sum、json"
+            "reason": "Show how to select the two middle values so the calculation can be checked step by step.",
+            "tool": "Python 3.11+ · sorted, sum, json"
           }
         ]
       },
       {
-        "acceptance": "仅用输入样本，写出 reference.md，包含排序序列、样本数、总和、均值及中位数的推导。",
+        "acceptance": "Using only the input sample, write reference.md with the sorted sequence and derivations of the count, sum, mean and median.",
         "depends": [],
         "id": "P02",
         "requirements": [
           "R2"
         ],
-        "title": "独立手算对照",
+        "title": "Calculate independently by hand",
         "variants": [
           {
             "checks": [
-              "排序与推导",
-              "核对重复值"
+              "Sort the sample and derive the results",
+              "Check duplicate values"
             ],
             "id": "A",
-            "reason": "独立于两份计算脚本，便于定位共同错误。",
-            "tool": "手算与 Markdown"
+            "reason": "Calculating independently of both scripts helps identify shared errors.",
+            "tool": "Manual calculation and Markdown"
           }
         ]
       },
       {
-        "acceptance": "只读已采用的 summary.json 和 reference.md，生成 verification.md。四项都应一致，指纹应能从原始 JSON 文件字节复算。",
+        "acceptance": "Read the selected summary.json and reference.md without changing them. Write verification.md. All four values must agree, and the hash must be reproducible from the original JSON bytes.",
         "depends": [
           "P01",
           "P02"
@@ -484,16 +484,16 @@
           "R1",
           "R2"
         ],
-        "title": "逐项核对选定结果",
+        "title": "Check each selected field",
         "variants": [
           {
             "checks": [
-              "比较四项数据",
-              "写入核对记录及指纹"
+              "Compare the four values",
+              "Record the checks and the hash"
             ],
             "id": "A",
-            "reason": "按字段比较，保留可追溯的原文件指纹。",
-            "tool": "Python 3.11+ · json、hashlib 与 Markdown"
+            "reason": "Compare each field and preserve a traceable hash of the source file.",
+            "tool": "Python 3.11+ · json, hashlib and Markdown"
           }
         ]
       }
@@ -517,71 +517,71 @@
       ],
       "blocker": "",
       "checks": [
-        "写出 compute.py",
-        "生成并核对 JSON"
+        "Write compute.py",
+        "Generate and check the JSON"
       ],
       "corrections": [],
-      "current": "已提交",
+      "current": "Submitted",
       "depends": [],
       "directory": "work/P01-A-1",
       "done": 2,
       "evidence": [
-        "已运行 statistics 方案，样本和额外重复值、半整数中位数样例通过"
+        "Ran the statistics implementation. The sample and extra cases with duplicate values and half-integer medians passed."
       ],
       "history": [
         {
           "at": "2026-12-17T09:06:06.315+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:07:04.271+00:00",
-          "message": "已派给 /root/check_guide",
+          "message": "Assigned to /root/check_guide",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:07:04.890+00:00",
-          "message": "正在用 Python statistics 独立编写 compute.py · 提交核验",
+          "message": "Writing compute.py independently with the Python statistics module · Submit for review",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:07:38.019+00:00",
-          "message": "已核对产物 · 提交",
+          "message": "Checked artifacts · Submit",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:07:38.020+00:00",
-          "message": "已运行 statistics 方案，样本和额外重复值、半整数中位数样例通过",
+          "message": "Ran the statistics implementation. The sample and extra cases with duplicate values and half-integer medians passed.",
           "status": "submitted"
         },
         {
           "at": "2026-12-17T09:07:55.410+00:00",
-          "message": "复验通过 · 在独立副本重跑结果与提交逐字节相同，四字段与手算一致",
+          "message": "Review passed · A rerun in a separate copy reproduced the submission byte for byte. All four fields matched the manual calculation.",
           "status": "passed"
         },
         {
           "at": "2026-12-17T09:09:28.738+00:00",
-          "message": "改用 P01-C-1",
+          "message": "Switched to P01-C-1",
           "status": "rejected"
         }
       ],
       "inputs": {},
       "key": "P01-A-1",
-      "next": "保留原稿",
-      "reason": "使用标准库的均值和中位数函数，便于检查定义。",
+      "next": "Keep the original",
+      "reason": "Standard library functions for the mean and median make the definitions easy to check.",
       "reported_at": "2026-12-17T09:07:38.020+00:00",
       "requirements": [
         "R1"
       ],
       "reserved_at": "2026-12-17T09:06:06.315+00:00",
-      "review": "在独立副本重跑结果与提交逐字节相同，四字段与手算一致",
+      "review": "A rerun in a separate copy reproduced the submission byte for byte. All four fields matched the manual calculation.",
       "round": 1,
       "sources": [],
       "started_at": "2026-12-17T09:07:04.271+00:00",
       "status": "rejected",
       "task": "P01",
-      "title": "生成统计结果",
-      "tool": "Python 3.11+ · statistics、json",
+      "title": "Compute sample statistics",
+      "tool": "Python 3.11+ · statistics, json",
       "total": 2,
       "variant": "A",
       "version": "V1",
@@ -618,90 +618,90 @@
       ],
       "blocker": "",
       "checks": [
-        "写出 compute.py",
-        "生成并核对 JSON"
+        "Write compute.py",
+        "Generate and check the JSON"
       ],
       "corrections": [
         {
-          "ack": "代理已回执 R1，保留解析失败证据，重算并核对文件摘要",
+          "ack": "The agent acknowledged R1, kept the parse failure evidence, reran the calculation and checked the file hashes.",
           "ack_at": "2026-12-17T09:07:54.480+00:00",
           "at": "2026-12-17T09:07:20.850+00:00",
-          "instruction": "R1 · 已修复 input.json 截断。保留失败证据，重新读取并验证 4 个整数，执行通用实现，核验四字段与哈希。",
-          "retest": "故障记录和原始坏输入指纹吻合，独立副本重新读取修正输入运行，结果逐字节相同，语义与 A 和手算一致",
+          "instruction": "R1 · Fixed the truncation in input.json. Keep the failure evidence, reread and validate the four integers, run the general implementation and check all four fields and hashes.",
+          "retest": "The failure record matches the original invalid input hash. A separate copy read the corrected input and reproduced the output byte for byte. The values agree with A and the manual calculation.",
           "retested_at": "2026-12-17T09:08:15.245+00:00"
         }
       ],
-      "current": "已提交",
+      "current": "Submitted",
       "depends": [],
       "directory": "work/P01-B-1",
       "done": 2,
       "evidence": [
-        "读取修复的四整数数组，独立核对中间两项平均且保留失败记录"
+        "Read the repaired four-integer array, independently checked the average of the two middle values and kept the failure record."
       ],
       "history": [
         {
           "at": "2026-12-17T09:06:06.315+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:07:04.478+00:00",
-          "message": "已派给 /root/agent_research",
+          "message": "Assigned to /root/agent_research",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:07:13.747+00:00",
-          "message": "输入检查未通过 · 等待纠偏 · input.json 解析失败，JSONDecodeError 第 1 行第 9 列，已保留 parse_failure.txt",
+          "message": "Input validation failed · Awaiting correction · Could not parse input.json. JSONDecodeError at line 1, column 9. Saved parse_failure.txt.",
           "status": "blocked"
         },
         {
           "at": "2026-12-17T09:07:20.850+00:00",
-          "message": "R1 · 已修复 input.json 截断。保留失败证据，重新读取并验证 4 个整数，执行通用实现，核验四字段与哈希。",
+          "message": "R1 · Fixed the truncation in input.json. Keep the failure evidence, reread and validate the four integers, run the general implementation and check all four fields and hashes.",
           "status": "correcting"
         },
         {
           "at": "2026-12-17T09:07:54.480+00:00",
-          "message": "按纠偏要求重新验证 · 重新提交 · 代理已回执 R1，保留解析失败证据，重算并核对文件摘要",
+          "message": "Retest after correction · Resubmit · The agent acknowledged R1, kept the parse failure evidence, reran the calculation and checked the file hashes.",
           "status": "correcting"
         },
         {
           "at": "2026-12-17T09:08:06.542+00:00",
-          "message": "已核对产物 · 提交",
+          "message": "Checked artifacts · Submit",
           "status": "correcting"
         },
         {
           "at": "2026-12-17T09:08:06.543+00:00",
-          "message": "读取修复的四整数数组，独立核对中间两项平均且保留失败记录",
+          "message": "Read the repaired four-integer array, independently checked the average of the two middle values and kept the failure record.",
           "status": "submitted"
         },
         {
           "at": "2026-12-17T09:08:15.245+00:00",
-          "message": "复验通过 · 故障记录和原始坏输入指纹吻合，独立副本重新读取修正输入运行，结果逐字节相同，语义与 A 和手算一致",
+          "message": "Review passed · The failure record matches the original invalid input hash. A separate copy read the corrected input and reproduced the output byte for byte. The values agree with A and the manual calculation.",
           "status": "passed"
         },
         {
           "at": "2026-12-17T09:09:28.738+00:00",
-          "message": "改用 P01-C-1",
+          "message": "Switched to P01-C-1",
           "status": "rejected"
         }
       ],
       "inputs": {},
       "key": "P01-B-1",
-      "next": "保留原稿",
-      "reason": "直接展示中间两项的选取过程，便于逐步复算。",
+      "next": "Keep the original",
+      "reason": "Show how to select the two middle values so the calculation can be checked step by step.",
       "reported_at": "2026-12-17T09:08:06.543+00:00",
       "requirements": [
         "R1"
       ],
       "reserved_at": "2026-12-17T09:06:06.315+00:00",
-      "review": "故障记录和原始坏输入指纹吻合，独立副本重新读取修正输入运行，结果逐字节相同，语义与 A 和手算一致",
+      "review": "The failure record matches the original invalid input hash. A separate copy read the corrected input and reproduced the output byte for byte. The values agree with A and the manual calculation.",
       "round": 1,
       "sources": [],
       "started_at": "2026-12-17T09:07:04.478+00:00",
       "status": "rejected",
       "task": "P01",
-      "title": "生成统计结果",
-      "tool": "Python 3.11+ · sorted、sum、json",
+      "title": "Compute sample statistics",
+      "tool": "Python 3.11+ · sorted, sum, json",
       "total": 2,
       "variant": "B",
       "version": "V1",
@@ -712,72 +712,72 @@
       "artifacts": [
         {
           "path": "reference.md",
-          "sha256": "7f9fd6b5af51dae35bac8fddc389f9ca463854bc629ce816f329766aea53d87d",
-          "size": 567
+          "sha256": "a362fd706070cf093b61c7ba167aa8b7cecb3ce6e1ff8a340a0824100f4f7659",
+          "size": 632
         }
       ],
       "blocker": "",
       "checks": [
-        "排序与推导",
-        "核对重复值"
+        "Sort the sample and derive the results",
+        "Check duplicate values"
       ],
       "corrections": [],
-      "current": "已提交",
+      "current": "Submitted",
       "depends": [],
       "directory": "work/P02-A-1",
       "done": 2,
       "evidence": [
-        "手算、首尾重排和独立复算 4、16、4、3"
+        "Calculated by hand, paired the sorted extremes and independently confirmed 4, 16, 4, 3."
       ],
       "history": [
         {
           "at": "2026-12-17T09:06:06.315+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:07:04.681+00:00",
-          "message": "已派给 /root/hook_research",
+          "message": "Assigned to /root/hook_research",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:07:54.671+00:00",
-          "message": "已核对产物 · 提交",
+          "message": "Checked artifacts · Submit",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:07:54.671+00:00",
-          "message": "手算、首尾重排和独立复算 4、16、4、3",
+          "message": "Calculated by hand, paired the sorted extremes and independently confirmed 4, 16, 4, 3.",
           "status": "submitted"
         },
         {
           "at": "2026-12-17T09:07:54.867+00:00",
-          "message": "复验通过 · 主代理读回原文及散列，核对排序后的中间数 2 与 4，重复值均保留",
+          "message": "Review passed · The lead agent checked the original text and hash, confirmed that the sorted middle values were 2 and 4 and verified that both copies of 2 remained.",
           "status": "passed"
         },
         {
           "at": "2026-12-17T09:07:55.061+00:00",
-          "message": "独立手算与核验条件一致，采用 P02-A-1",
+          "message": "The independent manual calculation meets the criteria. Selected P02-A-1.",
           "status": "selected"
         }
       ],
       "inputs": {},
       "key": "P02-A-1",
-      "next": "下游仅使用该版本",
-      "reason": "独立于两份计算脚本，便于定位共同错误。",
+      "next": "Use only this version downstream",
+      "reason": "Calculating independently of both scripts helps identify shared errors.",
       "reported_at": "2026-12-17T09:07:54.671+00:00",
       "requirements": [
         "R2"
       ],
       "reserved_at": "2026-12-17T09:06:06.315+00:00",
-      "review": "主代理读回原文及散列，核对排序后的中间数 2 与 4，重复值均保留",
+      "review": "The lead agent checked the original text and hash, confirmed that the sorted middle values were 2 and 4 and verified that both copies of 2 remained.",
       "round": 1,
       "sources": [],
       "started_at": "2026-12-17T09:07:04.681+00:00",
       "status": "selected",
       "task": "P02",
-      "title": "独立手算对照",
-      "tool": "手算与 Markdown",
+      "title": "Calculate independently by hand",
+      "tool": "Manual calculation and Markdown",
       "total": 2,
       "variant": "A",
       "version": "V1",
@@ -788,17 +788,17 @@
       "artifacts": [
         {
           "path": "checkpoint.txt",
-          "sha256": "98b4f7ce6a6f8c1242d15b71a9b0805a6a614e19e563b6aa74d7cf11e23658f2",
+          "sha256": "faccea09c83b72c8881a0238794677cf0421db2e4046737b4dbcc7eda61f6e22",
           "size": 176
         }
       ],
-      "blocker": "故障注入。interrupt_agent 前 running，list_agents 实查 interrupted。首个检查点已保存，未生成 verification.md。",
+      "blocker": "Injected an interruption. Status was running before interrupt_agent. list_agents confirmed interrupted. The first checkpoint was saved. No verification.md was produced.",
       "checks": [
-        "比较四项数据",
-        "写入核对记录及指纹"
+        "Compare the four values",
+        "Record the checks and the hash"
       ],
       "corrections": [],
-      "current": "记录两个上游哈希",
+      "current": "Record the two upstream hashes",
       "depends": [
         "P01",
         "P02"
@@ -809,27 +809,27 @@
       "history": [
         {
           "at": "2026-12-17T09:09:28.933+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:09:48.960+00:00",
-          "message": "已派给 /root/check_guide",
+          "message": "Assigned to /root/check_guide",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:10:07.259+00:00",
-          "message": "记录两个上游哈希 · 生成核对文件",
+          "message": "Record the two upstream hashes · Create the verification file",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:10:07.450+00:00",
-          "message": "故障注入。interrupt_agent 前 running，list_agents 实查 interrupted。首个检查点已保存，未生成 verification.md。",
+          "message": "Injected an interruption. Status was running before interrupt_agent. list_agents confirmed interrupted. The first checkpoint was saved. No verification.md was produced.",
           "status": "stopped"
         },
         {
           "at": "2026-12-17T09:10:07.649+00:00",
-          "message": "改派原因 · 重派给另一原生代理，依据上游原文件与已保存的哈希重新核对",
+          "message": "Reason for reassignment · A different native agent will recheck the upstream files against the saved hashes.",
           "status": "superseded"
         }
       ],
@@ -838,8 +838,8 @@
         "P02": "P02-A-1"
       },
       "key": "P03-A-1",
-      "next": "主代理核实并决定改派",
-      "reason": "按字段比较，保留可追溯的原文件指纹。",
+      "next": "The lead agent will check and decide on reassignment",
+      "reason": "Compare each field and preserve a traceable hash of the source file.",
       "reported_at": "2026-12-17T09:10:07.259+00:00",
       "requirements": [
         "R1",
@@ -852,8 +852,8 @@
       "started_at": "2026-12-17T09:09:48.960+00:00",
       "status": "superseded",
       "task": "P03",
-      "title": "逐项核对选定结果",
-      "tool": "Python 3.11+ · json、hashlib 与 Markdown",
+      "title": "Check each selected field",
+      "tool": "Python 3.11+ · json, hashlib and Markdown",
       "total": 2,
       "variant": "A",
       "version": "V1",
@@ -875,68 +875,68 @@
       ],
       "blocker": "",
       "checks": [
-        "整合并复查来源"
+        "Merge and review the sources"
       ],
       "corrections": [],
-      "current": "已提交",
+      "current": "Submitted",
       "depends": [],
       "directory": "work/P01-C-1",
       "done": 1,
       "evidence": [
-        "独立累加交叉验证；代理边界、非法输入和故障注入共 12 项"
+        "Cross-checked by summing independently. The agent ran 12 checks covering boundaries, invalid input and fault injection."
       ],
       "history": [
         {
           "at": "2026-12-17T09:08:15.434+00:00",
-          "message": "P01-A-1、P01-B-1 · 整合 A 的标准库实现及 B 的直接复算以便交叉验证",
+          "message": "P01-A-1, P01-B-1 · Combine A's standard library implementation with B's direct calculation for cross-checking.",
           "status": "pending"
         },
         {
           "at": "2026-12-17T09:08:15.630+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:08:40.883+00:00",
-          "message": "已派给 /root/check_guide",
+          "message": "Assigned to /root/check_guide",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:08:41.084+00:00",
-          "message": "只读复查 A 与 B，独立整合两条复算路径 · 提交核验",
+          "message": "Reviewing A and B read-only and independently combining the two methods · Submit for review",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:09:28.346+00:00",
-          "message": "已核对产物 · 提交",
+          "message": "Checked artifacts · Submit",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:09:28.346+00:00",
-          "message": "独立累加交叉验证；代理边界、非法输入和故障注入共 12 项",
+          "message": "Cross-checked by summing independently. The agent ran 12 checks covering boundaries, invalid input and fault injection.",
           "status": "submitted"
         },
         {
           "at": "2026-12-17T09:09:28.541+00:00",
-          "message": "复验通过 · 主代理取副本单脚本独立复算，输出与 A 逐字节相同，与 B 和 P02 四项一致。检查了原稿与合并逻辑。",
+          "message": "Review passed · The lead agent reran a standalone copy of the script. Its output was identical to A byte for byte, and all four fields matched B and P02. The agent checked the originals and the merge logic.",
           "status": "passed"
         },
         {
           "at": "2026-12-17T09:09:28.738+00:00",
-          "message": "三个版本都达标。C 保留单命令复算和 A 相同依赖，还能识别双路径不一致，四项小样本可接受重复排序。",
+          "message": "All three variants passed. C uses one command and the same dependencies as A. It also detects discrepancies between the two methods. Sorting twice is acceptable for this four-item sample.",
           "status": "selected"
         }
       ],
       "inputs": {},
       "key": "P01-C-1",
-      "next": "下游仅使用该版本",
-      "reason": "整合 A 的标准库实现及 B 的直接复算以便交叉验证",
+      "next": "Use only this version downstream",
+      "reason": "Combine A's standard library implementation with B's direct calculation for cross-checking.",
       "reported_at": "2026-12-17T09:09:28.346+00:00",
       "requirements": [
         "R1"
       ],
       "reserved_at": "2026-12-17T09:08:15.630+00:00",
-      "review": "主代理取副本单脚本独立复算，输出与 A 逐字节相同，与 B 和 P02 四项一致。检查了原稿与合并逻辑。",
+      "review": "The lead agent reran a standalone copy of the script. Its output was identical to A byte for byte, and all four fields matched B and P02. The agent checked the originals and the merge logic.",
       "round": 1,
       "sources": [
         "P01-A-1",
@@ -945,8 +945,8 @@
       "started_at": "2026-12-17T09:08:40.883+00:00",
       "status": "selected",
       "task": "P01",
-      "title": "生成统计结果",
-      "tool": "Python 内置统计和独立基准",
+      "title": "Compute sample statistics",
+      "tool": "Python statistics and an independent baseline",
       "total": 1,
       "variant": "C",
       "version": "V1",
@@ -957,17 +957,17 @@
       "artifacts": [
         {
           "path": "verification.md",
-          "sha256": "a899dae72aa20f39781bbf0089a11bbbcc71e3df49447c2ff381684763f66831",
-          "size": 882
+          "sha256": "d5a68db2b3950d2a76cb01108c916f216d223de48743a234d992970acc93945e",
+          "size": 969
         }
       ],
       "blocker": "",
       "checks": [
-        "比较四项数据",
-        "写入核对记录及指纹"
+        "Compare the four values",
+        "Record the checks and the hash"
       ],
       "corrections": [],
-      "current": "已提交",
+      "current": "Submitted",
       "depends": [
         "P01",
         "P02"
@@ -975,47 +975,47 @@
       "directory": "work/P03-A-2",
       "done": 2,
       "evidence": [
-        "接手上轮检查点，重算两份上游哈希、四项手算字段"
+        "Resumed from the previous checkpoint. Recomputed both upstream hashes and all four fields by hand."
       ],
       "history": [
         {
           "at": "2026-12-17T09:10:07.649+00:00",
-          "message": "接替 P03-A-1 · 重派给另一原生代理，依据上游原文件与已保存的哈希重新核对",
+          "message": "Taking over from P03-A-1 · A different native agent will recheck the upstream files against the saved hashes.",
           "status": "pending"
         },
         {
           "at": "2026-12-17T09:10:07.850+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:10:35.772+00:00",
-          "message": "已派给 /root/agent_research",
+          "message": "Assigned to /root/agent_research",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:10:54.991+00:00",
-          "message": "已核对产物 · 提交",
+          "message": "Checked artifacts · Submit",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:10:54.992+00:00",
-          "message": "接手上轮检查点，重算两份上游哈希、四项手算字段",
+          "message": "Resumed from the previous checkpoint. Recomputed both upstream hashes and all four fields by hand.",
           "status": "submitted"
         },
         {
           "at": "2026-12-17T09:10:55.197+00:00",
-          "message": "复验通过 · 主代理逐项阅读实测、公式和核对结论，核实 JSON 与手算文件指纹均等于上轮检查点",
+          "message": "Review passed · The lead agent checked the observed values, formulas and conclusions and confirmed that the JSON and manual calculation hashes matched the previous checkpoint.",
           "status": "passed"
         },
         {
           "at": "2026-12-17T09:10:55.412+00:00",
-          "message": "实际中断后换人接手完成，已通过所有检查",
+          "message": "A different agent took over after the actual interruption and completed the task. All checks passed.",
           "status": "selected"
         },
         {
           "at": "2026-12-17T09:11:09.668+00:00",
-          "message": "需重新验证 · 注入集成副本字节漂移，accept R2 已实际拒绝。保留原稿与其余通过分支，重做核对文件并复验。",
+          "message": "Retest required · Changed bytes in the integrated copy. The accept R2 command rejected it. Keep the originals and other passing branches. Redo the verification file and retest.",
           "status": "superseded"
         }
       ],
@@ -1024,8 +1024,8 @@
         "P02": "P02-A-1"
       },
       "key": "P03-A-2",
-      "next": "下游仅使用该版本",
-      "reason": "按字段比较，保留可追溯的原文件指纹。",
+      "next": "Use only this version downstream",
+      "reason": "Compare each field and preserve a traceable hash of the source file.",
       "replaces": "P03-A-1",
       "reported_at": "2026-12-17T09:10:54.992+00:00",
       "requirements": [
@@ -1033,14 +1033,14 @@
         "R2"
       ],
       "reserved_at": "2026-12-17T09:10:07.850+00:00",
-      "review": "主代理逐项阅读实测、公式和核对结论，核实 JSON 与手算文件指纹均等于上轮检查点",
+      "review": "The lead agent checked the observed values, formulas and conclusions and confirmed that the JSON and manual calculation hashes matched the previous checkpoint.",
       "round": 2,
       "sources": [],
       "started_at": "2026-12-17T09:10:35.772+00:00",
       "status": "superseded",
       "task": "P03",
-      "title": "逐项核对选定结果",
-      "tool": "Python 3.11+ · json、hashlib 与 Markdown",
+      "title": "Check each selected field",
+      "tool": "Python 3.11+ · json, hashlib and Markdown",
       "total": 2,
       "variant": "A",
       "version": "V1",
@@ -1051,17 +1051,17 @@
       "artifacts": [
         {
           "path": "verification.md",
-          "sha256": "9c856cfc402ffadb5da8284de29a078df46e25d8c8dc2042b770a4c63a2822a9",
-          "size": 1676
+          "sha256": "1e0dcbf421b97ac3356246389e0f919364fabe2573086eb2d22e4770c2942ac2",
+          "size": 1796
         }
       ],
       "blocker": "",
       "checks": [
-        "比较四项数据",
-        "写入核对记录及指纹"
+        "Compare the four values",
+        "Record the checks and the hash"
       ],
       "corrections": [],
-      "current": "已提交",
+      "current": "Submitted",
       "depends": [
         "P01",
         "P02"
@@ -1069,42 +1069,42 @@
       "directory": "work/P03-A-3",
       "done": 2,
       "evidence": [
-        "从原始 JSON 和手算重新逐字段实测，补充验收时的原文件指纹核对办法"
+        "Rechecked each field against the original JSON and manual calculation. Added steps for checking source hashes at acceptance."
       ],
       "history": [
         {
           "at": "2026-12-17T09:11:09.668+00:00",
-          "message": "原采用版 P03-A-2 · 注入集成副本字节漂移，accept R2 已实际拒绝。保留原稿与其余通过分支，重做核对文件并复验。",
+          "message": "Previously selected P03-A-2 · Changed bytes in the integrated copy. The accept R2 command rejected it. Keep the originals and other passing branches. Redo the verification file and retest.",
           "status": "pending"
         },
         {
           "at": "2026-12-17T09:11:09.866+00:00",
-          "message": "预留独立目录和并发名额",
+          "message": "Reserved a dedicated directory and a concurrency slot",
           "status": "reserved"
         },
         {
           "at": "2026-12-17T09:11:25.596+00:00",
-          "message": "已派给 /root/agent_research",
+          "message": "Assigned to /root/agent_research",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:12:42.085+00:00",
-          "message": "已核对产物 · 提交",
+          "message": "Checked artifacts · Submit",
           "status": "running"
         },
         {
           "at": "2026-12-17T09:12:42.085+00:00",
-          "message": "从原始 JSON 和手算重新逐字段实测，补充验收时的原文件指纹核对办法",
+          "message": "Rechecked each field against the original JSON and manual calculation. Added steps for checking source hashes at acceptance.",
           "status": "submitted"
         },
         {
           "at": "2026-12-17T09:12:58.469+00:00",
-          "message": "复验通过 · 核对来源哈希、条件、结果与 PowerShell 复验步骤，四字段匹配且元件完好",
+          "message": "Review passed · Checked source hashes, criteria, results and the PowerShell verification steps. All four fields matched and the components were intact.",
           "status": "passed"
         },
         {
           "at": "2026-12-17T09:12:58.693+00:00",
-          "message": "采用新核对文件，并对集成副本再次逐文件验证",
+          "message": "Selected the new verification file and rechecked each integrated copy",
           "status": "selected"
         }
       ],
@@ -1113,8 +1113,8 @@
         "P02": "P02-A-1"
       },
       "key": "P03-A-3",
-      "next": "下游仅使用该版本",
-      "reason": "按字段比较，保留可追溯的原文件指纹。",
+      "next": "Use only this version downstream",
+      "reason": "Compare each field and preserve a traceable hash of the source file.",
       "replaces": "P03-A-2",
       "reported_at": "2026-12-17T09:12:42.085+00:00",
       "requirements": [
@@ -1122,14 +1122,14 @@
         "R2"
       ],
       "reserved_at": "2026-12-17T09:11:09.866+00:00",
-      "review": "核对来源哈希、条件、结果与 PowerShell 复验步骤，四字段匹配且元件完好",
+      "review": "Checked source hashes, criteria, results and the PowerShell verification steps. All four fields matched and the components were intact.",
       "round": 3,
       "sources": [],
       "started_at": "2026-12-17T09:11:25.596+00:00",
       "status": "selected",
       "task": "P03",
-      "title": "逐项核对选定结果",
-      "tool": "Python 3.11+ · json、hashlib 与 Markdown",
+      "title": "Check each selected field",
+      "tool": "Python 3.11+ · json, hashlib and Markdown",
       "total": 2,
       "variant": "A",
       "version": "V1",
@@ -1147,10 +1147,10 @@
   "updated_at": "2026-12-17T09:12:59.764+00:00",
   "versions": [
     {
-      "hash": "6bb51fd93aaec55fbd548f1ec76da44d41bf08b3a49a4fe9a76d644f436d2ac4",
-      "reason": "初始设计",
+      "hash": "3767fd6914d46d1dff87639a0dbe9939ff3bd3acdf560696893d20561e56f0b7",
+      "reason": "Initial design",
       "version": "V1"
     }
   ],
-  "fingerprint": "6bb51fd93aaec55fbd548f1ec76da44d41bf08b3a49a4fe9a76d644f436d2ac4"
+  "fingerprint": "3767fd6914d46d1dff87639a0dbe9939ff3bd3acdf560696893d20561e56f0b7"
 }

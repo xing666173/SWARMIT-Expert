@@ -1,4 +1,4 @@
 interface:
   display_name: "SWARM_IT"
-  short_description: "在 Codex 中组织至少 8 名子代理协作，持续补派、展示进度并复验交付"
-  default_prompt: "使用 $swarm-it 为我的任务设计分工，给我审阅任务图。确认后启动看板，组织至少 8 名不同原生子代理执行，难以拆分时让各案独立求解并按同一标准择优或合并复验。"
+  short_description: "Coordinate 8+ Codex subagents, track work, and verify results"
+  default_prompt: "Use $swarm-it to plan my task and show me the task diagram for review. After I confirm it, start the board and coordinate at least 8 distinct native subagents. If the task is hard to split, have them solve it independently. Compare solutions against the same criteria and select the best one or combine and retest them."

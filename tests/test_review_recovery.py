@@ -54,7 +54,7 @@ class RecoveryTests(unittest.TestCase):
         self.cmd("finding", "check", "new observation")
         self.note.write_bytes(b"pending local note")
         before = self.fixture.projections()
-        with self.assertRaisesRegex(SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(SwarmError, "State has changed"):
             self.cmd("--expect", "1", "recover", "--preserve")
         self.assert_untouched(before)
         restored = self.cmd("--expect", "2", "recover", "--preserve")
@@ -65,7 +65,7 @@ class RecoveryTests(unittest.TestCase):
         self.cmd("finding", "check", "new observation")
         self.note.write_bytes(b"handover notes")
         before = self.fixture.projections()
-        with self.assertRaisesRegex(SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(SwarmError, "State has changed"):
             self.takeover("--expect", "1")
         self.assert_untouched(before)
         self.assertEqual(self.takeover("--expect", "2")["phase"], "paused")
@@ -76,14 +76,14 @@ class RecoveryTests(unittest.TestCase):
         self.cmd("cancel", "--reason", "finished fixture")
         self.note.write_bytes(b"closing notes")
         before = self.fixture.projections()
-        with self.assertRaisesRegex(SwarmError, "已结束"):
+        with self.assertRaisesRegex(SwarmError, "completed run"):
             self.takeover()
         self.assert_untouched(before)
 
     def test_stale_edit_cannot_replay_interrupted_projection(self):
         self.fixture.crash()
         before = self.fixture.projections()
-        with self.assertRaisesRegex(SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(SwarmError, "State has changed"):
             self.cmd("--expect", "1", "finding", "check", "stale")
         self.assert_untouched(before)
         self.cmd("--expect", "2", "finding", "check", "current")
@@ -92,7 +92,7 @@ class RecoveryTests(unittest.TestCase):
     def test_refused_binding_leaves_dirty_files_for_eligible_owner(self):
         self.fixture.crash()
         before = self.fixture.projections()
-        with self.assertRaisesRegex(SwarmError, "先前绑定"):
+        with self.assertRaisesRegex(SwarmError, "previous binding"):
             self.cmd("bind", "--evidence", "missing takeover", actor="different-owner")
         self.assert_untouched(before)
         self.assertEqual(self.takeover()["phase"], "paused")
@@ -104,7 +104,7 @@ class RecoveryTests(unittest.TestCase):
         before = self.fixture.projections()
         for command in ("watch", "verify"):
             with self.subTest(command=command):
-                with self.assertRaisesRegex(SwarmError, "状态已变化"):
+                with self.assertRaisesRegex(SwarmError, "State has changed"):
                     self.cmd("--expect", "1", command)
                 self.assert_untouched(before)
         result = self.cmd("--expect", "2", "verify")
@@ -188,13 +188,13 @@ class RecoveryTests(unittest.TestCase):
         for event, row in result["ledger"]["events"].items():
             self.assertEqual((row["main"], row["child"]), (0, 0))
             self.assertEqual(row["unattributed"], 2 if event == "PreToolUse" else 1)
-            self.assertIn("归属未知", row["evidence"])
+            self.assertIn("unknown attribution", row["evidence"])
             self.assertEqual(row["seq"], result["ledger"]["seq"])
         output = StringIO()
         with redirect_stdout(output):
             verify_host.render(result)
         self.assertIn("0 / 0 / 2", output.getvalue())
-        self.assertNotIn("bind", output.getvalue())
+        self.assertNotRegex(output.getvalue(), r"\bbind\b")
         self.assertNotIn("fixture-worker", repr(result))
         self.assertEqual(self.db.db.read_bytes(), original)
 

@@ -31,7 +31,7 @@ class RelayCases(unittest.TestCase):
             self.assertEqual((self.case.home / "exchange" / digest(content)).read_text(), content)
         self.write(A, "answer.txt", A)
         self.write(A, "extra", "new")
-        with self.assertRaisesRegex(SwarmError, "重新交接"):
+        with self.assertRaisesRegex(SwarmError, "Repeat the handoff"):
             self.call(A, "submit", A, "--file", "answer.txt", "--file", "extra", "--evidence", "Tested")
 
     def test_changed_source_and_duplicate_receipt_do_not_commit(self):
@@ -50,7 +50,7 @@ class RelayCases(unittest.TestCase):
 
     def test_pending_rejects_wrong_actor_and_cannot_impersonate_correction(self):
         self.call("main", "correct", A, "--instruction", "Measure x")
-        with self.assertRaisesRegex(SwarmError, "亲自回执"):
+        with self.assertRaisesRegex(SwarmError, "Only the bound subagent may acknowledge"):
             self.call("main", "report", A, "--current", "done", "--next", "test", "--ack", "OK")
         with self.assertRaises(SwarmError):
             self.call(C, "send", A, B, "forged")

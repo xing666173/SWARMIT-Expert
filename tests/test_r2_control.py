@@ -33,7 +33,7 @@ class ControlTests(unittest.TestCase):
         offline = self.cmd("watch")
         self.assertFalse(offline["ready"])
         self.assertTrue(offline["dependency_ready"])
-        self.assertIn("看板", str(offline["gate_issues"]))
+        self.assertIn("board", str(offline["gate_issues"]))
         self.marker.write_bytes(marker)
         self.assertTrue(self.cmd("watch")["ready"])
         self.assertEqual(self.cmd("verify")["seq"], before)
@@ -64,7 +64,7 @@ class ControlTests(unittest.TestCase):
         before = self.cmd("verify")["seq"]
         saved = self.marker.read_bytes()
         self.cmd("finding", "inspection", "newer control version")
-        with self.assertRaisesRegex(SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(SwarmError, "State has changed"):
             self.cmd("--expect", before, "board", "stop")
         self.assertEqual(self.marker.read_bytes(), saved)
         self.assertIsNotNone(board.live_url(self.flow.home, "alpha"))
@@ -100,12 +100,12 @@ class ControlTests(unittest.TestCase):
         args = ("report", key, "--current", "reading", "--next", "retest", "--blocker", "missing input")
         self.cmd(*args, as_child=key)
         checks = [c["action"] for c in self.cmd("watch")["checks"] if c.get("key") == key]
-        self.assertIn("处理阻塞", checks)
-        self.assertTrue(any("纠偏回执" in value for value in checks))
+        self.assertIn("Resolve blocker", checks)
+        self.assertTrue(any("Correction acknowledgment" in value for value in checks))
         self.cmd(*args, "--ack-id", "C1", "--ack", "will count", as_child=key)
         checks = [c["action"] for c in self.cmd("watch")["checks"] if c.get("key") == key]
-        self.assertIn("处理阻塞", checks)
-        self.assertFalse(any("纠偏回执" in value for value in checks))
+        self.assertIn("Resolve blocker", checks)
+        self.assertFalse(any("Correction acknowledgment" in value for value in checks))
 
     def test_cancelled_run_has_no_delegation_or_recovery_suggestions(self):
         self.cmd("cancel", "--reason", "no longer needed")
@@ -125,7 +125,9 @@ class ControlTests(unittest.TestCase):
         self.flow.finish(dependent)
         self.cmd("select", dependent["key"], "--reason", "complete")
         release = self.cmd("integrate")
-        self.assertNotIn("等待用户确认或恢复执行", self.cmd("watch")["gate_issues"])
+        self.assertNotIn(
+            "Waiting for user confirmation or for the run to resume", self.cmd("watch")["gate_issues"]
+        )
         for req in self.cmd("status")["plan"]["requirements"]:
             self.cmd("accept", req["id"], "--evidence", "matches")
         self.cmd("deliver", "--evidence", "ok")

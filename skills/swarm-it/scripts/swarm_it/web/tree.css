@@ -67,7 +67,7 @@
 #net-actions .net-urgent { background: #fff4e5; color: #844707; }
 .net-line summary {
   padding: 9px 8px; display: grid; align-items: center; gap: 13px; cursor: pointer;
-  grid-template-columns: 55px minmax(170px, .6fr) minmax(34px, auto) minmax(120px, 1fr) auto auto 10px;
+  grid-template-columns: 94px minmax(170px, .6fr) minmax(34px, auto) minmax(120px, 1fr) auto auto 10px;
   border-bottom: 1px solid #e7eef2;
 }
 .net-line summary:hover, .net-line[open] summary { background: var(--subtle); }
@@ -94,7 +94,7 @@
   .net-person { grid-row: 1; margin: 0; }
   .net-stats { grid-row: 2; margin: 0; border: 0; padding: 0; }
   .net-task { margin: 0; }
-  .net-line summary { grid-template-columns: 52px 1fr auto auto 10px; gap: 4px 8px; }
+  .net-line summary { grid-template-columns: 94px 1fr auto auto 10px; gap: 4px 8px; }
   .net-line summary::after { grid-column: 5; grid-row: 1; }
   .net-line .tag { grid-column: 4; grid-row: 1; }
   .net-line .net-preview { grid-column: 1 / 4; grid-row: 2; }

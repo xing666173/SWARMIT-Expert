@@ -32,7 +32,7 @@ class HandoffIntegrity(unittest.TestCase):
         saved.write_bytes(b"late checkpoint")
         released = model.lookup(self.cmd("status"), order["key"])
         self.assertEqual(released["status"], "pending")
-        self.assertEqual(released["current"], "已释放预留")
+        self.assertEqual(released["current"], "Reservation released")
         if "released" in released:
             self.assertTrue(released["released"])
         return order["key"], saved
@@ -95,7 +95,7 @@ class HandoffIntegrity(unittest.TestCase):
         self.cmd("rework", "P01", "--reason", "independent revision")
         self.assertIn("P01-A-2", self.cmd("watch")["ready"])
         remaining = model.lookup(self.cmd("status"), key)
-        self.assertEqual(remaining["current"], "已释放预留")
+        self.assertEqual(remaining["current"], "Reservation released")
         if "released" in remaining:
             self.assertTrue(remaining["released"])
         self.assertEqual(saved.read_bytes(), b"late checkpoint")

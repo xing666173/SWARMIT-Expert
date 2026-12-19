@@ -48,7 +48,10 @@ _DISPATCH = frozenset(
         "multi_agent_v1resume_agent",
     }
 )
-_FAULT = "SWARM_IT 无法核实当前记录。暂停派工与合并，检查项目状态和 hooks。"
+_FAULT = (
+    "SWARM_IT could not verify the current records. Pause dispatch "
+    "and merging. Check project status and hooks."
+)
 
 
 def entrypoint(root: Path, script=None) -> Path:
@@ -61,7 +64,7 @@ def codex_home() -> Path:
     raw = os.environ.get("CODEX_HOME")
     home = Path(raw).expanduser() if raw else Path.home() / ".codex"
     if not home.is_absolute():
-        raise ValueError("CODEX_HOME 需要绝对路径")
+        raise ValueError("CODEX_HOME must be an absolute path")
     return home.resolve()
 
 
@@ -76,7 +79,9 @@ def installed_user() -> bool:
         return True
     home = entry.parents[3]
     if entry == user_entry(home) and (home / ".swarm-it/install-user/manifest.json").is_file():
-        raise ValueError("入口与当前 CODEX_HOME 不匹配，请在原用户环境运行")
+        raise ValueError(
+            "This entry point does not match CODEX_HOME. Run it in the original user environment"
+        )
     return False
 
 
@@ -85,7 +90,7 @@ def _digest(directory: Path) -> str:
     manifest = []
     for item in directory.rglob("*"):
         if item.is_symlink() or item.resolve() != item:
-            raise ValueError("scripts 不支持符号链接或目录联接")
+            raise ValueError("The scripts directory cannot contain symbolic links or junctions")
         relative = item.relative_to(directory)
         if item.is_file() and "__pycache__" not in relative.parts:
             manifest.append((relative.as_posix(), hashlib.sha256(item.read_bytes()).hexdigest()))
@@ -111,13 +116,16 @@ _GUARD = (
 
 def _command(args: list[str]) -> str:
     if any(any(ord(c) < 32 for c in arg) for arg in args):
-        raise ValueError("hook 路径不能包含控制字符")
+        raise ValueError("Hook paths cannot contain control characters")
     if os.name != "nt":
         return shlex.join(args)
     # Codex's Windows PowerShell -Command transport. Avoid interpolated code
     # and paths with ambiguous quote or cmd.exe expansion characters.
     if any(any(c in arg for c in '"“”„‟%!') for arg in args):
-        raise ValueError("Windows hook 路径含不支持的引号或环境变量展开字符")
+        raise ValueError(
+            "The Windows hook path contains an unsupported quote or "
+            "environment variable expansion character"
+        )
 
     def quote(arg):
         return '"' + arg.replace(chr(96), chr(96) * 2).replace("$", chr(96) + "$") + '"'
@@ -137,7 +145,7 @@ def user_config(home, script=None, python=None, *, source=None) -> dict:
     home = Path(home).resolve(strict=True)
     entry = user_entry(home)
     if script is not None and Path(script).absolute() != entry:
-        raise ValueError("用户脚本必须位于指定 CODEX_HOME 的 skills/swarm-it 内")
+        raise ValueError("The user script must be under skills/swarm-it in the specified CODEX_HOME")
     return _config(home, entry, python, source, USER_PREFIX, "user-hook")
 
 
@@ -145,10 +153,10 @@ def _config(root, script, python, source, prefix, action):
     # Installation previews hash the package before any destination is written.
     entry = Path(source).absolute() if source is not None else script
     if not entry.is_file() or entry.is_symlink() or entry.resolve() != entry:
-        raise ValueError("找不到安装目录中的独立 swarm.py")
+        raise ValueError("Could not find a standalone swarm.py in the installation directory")
     exe = Path(python or sys.executable).absolute()
     if not exe.is_file():
-        raise ValueError("无法定位 Python 解释器")
+        raise ValueError("Could not locate the Python interpreter")
     command = _command(
         [
             str(exe),
@@ -188,21 +196,24 @@ def _config(root, script, python, source, prefix, action):
 def merge(existing: dict, generated: dict) -> dict:
     """Append only missing groups. Refuse ambiguous or changed definitions."""
     if not isinstance(existing, dict) or not isinstance(existing.get("hooks", {}), dict):
-        raise ValueError("已有 hooks.json 顶层结构无效")
+        raise ValueError("Invalid top-level structure in the existing hooks.json")
     result = copy.deepcopy(existing)
     table = result.setdefault("hooks", {})
     for event, groups in table.items():
         if not isinstance(groups, list):
-            raise ValueError("已有 hook 事件必须为数组")
+            raise ValueError("Each existing hook event must map to an array")
         for group in groups:
             if not isinstance(group, dict) or not isinstance(group.get("hooks"), list):
-                raise ValueError("已有 hook 分组结构无效")
+                raise ValueError("Invalid structure in an existing hook group")
             for handler in group["hooks"]:
                 if not isinstance(handler, dict):
-                    raise ValueError("已有 hook 处理器结构无效")
+                    raise ValueError("Invalid structure in an existing hook handler")
                 if str(handler.get("statusMessage", "")).startswith((PREFIX, USER_PREFIX)):
                     if group not in generated["hooks"].get(event, []) or groups.count(group) != 1:
-                        raise ValueError("已有 SWARM_IT hook 已变化或重复，请复核后再安装")
+                        raise ValueError(
+                            "An existing SWARM_IT hook has changed or is "
+                            "duplicated. Review it before installing"
+                        )
     for event, groups in generated["hooks"].items():
         current = table.setdefault(event, [])
         for group in groups:
@@ -297,15 +308,15 @@ def _metadata(root: Path, payload: dict) -> dict | None:
         if value is None:
             continue
         if not isinstance(value, str) or len(value) > 512 or not value.isprintable():
-            raise ValueError("无效的 hook 元数据")
+            raise ValueError("Invalid hook metadata")
         event[key] = value
     for key in ("stop_hook_active", "review_only"):
         if type(payload.get(key)) is bool:
             event[key] = payload[key]
     if not event.get("session_id"):
-        raise ValueError("缺少当前 Codex 会话标识")
+        raise ValueError("Missing Codex session ID")
     if event["hook_event_name"].startswith("Subagent") and not event.get("agent_id"):
-        raise ValueError("缺少子代理标识")
+        raise ValueError("Missing subagent ID")
     cwd = Path(payload["cwd"])
     if not cwd.is_absolute() or not cwd.resolve().is_relative_to(root):
         return None
@@ -317,7 +328,7 @@ def handle(root, payload: dict, callback: Callable[[Path, dict], dict | None]) -
     """Return a protocol-safe JSON object. A missing active run is a no-op."""
     name = payload.get("hook_event_name") if isinstance(payload, dict) else None
     if name not in EVENTS:
-        raise ValueError("不支持的 Codex hook 事件")
+        raise ValueError("Unsupported Codex hook event")
     try:
         root = Path(root).resolve(strict=True)
         event = _metadata(root, payload)

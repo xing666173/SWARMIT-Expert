@@ -53,7 +53,7 @@ class CorrectedWork(unittest.TestCase):
         self.row["invalid_source"] = "retired"
         model.pause(self.state, "stale merge input")
         before = copy.deepcopy(self.state)
-        with self.assertRaisesRegex(SwarmError, "来源已失效"):
+        with self.assertRaisesRegex(SwarmError, "Merge source invalid"):
             self.ack(hold=True)
         self.assertEqual(before, self.state)
         model.report(self.state, self.key, "paused", "stop", hold=True)
@@ -62,7 +62,7 @@ class CorrectedWork(unittest.TestCase):
 
     def test_instruction_text_is_not_a_review(self):
         self.submit()
-        with self.assertRaisesRegex(SwarmError, "独立复验"):
+        with self.assertRaisesRegex(SwarmError, "review"):
             model.review(self.state, self.key, True, "R1    fix units")
         self.assertFalse(self.c["retest"])
         self.assertEqual(self.row["status"], "submitted")

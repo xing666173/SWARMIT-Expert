@@ -83,7 +83,7 @@ class GateBoundaries(unittest.TestCase):
         self.cmd("correct", key, "--instruction", "request details")
         checks = [i for i in self.cmd("watch")["checks"] if i.get("key") == key]
         self.assertIn("missing note", {i.get("detail") for i in checks})
-        self.assertTrue(any("纠偏" in i["action"] for i in checks))
+        self.assertTrue(any("correction" in i["action"] for i in checks))
 
     def test_invalidated_worker_has_stop_only_until_reconciled(self):
         (job,) = self.flow.dispatch()
@@ -93,15 +93,15 @@ class GateBoundaries(unittest.TestCase):
         row = model.lookup(state, key)
         row.update(invalid_source="retired", blocker="old blocker")
         checks = [i for i in runtime.advise(state, self.flow.home)["checks"] if i.get("key") == key]
-        self.assertTrue(any("停止" in i["action"] for i in checks))
-        self.assertFalse(any("纠偏" in i["action"] or "阻塞" in i["action"] for i in checks))
+        self.assertTrue(any("stop" in i["action"] for i in checks))
+        self.assertFalse(any("correction" in i["action"] or "blocker" in i["action"] for i in checks))
         context = runtime.context(state, "main", "main", {"subExcel.md": "0" * 64}, True)
         body = json.loads(context[context.index("{") :])
         self.assertNotIn(key, body["pending_ack"])
         self.assertIn(key, body.get("stop_required", []))
         row["host_stopped"] = "recorded"
         checks = [i for i in runtime.advise(state, self.flow.home)["checks"] if i.get("key") == key]
-        self.assertFalse(any("提交" in i["action"] for i in checks))
+        self.assertFalse(any("submit" in i["action"] for i in checks))
         self.assertTrue(any("stop" in i["action"] for i in checks))
 
     def test_line_breaks_in_pasted_notes_do_not_join_words(self):

@@ -31,18 +31,18 @@ OBSERVED = {}
 def state():
     plan = {
         "version": "V1",
-        "goal": "四文件同步",
-        "planner": "独立测试",
-        "clarifications": ["保留原有记录"],
-        "requirements": [{"id": "R1", "text": "中文 | 标题", "acceptance": "核验文件"}],
+        "goal": "four-file sync",
+        "planner": "independent test",
+        "clarifications": ["keep existing record"],
+        "requirements": [{"id": "R1", "text": "café | title", "acceptance": "verify files"}],
         "tasks": [
             {
                 "id": "T",
-                "title": "检查记录",
+                "title": "check records",
                 "depends": [],
                 "requirements": ["R1"],
-                "acceptance": "文件摘要一致",
-                "variants": [{"id": "A", "tool": "本地", "reason": "隔离系统测试", "checks": []}],
+                "acceptance": "checksums match",
+                "variants": [{"id": "A", "tool": "local", "reason": "isolated system test", "checks": []}],
             }
         ],
     }
@@ -221,7 +221,7 @@ class StoreTests(unittest.TestCase):
     def test_dirty_external_edit_is_backed_up_before_replay(self):
         self.crash()
         note = self.home / "progress.md"
-        edited = note.read_bytes() + "手工补充 | 打断后的重要记录\n".encode()
+        edited = note.read_bytes() + "manual note | important record after interruption\n".encode()
         note.write_bytes(edited)
         with self.assertRaises(SwarmError), self.db.edit(RUN, owner=OTHER):
             self.fail("unbound writer was granted access")
@@ -268,7 +268,7 @@ class StoreTests(unittest.TestCase):
         OBSERVED["takeover"] = dict(retained=retained, previous_owner_denied=True)
 
     def test_utf8_pipes_markup_and_multiline_reports(self):
-        note = "回执 | 待核实\n下一行 <tag>"
+        note = "receipt | Needs verification\nnext line <tag>"
         with self.db.edit(RUN, owner=OWNER) as (s, *_):
             model.event(s, "report", note)
             s["rows"][0]["evidence"].append(note)
@@ -276,8 +276,8 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(s["events"][-1]["message"], note)
         for name in ("subExcel.md", "progress.md"):
             body = (self.home / name).read_text("utf8")
-            self.assertIn(r"回执 \| 待核实 / 下一行 &lt;tag&gt;", body)
-        self.assertIn(r"中文 \| 标题", (self.home / "task_plan.md").read_text("utf8"))
+            self.assertIn(r"receipt \| Needs verification / next line &lt;tag&gt;", body)
+        self.assertIn(r"café \| title", (self.home / "task_plan.md").read_text("utf8"))
 
     def test_exception_rolls_back_database_and_projection(self):
         before = self.consistent()
@@ -320,18 +320,18 @@ class StoreTests(unittest.TestCase):
         else:
             link.symlink_to(src, target_is_directory=True)
         note = self.home / "findings.md"
-        note.write_text("用户文件", encoding="utf8")
+        note.write_text("user file", encoding="utf8")
         with self.assertRaises(SwarmError):
             self.db.checked(RUN)
         with self.assertRaises(SwarmError):
             self.db.repair(RUN, OWNER)
-        self.assertEqual(note.read_text("utf8"), "用户文件")
+        self.assertEqual(note.read_text("utf8"), "user file")
         self.assertEqual(list(src.iterdir()), [])
         OBSERVED["directory_redirect_rejected"] = "Windows junction" if os.name == "nt" else "symlink"
 
     def test_clean_conflict_preserves_manual_bytes_and_recovers(self):
         note = self.home / "findings.md"
-        manual = "补充材料 | 保留换行\r\n".encode("utf8")
+        manual = "additional material | preserve line breaks\r\n".encode("utf8")
         note.write_bytes(manual)
         with self.assertRaises(SwarmError), self.db.edit(RUN, owner=OWNER):
             self.fail("ordinary edit overwrote manual changes")

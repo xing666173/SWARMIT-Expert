@@ -29,10 +29,10 @@ def _exchange(proc, root: Path) -> tuple[dict, dict, dict]:
         for _ in range(256):
             line = proc.stdout.readline(16 * 1024 * 1024)
             if not line.endswith(b"\n"):
-                raise ProtocolError("Codex 没有返回完整的 JSON 行")
+                raise ProtocolError("Codex returned an incomplete JSON line")
             body = json.loads(line)
             if not isinstance(body, dict):
-                raise ProtocolError("Codex RPC 消息格式异常")
+                raise ProtocolError("Malformed Codex RPC message")
             if "method" in body and "id" not in body:
                 continue  # Notification unrelated to this request.
             if (
@@ -42,9 +42,9 @@ def _exchange(proc, root: Path) -> tuple[dict, dict, dict]:
                 or "error" in body
                 or not isinstance(body.get("result"), dict)
             ):
-                raise ProtocolError(f"Codex {method} 未成功，请检查版本和权限")
+                raise ProtocolError(f"Codex {method} failed. Check the version and permissions")
             return body["result"]
-        raise ProtocolError("Codex 未及时返回匹配的 RPC 响应")
+        raise ProtocolError("Codex did not return a matching RPC response in time")
 
     hello = request(
         1,
@@ -65,10 +65,10 @@ def _query(root: Path, executable, timeout: float) -> tuple[dict, dict, dict]:
     """Bound the entire exchange, including a server that never sends a line."""
     program = shutil.which(os.fspath(executable))
     if not program:
-        raise ProtocolError("未找到本机 codex CLI")
+        raise ProtocolError("Could not find the local Codex CLI")
     binary = Path(program).resolve(strict=True)
     if binary.is_relative_to(root) or (os.name == "nt" and binary.suffix.lower() != ".exe"):
-        raise ProtocolError("请使用项目目录外的可信 Codex 可执行文件")
+        raise ProtocolError("Use a trusted Codex executable outside the project directory")
     result = []
     with subprocess.Popen(
         [str(binary), "app-server", "--stdio"],
@@ -90,7 +90,7 @@ def _query(root: Path, executable, timeout: float) -> tuple[dict, dict, dict]:
         try:
             worker.join(timeout)
             if worker.is_alive():
-                raise ProtocolError("Codex 发现超时，请检查 app-server")
+                raise ProtocolError("Codex discovery timed out. Check app-server")
             proc.stdin.close()
             if isinstance(result[0], Exception):
                 raise result[0]
@@ -117,12 +117,12 @@ def _same_path(raw, expected: Path) -> bool:
 def _entry(reply: dict, root: Path, key: str) -> dict:
     items = reply.get("data")
     if not isinstance(items, list) or len(items) != 1:
-        raise ProtocolError(f"无法确定 {key}/list 的项目范围")
+        raise ProtocolError(f"Could not determine the project scope for {key}/list")
     entry = items[0]
     if not isinstance(entry, dict) or not _same_path(entry.get("cwd"), root):
-        raise ProtocolError(f"{key}/list 项目目录不匹配")
+        raise ProtocolError(f"The project directory returned by {key}/list does not match")
     if not isinstance(entry.get(key), list) or not isinstance(entry.get("errors"), list):
-        raise ProtocolError(f"{key}/list 的返回结构不完整")
+        raise ProtocolError(f"{key}/list returned an incomplete response")
     return entry
 
 
@@ -197,7 +197,7 @@ def inspect(root, script=None, python=None, *, executable="codex", timeout=20, u
         if user_home is not None:
             user_home = Path(user_home).resolve(strict=True)
             if user_home != hooks.codex_home():
-                raise ProtocolError("请使用当前会话的 CODEX_HOME 核查用户版")
+                raise ProtocolError("Use the current session's CODEX_HOME to check the user installation")
             expected = hooks.user_config(user_home, script, python)
             script = hooks.user_entry(user_home)
         else:
@@ -216,7 +216,7 @@ def inspect(root, script=None, python=None, *, executable="codex", timeout=20, u
         layer = _entry(configured, root, "hooks")
         skill_layer = _entry(skills, root, "skills")
         if layer["errors"]:
-            errors.append("Codex 加载 hook 配置时出错")
+            errors.append("Codex encountered errors while loading the hook configuration")
         skill_path = script.parent.parent / "SKILL.md"
         load_errors = sum(
             _same_path(error.get("path"), skill_path)
@@ -244,18 +244,24 @@ def inspect(root, script=None, python=None, *, executable="codex", timeout=20, u
             and targets[0].get("pluginId") is None
         )
         if load_errors:
-            errors.append("skills/list 报告当前安装的 swarm-it 加载错误")
+            errors.append("skills/list reported a load error for this installation of swarm-it")
         elif not report["skill"]:
-            errors.append("skills/list 无法在指定作用域唯一定位已启用的 swarm-it")
+            errors.append(
+                "skills/list could not identify a single enabled copy of swarm-it in the requested scope"
+            )
         for event, groups in expected["hooks"].items():
             status = _hook_status(root, event, groups[0], layer["hooks"], user_home=user_home)
             report["hooks"][event] = status
         if not all(record["ok"] for record in report["hooks"].values()):
-            errors.append("请在 Codex 的 Hooks 设置核查作用域、命令、开关和逐项信任状态")
+            errors.append(
+                "In Codex Hooks settings, check each hook's scope, command, enabled state, and trust status"
+            )
         report["ok"] = not errors
     except ProtocolError as exc:
         errors.append(str(exc))
     except Exception:
         # No raw server errors or command strings in the dashboard or state.
-        errors.append("无法核实安装目录、脚本完整性或 Codex RPC 元数据")
+        errors.append(
+            "Could not verify the installation directory, script integrity, or Codex RPC metadata"
+        )
     return report

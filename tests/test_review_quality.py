@@ -91,7 +91,7 @@ class HandoffReview(unittest.TestCase):
         self.assertTrue(any("plan.html" in c["action"] for c in self.cmd("watch")["checks"]))
         self.assertEqual(diagram.read_bytes(), old)
         self.cmd("resume", "--evidence", "confirmed draft state")
-        with self.assertRaisesRegex(SwarmError, "确认图"):
+        with self.assertRaisesRegex(SwarmError, "confirmation diagram"):
             self.cmd("confirm", draft["fingerprint"], "--evidence", "decline stale diagram")
         self.cmd("recover", "--preserve")
         self.assertEqual(diagram.read_bytes(), new)

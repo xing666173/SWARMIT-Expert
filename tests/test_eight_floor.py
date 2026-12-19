@@ -36,12 +36,12 @@ class EightFloor(unittest.TestCase):
         return path
 
     def test_reject_seven_and_require_confirmation_of_eight(self):
-        self.assertIn("8 名不同原生子代理", self.flow.parser.format_help())
+        self.assertIn("8 distinct native subagents", self.flow.parser.format_help())
         short = self.draft("short", 7)
         old = self.flow.init["fingerprint"]
-        with self.assertRaisesRegex(SwarmError, "7 个分工.*8 名.*同题"):
+        with self.assertRaisesRegex(SwarmError, "7 assignments.*8 distinct native subagents.*same task"):
             self.call("validate", short)
-        with self.assertRaisesRegex(SwarmError, "8 名"):
+        with self.assertRaisesRegex(SwarmError, "8 distinct native subagents"):
             self.call("confirm", old, "--evidence", "too few")
         valid = self.draft("eight")
         self.assertEqual(self.call("validate", valid)["fingerprint"], self.flow.init["fingerprint"])
@@ -58,7 +58,7 @@ class EightFloor(unittest.TestCase):
         self.assertEqual(self.call("watch")["ready"], [])
         denied = self.flow.fire("PreToolUse", tool_name="collaboration.spawn_agent")
         self.assertEqual(denied["hookSpecificOutput"]["permissionDecision"], "deny")
-        self.assertIn("8 名", str(self.call("preflight")["issues"]))
+        self.assertIn("8 distinct native subagents", str(self.call("preflight")["issues"]))
         self.assertEqual(self.call("status")["phase"], "paused")
         self.draft("updated")
         self.flow.ready()
@@ -75,14 +75,14 @@ class EightFloor(unittest.TestCase):
             self.assertEqual(
                 (stats["reviewed"], stats["fresh_needed"], stats["peak"]), (count, 8 - count, 1)
             )
-        with self.assertRaisesRegex(SwarmError, "7 名.*8 名"):
+        with self.assertRaisesRegex(SwarmError, "7 distinct native subagents.*8 are required"):
             self.call("integrate")
         (last,) = self.call("reserve", "--slots", 8)["dispatch"]
         key = last["key"]
         previous = job["key"]
         token = self.call("identify", as_child=previous)["subject"]
         before = self.flow.store.read("alpha")
-        with self.assertRaisesRegex(SwarmError, "8 名"):
+        with self.assertRaisesRegex(SwarmError, "8 distinct native subagents"):
             self.call("start", key, "/root/" + previous, "--subject", token, "--via-message")
         self.assertEqual(self.flow.store.read("alpha"), before)
         self.start_fresh(key)
@@ -121,7 +121,7 @@ class EightFloor(unittest.TestCase):
         merge = self.call("merge", *keys, "--variant", "I", "--tool", "editor", "--reason", "combine")
         (editor,) = self.flow.dispatch()
         self.assertEqual([row["key"] for row in editor["sources"]], keys)
-        with self.assertRaisesRegex(SwarmError, "复验"):
+        with self.assertRaisesRegex(SwarmError, "review"):
             self.call("select", keys[0], "--reason", "unfinished merge")
         self.flow.finish(editor)
         self.call("select", merge["key"], "--reason", "better than strongest original")
@@ -145,7 +145,7 @@ class EightFloor(unittest.TestCase):
         (Path(job["directory"]) / "a.txt").write_text("owner only")
         self.call("report", key, "--done", len(job["checks"]), "--current", "done", "--next", "submit")
         before = self.flow.store.read("alpha")
-        with self.assertRaisesRegex(SwarmError, "亲自提交"):
+        with self.assertRaisesRegex(SwarmError, "submit its own work"):
             self.call("submit", key, "--file", "a.txt", "--evidence", "owner supplied a file")
         self.assertEqual(self.flow.store.read("alpha"), before)
         self.call("stop", key, "--reason", "worker stopped without submitting")
@@ -186,7 +186,7 @@ class EightFloor(unittest.TestCase):
         (last,) = self.call("reserve", "--slots", 1)["dispatch"]
         self.assertEqual(last["key"], retry)
         before = self.flow.store.read("alpha")
-        with self.assertRaisesRegex(SwarmError, "合并"):
+        with self.assertRaisesRegex(SwarmError, "merge"):
             self.call("start", retry, *reuse)
         self.assertEqual(self.flow.store.read("alpha"), before)
         # Legacy registrations may use a reserved display name. The native
@@ -197,7 +197,7 @@ class EightFloor(unittest.TestCase):
                 prior = model.lookup(legacy, key)
                 prior["agent"] = name
                 model.start(legacy, retry, "/root/returning", prior["subject"])
-                with self.assertRaisesRegex(SwarmError, "合并"):
+                with self.assertRaisesRegex(SwarmError, "merge"):
                     participation.check_start(legacy)
         self.start_fresh(retry)
         self.flow.finish(last)

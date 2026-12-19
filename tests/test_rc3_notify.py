@@ -123,7 +123,7 @@ class Notifications(unittest.TestCase):
             body = self.decode(text)
             hint = text.partition("{")[0]
             if body["phase"] == "paused":
-                self.assertNotRegex(hint, "receipt|--ack|disposition|处理阻塞")
+                self.assertNotRegex(hint, "receipt|--ack|disposition|Resolve blocker")
                 self.assertEqual(body["ack_next"], [[self.a, "C1"]])
                 self.assertEqual(body["inbox" if actor else "awaiting_receipt"], ["M1"])
             return hint
@@ -131,12 +131,12 @@ class Notifications(unittest.TestCase):
         self.cmd("send", "main", self.a, "PRIVATE note")
         self.cmd("correct", self.a, "--instruction", "PRIVATE fix")
         self.cmd("pause", "--reason", "PRIVATE pause")
-        self.assertIn("核实停工", observe())
+        self.assertIn("verify stops", observe())
         self.assertIn("report --hold", observe(self.a))
         for key in (self.a, self.b, self.c):
             self.cmd("report", key, "--current", "saved", "--next", "wait", "--hold", as_child=key)
         waiting = observe(self.a)
-        self.assertIn("等待", waiting)
+        self.assertIn("wait", waiting)
         self.assertNotIn("--hold", waiting)
         self.cmd("resume", "--evidence", "checked")
         resumed = observe(self.a)

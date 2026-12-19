@@ -1,86 +1,91 @@
-# SWARM_IT 技术架构
+# SWARM_IT architecture
 
-本页描述 `0.1.0+review.2` 项目版基线。用户级 `0.2.0+user.1` 新增的入口、双索引、独立状态和授权边界见[用户版架构](user-scope.md)。设计依据为 [V3.1 正文](../SWARM_IT.md)、[补充提醒](../SWARM_IT_Notes.md)及[原图](../设计稿.png)。下图说明控制权和数据流。实际任务另有基于计划生成的 [HTML/SVG 架构图样例](evidence/plan.png)。
+This page describes the `0.1.0+review.2` project baseline. The [user-level architecture](user-scope.md) covers the entry points, dual indexes, separate state, and authorization boundaries added in `0.2.0+user.1`. The design draws on the [V3.1 specification](../SWARM_IT.md), [supplementary notes](../SWARM_IT_Notes.md), and [design diagram](../design.png). The following diagram shows control and data flow. Each planned run also has its own HTML/SVG diagram, as shown in this [illustrative example](evidence/plan.png).
 
 ```text
-用户原始需求 → Codex 主代理 ← 项目 Skill、手册、真实宿主信号
-                 │     ↕ 原生创建、交互、等待、中断、续派
-                 │   原生子线程 → 工作目录与文件证据
-                 ↓                 ↓ 受限回报
-           swarm.py → controller / model / quality
-                 ↑                 ↓
-     受信任的 Codex hooks → runtime → Store → SQLite 事务、回执和版本归档
-                                        ├→ 四份 Markdown、确认图
-                                        └→ 本机只读 HTTP → 自动刷新看板
+User request  -->  Codex main agent  <--  Project skill, guides, host signals
+                       |     |
+                       |     +-- Native tools to create, interact, wait,
+                       |         interrupt, and assign follow-up work
+                       |             |
+                       |        Native worker threads --> Files and evidence
+                       |             |
+                       v             v Limited reports
+                   swarm.py --> controller / model / quality
+                                     |
+Trusted Codex hooks --> runtime --> Store --> SQLite transactions, receipts,
+                                     |       and archived plan versions
+                                     +--> Four Markdown records and plan diagram
+                                     +--> Read-only local HTTP --> Live dashboard
 ```
 
-## 职责和信任边界
+## Roles and trust boundaries
 
-| 参与方 | 权限与证据 |
+| Participant | Authority and evidence |
 | --- | --- |
-| 用户 | 决定是否信任项目和具体命令，确认最终图及安排。可要求修订、暂停或取消。 |
-| Codex 主代理 | 选择规划方法，按子任务验证候选能力，追问决策，使用实际暴露的协作工具。持续发布看板、核查原生状态与业务证据、整合、纠偏和复验。 |
-| 工作者 | 只接收一轮任务及指定的只读输入，在独立目录提交文件。经协调器汇报自己的轮次，其他操作交给主代理。主代理可核实后代录普通进展，正式成果由绑定工作者亲自提交。 |
-| Python 协调器 | 校验需求覆盖、依赖图、容量、版本、回执和文件。统一串行化主控操作及并发报告。不能判断用户真实意图、语义质量或主动调用桌面原生代理。 |
-| 本地 App Server | `doctor` 与关键操作使用独立子进程，只请求初始化、`hooks/list` 及 `skills/list`，核对安装目录、命令、同步属性与信任。独立进程无法证明当前会话已经加载事件处理器。 |
-| 浏览器 | 只读。仅监听 `127.0.0.1`，随机 192 位查看地址，无目录浏览、任意文件下载或写入 API。按同源策略读取本场次数据。URL 是本机查看凭据，禁止公开。 |
+| User | Decides whether to trust the project and individual commands. Confirms the final diagram and assignments. Can request revision, pause, or cancellation. |
+| Codex main agent | Chooses a planning method, checks tools for each subtask, asks about unresolved decisions, and uses the collaboration tools the host actually exposes. Publishes the dashboard, monitors native state and task evidence, integrates results, corrects deviations, and verifies revisions. |
+| Worker | Receives one round and designated read-only inputs. Places files in a separate directory and reports only on its own round through the coordinator. Other operations belong to the main agent, which can record ordinary progress after checking it. Only the bound worker can submit formal results. |
+| Python coordinator | Validates requirement coverage, dependency graphs, capacity, versions, receipts, and files. Serializes control operations and concurrent reports. It cannot infer user intent, assess semantic quality, or call native desktop agents on its own. |
+| Local App Server | For `doctor` and critical operations, a separate process requests only initialization, `hooks/list`, and `skills/list` to check installation paths, commands, synchronous execution, and trust. This process cannot establish whether the current session has loaded the handlers. |
+| Browser | The read-only service listens only on `127.0.0.1` with a random 192-bit viewing token in the URL. It offers no directory browsing, arbitrary downloads, or write API. The browser reads this run's data under the same-origin policy. Keep the URL private because it grants local viewing access. |
 
-运行时只依赖 Python 标准库。`install.py` 是单独入口，仅在明确 `--apply` 时写指定目标。包、项目 hooks 和安装清单相互核对。hook 命令在隔离 Python 下先核验脚本树摘要再载入代码。解释器或脚本更新需重新安装和人工审阅。
+The runtime uses only the Python standard library. The separate `install.py` entry point writes to the specified target only with explicit `--apply`. The package, project hooks, and installation manifest are cross-checked. Hook commands use isolated Python to verify the script tree digest before loading code. Changes to scripts or the interpreter require reinstallation and manual review.
 
-## 阶段与不变量
+## Stages and invariants
 
-1. **接收和规划。** `intake` 保存原始目标，创建四文件。未定的容量记录为 0，未生成分工图。`discover --phase plan` 找规划方法，`--phase task` 按产物复核插件、依赖和替代项。需求明确时直接出图。遇到影响交付或验收的歧义才针对性澄清，grill-me 可选。`revise` 只接受用新版本号描述、覆盖全部需求的无环任务图。已有完整计划可直接 `init`。
-2. **确认。** 使用 `plan.html` 完成 archify 对应的展示。`confirm` 同时校验完整计划的 SHA-256 和待确认页面内容，记录用户依据。改动分工、格式或标准必须重新出图确认。历史版本可用 `plans` 查询。
-3. **派工。** `preflight` 核实当前确认版、容量、持久模式、看板、注册与回执。`reserve --slots N` 在写锁内按可用槽位预留独立轮次，实际并发还受在途数和宿主限制。先选在途数少的任务，同数时按已覆盖方案数、原计划任务次序排列，逐项填满名额。0.3 版要求每次至少 8 名不同原生子代理。不可再拆的任务分目录独立出稿。详见[任务内通信与纠偏](interaction.md)。
-4. **登记和监督。** 未启动的预留也占容量。已识别的创建和续派调用分别在 `PreToolUse` 占用名额。首次启动需要匹配新建许可、`SubagentStart` 和 `identify`。回报乱序时按身份匹配，许可时间与序号随之转移。用普通消息唤醒旧代理只能占用空闲预留，且须有原线程的启动和上轮停止回执。`watch` 是一次核查，主代理在消息、依赖变化和等待前后重跑。只以检查点、实际回报和文件定进度，超时标记待核实。
-5. **纠偏。** 发现偏差时 `correct` 登记要求，主代理另发原生消息，工作者逐项 `report <轮次> --ack-id C1 --ack "回执"` 并附当前工作和下一步。未回执或阻塞中的工作不能提交。主代理核对文件、记录回执与独立复验。已提交的工作不直接重开，失败后 `retry` 使用新轮次。已启动的失效合并稿先通知停止，核实后归档。
-6. **比选与集成。** 每个候选均须提交并复验。失败可以改派或选择达标的另一稿。未启动成功的约定方案须补派或更新计划。`merge` 保留来源并新增候选，优于通过的单版才采用。`select` 发布唯一版本。派工、提交和集成前追溯上游及合并原稿指纹，局部失效不冻结独立分支。
-7. **整体验收。** `integrate` 在新目录重新复制并核对字节，`assemble` 可登记 `_final/` 中的定制成果，清空旧的整体结论。`accept` 按需求登记证据。`rework` 使失败项及其传递下游失效，保留无关分支。`deliver` 复核证据、来源、已评审轮次的停止回执与配置恢复。取消前须停止在途工作并恢复临时配置。两个终态均保留历史。
+1. **Intake and planning.** `intake` saves the original goal and creates the four records. Unknown capacity is 0 and no assignment diagram exists yet. `discover --phase plan` searches for a planning method. `--phase task` checks plugins, dependencies, and alternatives for each deliverable. Draw the diagram directly if requirements are clear. Ask targeted questions only about ambiguities that affect delivery or acceptance. The grill-me skill is optional. `revise` requires a new version ID and an acyclic task graph covering every requirement. Use `init` directly for a complete plan.
+2. **Confirmation.** `plan.html` presents the diagram called for by the archify step. `confirm` checks both the full plan's SHA-256 fingerprint and the page awaiting confirmation, then records evidence of the user's decision. Changes to assignments, format, or criteria require a new diagram and confirmation. Use `plans` for version history.
+3. **Dispatch.** `preflight` checks the current confirmed version, capacity, persistent mode, dashboard, registrations, and receipts. Under a write lock, `reserve --slots N` reserves separate rounds against available slots. In-flight work and host limits also constrain concurrency. Fill one slot at a time, prioritizing tasks with fewer active rounds. Break ties by the number of variants already covered, then by original plan order. Version 0.3 requires at least eight distinct native subagents per formal run. For indivisible tasks, use independent drafts in separate directories. See [communication and corrections](interaction.md).
+4. **Registration and supervision.** Even unstarted reservations consume capacity. Each recognized creation or follow-up call takes a slot at `PreToolUse`. An initial start requires a matching creation permit, `SubagentStart`, and `identify`. For out-of-order reports, match by identity and move the permit timestamp and sequence with it. Waking an old agent with an ordinary message requires an unused reservation, the original thread's start receipt, and the previous round's stop receipt. `watch` runs once. The main agent reruns it on messages and dependency changes and before and after waiting. Derive progress from checkpoints, real reports, and files. Flag timeouts for verification.
+5. **Corrections.** Record the instruction with `correct`. The main agent separately sends a native message. The worker acknowledges each correction with `report <round> --ack-id C1 --ack "Acknowledgement"` and supplies current work and next steps. Open acknowledgements and blockers prevent submission. The main agent checks files and records acknowledgements and independent review. A failed submission goes to a new round through `retry`. For an invalid merged draft already in progress, notify the worker to stop and verify the stop before archiving it.
+6. **Comparison and integration.** Each candidate requires submission and independent review. On failure, reassign the work or select another passing candidate. If a planned route failed to start, dispatch it again or revise the plan. `merge` adds a candidate and preserves source references. Adopt a merge only if it improves on the best passing individual version. `select` publishes a single result. Trace upstream and original merge fingerprints before dispatch, submission, and integration. Keep independent branches moving when a local input becomes invalid.
+7. **Overall acceptance.** `integrate` copies files to a new directory and compares their bytes. `assemble` registers custom deliverables under `_final/` and clears previous overall conclusions. `accept` records evidence by requirement. `rework` invalidates the failed item and its transitive dependents while preserving unrelated branches. `deliver` rechecks evidence, sources, stop receipts for reviewed rounds, and restoration of settings. Before cancellation, stop in-flight work and restore temporary changes. Both terminal states preserve history.
 
-## 原生许可与乱序回报
+## Native permits and out-of-order reports
 
-`reserve` 记录预留序号，`PreToolUse` 记录许可序号与当时不可用的目录。`SubagentStart` 和 `SubagentStop` 的回执按事务序号关联。旧轮次的首次停工证据单独保留。接管时清除旧启动回执，仍用任务历史识别重复的启动通知。历史短标识只用于排除重复，不能授权新派工。
+`reserve` records the reservation sequence. `PreToolUse` records the permit sequence and directories unavailable at that point. Transaction sequences link `SubagentStart` and `SubagentStop` receipts. The first stop evidence for an earlier round is kept separately. Takeover clears previous start receipts and uses run history to detect duplicate start notifications. Historical short IDs help rule out duplicates and cannot authorize new dispatch.
 
-逐条 `start` 只调整未绑定槽位。当全部有效预留都有显式原生许可、标识与必需回执时，优先用 `start --also`。程序以许可为一侧、真实身份对应的任务为另一侧，把预留时点、目录、启动和停工序号作为限制，用增广路径寻找一一对应关系。无解时回滚整批。普通消息唤醒、已绑定或身份不明的工作不进入匹配。 单项续派可声明消息唤醒或显式原生许可。在多个旧线程、空白预留与续派许可并存时，程序拒绝未说明方式的歧义登记。
+An individual `start` can adjust only unbound slots. Prefer `start --also` once every valid reservation has an explicit native permit, an identity, and the required receipts. The program matches permits on one side with tasks associated with actual identities on the other. It uses augmenting paths to find a one-to-one match subject to reservation timing, directory availability, and start and stop sequences. If no match exists, the batch rolls back. Message wake-ups, bound work, and unknown identities are excluded. A single follow-up can declare a message wake-up or an explicit native permit. When several older threads, blank reservations, and follow-up permits coexist, the program rejects ambiguous registrations that omit the method.
 
-合并来源复验失败时，记录持有许可的未登记合并稿首次失效的序号。立即通知停工，该项仍占用名额。只在未归档、首次失效前有记录且满足预留、目录、许可和启动约束时，才允许其他有效分支找回错位的回执。已核实停工并归档后，不推断未登记的历史身份。
+If a merge source fails review, the coordinator records when an unregistered merged candidate holding a permit first became invalid. Notify the worker to stop immediately. The reservation still occupies a slot. Other valid branches can reclaim a misplaced receipt only while that candidate remains unarchived, the record predates the first invalidation, and reservation, directory, permit, and start constraints hold. After stop verification and archival, the coordinator no longer infers historical identities for unregistered work.
 
-## 存储、回读与故障
+## Storage, readback, and failures
 
-`.swarm-it/control.sqlite3` 保存作用域内各场次的完整状态、校验值、投影摘要、方案归档及事件回执。运行时按本机 Codex 线程 ID 的 SHA-256 绑定单一主控。`CODEX_SESSION_ID` 辅助核对子线程归属。它们用于协调，无法防范有权直接改写数据库或进程环境的本地用户。
+`.swarm-it/control.sqlite3` stores full run state, checksums, record digests, archived plans, and event receipts for the current scope. At runtime, the SHA-256 digest of a local Codex thread ID binds the run to one controller. `CODEX_SESSION_ID` helps verify worker thread ownership. These identifiers coordinate participants. A local user with permission to change the database or process environment directly can bypass these checks.
 
-`BEGIN IMMEDIATE` 串行化写入。可用 `--expect <seq>` 防止对旧快照操作。事务提交时先置 `dirty`，随后在锁内写临时文件、刷盘并逐个替换，验证同一代四文件后才清标记。任意文本编辑器可能短暂读到两代文件，自动化消费者应使用 `verify` 和 `status`。看板拒绝发布尚未同步的代次。
+`BEGIN IMMEDIATE` serializes writes. Use `--expect <seq>` to guard against operating on an old snapshot. A commit first sets `dirty`. Under lock, the program then writes temporary files, flushes them to disk, and replaces records one by one. It clears the flag only after verifying that all four records reflect the same generation. Text editors may briefly see mixed generations. Automated readers should use `verify` and `status`. The dashboard refuses to publish an unsynchronized generation.
 
-主控命令先核验权限、预期序号和业务条件，再恢复中断的记录。提交后若被其他写入抢先，原写者不会代替接管者发布新版本。重建前检查整套记录，先备份冲突，按核对过的原件字节，在临时文件刷盘后和每次共享冲突重试前再核对。自动回调与工作者不能接管外部编辑。文本编辑器与程序没有共享文件锁，最后一次检查和替换之间仍需避免同时编辑。
+Control commands check authority, the expected sequence, and operation-specific conditions before repairing interrupted writes. If a subsequent writer gets ahead after a commit, the original writer cannot publish a newer version on behalf of a new controller. Before rebuilding, the program checks all records and backs up conflicts. It compares the originals with the verified bytes again after flushing temporary files and before every retry after a sharing violation. Automatic callbacks and workers cannot take over external edits. Editors and the program share no common file lock. Avoid editing during the interval between the last check and replacement.
 
-| 文件 | 内容 |
+| File | Contents |
 | --- | --- |
-| `task_plan.md` | 原始目标、当前计划、版本指纹、确认依据、需求、执行者和最终验收 |
-| `findings.md` | 工具依据、澄清、限制、发现和选择证据 |
-| `progress.md` | 当前检查点和带 UTC 时间的历史，包括纠偏、改派、比选和集成 |
-| `subExcel.md` | 每个任务、方案、轮次一行，保留目录、证据、指令、回执、复验及来源 |
+| `task_plan.md` | Original goal, current plan, version fingerprint, confirmation evidence, requirements, assignees, and final acceptance |
+| `findings.md` | Evidence for tool choices, clarifications, constraints, findings, and selection decisions |
+| `progress.md` | Current checkpoints and UTC history, including corrections, reassignments, comparisons, and integration |
+| `subExcel.md` | One row per task, variant, and round with directory, evidence, instructions, acknowledgements, review, and sources |
 
-进程中断后 `verify` 可重建未完成的投影。外部改动有冲突时先核对内容，`recover --preserve` 保留差异副本。回读故障在控制库可写时单独登记，撤销主线程工具前后回执，在下一次成功写入时记入进度并暂停。新主线程接管清空旧授权相关回执，保留历史停止证据。详见[事件手册](../skills/swarm-it/references/hooks.md)。
+After a process interruption, `verify` can rebuild incomplete records. When external edits conflict, examine the content first and use `recover --preserve` to save copies of the differences. If the control database remains writable, a separate entry records readback failure and invalidates the main thread's pre-tool and post-tool receipts. The next successful write logs the failure in progress and pauses the run. A new main thread taking over clears receipts tied to old authority and retains historical stop evidence. See the [hook guide](../skills/swarm-it/references/hooks.md).
 
-主事务和故障登记都无法写入时，回调尝试在已建档项目的 `.swarm-it/hook-failures/` 留下零字节标记。目录按会话摘要隔离，文件名只区分任务范围、故障类型及随机编号。读操作显示阻塞。写事务撤销旧回执，记录暂停，同时将标记摘要写入 `hook_marker_acks`。提交后再清理文件。事务回滚仍会保留阻塞，已确认但未清理的标记不会重复暂停。新会话绑定前已存在的无归属标记不归给新任务。
+If neither the main transaction nor the failure log can write, the callback tries to leave a zero-byte marker in `.swarm-it/hook-failures/` in a project with existing records. A session digest separates directories. File names identify only the run scope, failure type, and a random ID. Reads show the block. A write transaction invalidates old receipts, records the pause, and stores the marker digest in `hook_marker_acks`. Files are removed after commit. A rollback leaves the block in force. An acknowledged marker awaiting cleanup cannot trigger another pause. A new binding does not inherit preexisting unattributed markers.
 
-主代理原生派工回调提交许可后，再核对当前标识、许可序号、门禁、主线程回读和看板。并发回报或用尽最后一个空位本身不撤销许可。若新的故障、暂停或换绑让许可失效，回调拒绝放行。已经提交但无法证明是否执行的预留须人工核停。
+After committing a permit, the callback for the main agent's native dispatch rechecks the current identity, permit sequence, gates, main thread readback, and dashboard. A concurrent report or use of the last slot alone leaves the permit valid. The callback blocks dispatch if a new failure, pause, or binding change invalidates the permit. If a reservation was committed but execution is uncertain, a person must verify that work has stopped.
 
-主线程压缩前后的 `trigger` 标识类型。两侧类型相符、顺序正确且已有主会话压缩后回读，才有完整的本地配对依据。兼容缺少两端类型的旧记录时保留待核查提示。单独的 `hook_session_faults` 表记录回读故障是否掩盖了会话中断、切换或压缩完成，避免下次普通工具故障覆盖关键事件。主线程和子线程分开判断。
+The `trigger` fields before and after main thread compaction identify the trigger type. Local evidence of a pair requires matching types in the correct order and a post-compaction readback from the main session. Legacy records missing both types retain a prompt for verification. A separate `hook_session_faults` table records whether readback failure obscured an interruption, session change, or completed compaction. A later ordinary tool fault cannot overwrite this critical event. The coordinator evaluates main and worker threads separately.
 
-`watch` 在文件扫描后复核当前提交、四文件和门禁。碰到并发提交时至多重新读取一次。若快照不再适用，返回 `state_changed`，避免将旧快照解释成门禁失败。写命令成功后的建议不能触发自动重写。看板用限定到目录、随机路径与任务标识的 `HEAD` 响应核对当前服务，避免因读取截断误报离线。
+After scanning files, `watch` rechecks the current commit, the four records, and gates. If another transaction commits, it rereads at most once. If the snapshot no longer applies, `state_changed` distinguishes stale state from gate failure. Recommendations after a successful write must never trigger an automatic rewrite. To check the current service, the dashboard uses a `HEAD` response scoped to the directory, random path, and run ID. This avoids false offline reports from truncated reads.
 
-## 停止、修订与取消
+## Stopping, revision, and cancellation
 
-提交可以先于子回合结束。`missing_stops` 以派工时间、序号和身份逐轮核对，覆盖未复验和历史轮次。修订计划和提前解绑前须核实旧工作已经结束，安全暂停仍算在途。遇到异常中断，用 `stop` 留下证据，保留该轮现场并另派代理。没有原生停止回执的旧线程不能复用。用户取消时，已提交但缺少回执的轮次可逐一登记独立停工依据，只用于关闭任务，不授予继续工作或通过验收的权限。
+A worker can submit before its turn ends. `missing_stops` checks dispatch time, sequence, and identity for each round, including unreviewed and historical rounds. Verify that earlier work ended before revising a plan or unbinding early. Workers paused at a safe checkpoint are still in flight. After abnormal interruption, record evidence with `stop`, preserve the round's files, and dispatch a replacement. A thread without a native stop receipt cannot be reused. If the user cancels, a submitted round missing a receipt can receive independent evidence of its stop. Record each such round separately. This evidence permits closure only. It cannot authorize further work or a passing review.
 
-## 设计决策记录
+## Design decisions
 
-| 原始设计 | 发现的问题 | 本版方案和选择理由 | 依据 | 还需用户确认 |
+| Original design | Problem | Decision and rationale | Evidence | User decision or remaining check |
 | --- | --- | --- | --- | --- |
-| 全程沿用 planning-with-files 并增设第 4 份表 | 本机版本带补丁，直接改写会影响其他任务。并行写四文件难以恢复 | 另建 `swarm-it`，沿用三类记录职责，统一事务生成四文件，保留旧版原件 | [已有实现](research/ecosystem.md)和[强退测试](evidence/store.json) | 运行前审阅安装目标。没有改原 Skill |
-| 澄清可选，仍须出图 | 本地前者可能提前派工，后者未命中 | 按需追问与本地确定性 HTML/SVG，无需外部服务，确认指纹直接关联计划 | [候选研究](research/discovery.md)和[浏览器实测](evidence/plan-browser.json) | 每个真实任务仍要确认图和分工 |
-| 始终开启持久模式 | 未发现稳定公开的通用读取接口 | 主代理记录当前宿主信号或当次用户确认。15 分钟后重新核实，早期发现关闭即暂停 | [协议、源码及限制](research/agents.md) | 无可靠信号时须用户确认。时限是本版保守选值 |
-| hooks 全程生效 | 写入配置不足以证明已获信任。某些事件需在派工后才发生 | 逐项校验目录、命令、信任，要求近 5 分钟工具前后回执。按实际事件补查，未见事件不计通过 | [真实未授权结果](evidence/host-discovery.json)和[回放方法](research/hooks.md) | 用户自行决定信任，复核实际回读 |
-| 尽快补派和执行中纠偏 | Python 无权操作当前桌面代理树，事件不提供业务进度 | 主代理负责原生调用，程序负责调度建议、许可、证据及一秒轮询。上报过期独立标记 | [并发](evidence/trace-compare.json)、[干预](evidence/trace-steer.json)、[看板](evidence/field-browser.json) | 真实授权会话仍需端到端验证 |
-| 交付或取消后恢复临时配置 | 跨平台写回用户设置有覆盖风险 | 默认不改配置。经授权的外部调整由主代理实际还原并记录，未登记恢复则阻止结束 | [控制测试](../tests/test_controls.py) | 调整配置必须另有授权 |
+| Keep planning-with-files throughout and add a fourth table | The local version has patches. Modifying it would affect other work. Concurrent writes to four files are hard to recover. | Create a separate `swarm-it` package. Keep the three original record roles and generate all four from a single transaction. Preserve the original skill. | [Existing implementation](research/ecosystem.md) and [forced-exit tests](evidence/store.json) | Review the installation target before running. The original skill was untouched. |
+| Keep clarification optional and still produce a diagram | The local clarification tool may dispatch early. Discovery found no matching diagram tool. | Ask only when needed. Generate deterministic local HTML/SVG without external services and link the confirmation fingerprint directly to the plan. | [Candidate research](research/discovery.md) and [browser checks](evidence/plan-browser.json) | Confirm the diagram and assignments for every live run. |
+| Keep persistent mode enabled throughout | No stable public interface for general status reads was found. | The main agent records the current host signal or the user's confirmation for this session. Recheck after 15 minutes and pause sooner if the mode turns off. | [Protocol, source, and limitations](research/agents.md) | User confirmation is required without a reliable signal. The time limit is a conservative choice in this release. |
+| Keep hooks effective throughout | Configuration alone cannot prove trust. Some events occur only after dispatch. | Check each directory, command, and trust state. Require pre-tool and post-tool receipts within five minutes. Check events as they occur. Unobserved events cannot count as passed. | [Live result without authorization](evidence/host-discovery.json) and [replay method](research/hooks.md) | The user decides whether to grant trust and checks actual readback. |
+| Fill slots promptly and correct work in progress | Python cannot control the current desktop agent tree. Host events omit task progress. | The main agent makes native calls. The program provides scheduling advice, permits, evidence, and one-second polling. Stale reports have a separate flag. | [Concurrency](evidence/trace-compare.json), [intervention](evidence/trace-steer.json), and [dashboard](evidence/field-browser.json) | End-to-end verification in an authorized live session is still pending. |
+| Restore temporary settings on delivery or cancellation | Writing user settings across platforms risks overwriting existing values. | Leave settings unchanged by default. The main agent restores and records any authorized external changes. Missing restoration records block closure. | [Control tests](../tests/test_controls.py) | Changing settings requires separate authorization. |

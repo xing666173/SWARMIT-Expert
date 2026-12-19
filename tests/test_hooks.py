@@ -21,7 +21,7 @@ class HookFixture(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.base = Path(folder.name).resolve()
-        self.root = self.base / "中文 路径 $(1+1) & 'quoted'"
+        self.root = self.base / "café path $(1+1) & 'quoted'"
         self.script = hooks.entrypoint(self.root)
         self.script.parent.mkdir(parents=True)
         self.script.write_text(
@@ -139,7 +139,7 @@ class HookTests(HookFixture):
         def record(root, event):
             self.assertEqual(root, self.root)
             seen.append(event)
-            return {"context": "已校验 V2", "extra": "secret"}
+            return {"context": "verified V2", "extra": "secret"}
 
         for name in hooks.EVENTS:
             event = self.event(
@@ -164,7 +164,7 @@ class HookTests(HookFixture):
                     {
                         "hookSpecificOutput": {
                             "hookEventName": name,
-                            "additionalContext": "已校验 V2",
+                            "additionalContext": "verified V2",
                         }
                     },
                 )

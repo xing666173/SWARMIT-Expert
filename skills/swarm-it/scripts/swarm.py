@@ -17,16 +17,24 @@ from swarm_it import __version__, hooks, user_routes
 def parser():
     from swarm_it import participation
 
-    floor = f"每个确认版本至少需要 {participation.MINIMUM} 名不同原生子代理，容量不足时分批补派"
-    p = argparse.ArgumentParser(description="SWARM_IT · Codex 多代理任务协调器")
+    floor = (
+        f"Each confirmed version requires at least {participation.MINIMUM} distinct "
+        "native subagents. Dispatch them in batches if needed."
+    )
+    p = argparse.ArgumentParser(description="SWARM_IT · Multi-agent task coordinator for Codex")
     p.add_argument("--version", action="version", version=__version__)
-    p.add_argument("--root", type=Path, default=Path.cwd(), help="项目根目录")
-    p.add_argument("--run", help="任务编号。省略时仅使用当前主会话的绑定")
-    p.add_argument("--expect", type=int, help="写操作要求的状态序号，冲突即拒绝")
+    p.add_argument("--root", type=Path, default=Path.cwd(), help="Project root directory")
+    p.add_argument("--run", help="Run ID. Defaults to the run bound to the current main session")
+    p.add_argument(
+        "--expect",
+        type=int,
+        help="Required state sequence number for writes. Reject the write if it differs",
+    )
     p.add_argument(
         "--brief",
         action="store_true",
-        help="在子命令前指定。输出单行 JSON，监督和写入省略协作历史，status 仅列当前进度与未结消息",
+        help="Use before the subcommand for single-line JSON. The watch command and writes omit collaboration "
+        "history. The status command shows only current progress and open messages",
     )
     cmds = p.add_subparsers(required=True, dest="command")
 
@@ -38,137 +46,230 @@ def parser():
             sub.add_argument("--" + flag, required=True)
         return sub
 
-    command("identify", "显示本线程的匿名短标识")
-    sub = command("discover", "查找本机 Skill、插件、能力与替代方案", "query")
+    command("identify", "Show the short anonymous ID for this thread")
+    sub = command("discover", "Find local skills, plugins, capabilities, and alternatives", "query")
     sub.add_argument("--phase", choices=("plan", "task"), default="task")
     sub.add_argument("--search-root", type=Path, action="append")
     sub.add_argument("--limit", type=int, default=12)
-    command("doctor", "核对 Codex 实际发现、启用、来源和信任状态")
-    command("validate", f"校验计划与依赖并计算方案指纹，clarifications 可省略或填空列表。{floor}", "plan")
-    sub = command("intake", "收到新需求即建立四文件，不生成可确认的分工图", flags=["goal"])
-    sub.add_argument("--stale-after", type=int, default=300, help="过期标记秒数")
-    sub = command("init", "创建独立任务、四份记录和待确认图，需求明确时无需补充问答", "plan")
+    command("doctor", "Check what Codex discovered, including source, enabled state, and trust")
+    command(
+        "validate",
+        "Validate the plan and dependencies and compute the plan fingerprint. Omit "
+        f"clarifications or supply an empty list if none are needed. {floor}",
+        "plan",
+    )
+    sub = command(
+        "intake", "Create four records for a new request and defer the task diagram", flags=["goal"]
+    )
+    sub.add_argument("--stale-after", type=int, default=300, help="Seconds before a report is marked stale")
+    sub = command(
+        "init",
+        "Create a run, four records, and a diagram for confirmation. "
+        "Skip questions if the requirements are clear",
+        "plan",
+    )
     sub.add_argument(
-        "--capacity", type=int, required=True, help="当前实际并发上限，排除主线程，可低于累计人数下限"
+        "--capacity",
+        type=int,
+        required=True,
+        help="Current concurrency limit excluding the main thread. This "
+        "may be below the minimum total agent count",
     )
-    sub.add_argument("--stale-after", type=int, default=300, help="过期标记秒数")
-    command("revise", "保留历史并提交新版本，澄清可选，新图必须重新确认", "plan", flags=["reason"])
-    command("confirm", "仅在用户明确确认当前图和安排后登记", "fingerprint", flags=["evidence"])
-    sub = command("bind", "显式更换绑定，恢复前须复核", flags=["evidence"])
+    sub.add_argument("--stale-after", type=int, default=300, help="Seconds before a report is marked stale")
+    command(
+        "revise",
+        "Submit a new version and preserve history. Clarifications "
+        "are optional. Confirm the new diagram again",
+        "plan",
+        flags=["reason"],
+    )
+    command(
+        "confirm",
+        "Record explicit user confirmation of the current diagram and assignments",
+        "fingerprint",
+        flags=["evidence"],
+    )
+    sub = command("bind", "Change the session binding. Verify it before resuming", flags=["evidence"])
     sub.add_argument("--takeover", action="store_true")
-    sub.add_argument("--preserve", action="store_true", help="旧主不可用且投影冲突时，先备份差异再接管")
-    command("unbind", "在任务结束或无在途工作时解除当前会话绑定")
-    command("persistent", "根据可信宿主信号或本会话用户确认登记持久模式", flags=["evidence"]).add_argument(
-        "source", choices=("host", "user", "unknown", "off")
+    sub.add_argument(
+        "--preserve",
+        action="store_true",
+        help="Back up conflicting generated files before takeover if "
+        "the previous main session is unavailable",
     )
-    command("preflight", "实查注册、信任、回读和看板，就绪方可派工")
-    command("status", "查看完整状态和版本指纹")
-    command("plans", "查看各轮已留档的设计输入")
-    command("receipts", "查看各事件最近的四文件回读摘要和累计次数")
-    command("verify", "重新读取四份 Markdown 并核对投影")
-    command("recover", "备份有冲突的文件并从事务记录重建投影").add_argument(
-        "--preserve", required=True, action="store_true"
-    )
-    sub = command("board", "实际启动、查看或关闭本地只读看板")
+    command("unbind", "Unbind this session after the run ends or when no work is in progress")
+    command(
+        "persistent",
+        "Record persistent mode based on a trusted host signal or user confirmation in this session",
+        flags=["evidence"],
+    ).add_argument("source", choices=("host", "user", "unknown", "off"))
+    command("preflight", "Check registration, trust, readback, and board readiness before dispatch")
+    command("status", "Show full status and the plan fingerprint")
+    command("plans", "Show the archived design inputs for each round")
+    command("receipts", "Show the latest four-file readback summary and total count for each event")
+    command("verify", "Reread all four Markdown records and compare them with the expected output")
+    command(
+        "recover", "Back up conflicting files and rebuild the records from the transaction log"
+    ).add_argument("--preserve", required=True, action="store_true")
+    sub = command("board", "Start, inspect, or stop the local read-only board")
     sub.add_argument("action", choices=("serve", "start", "url", "stop"))
     sub.add_argument("--port", type=int, default=0)
-    command("watch", "核实产物、阻塞、过期与空闲调度建议")
-    command("capacity", "更新宿主当前并发容量，不改全局配置", flags=["evidence"]).add_argument(
-        "capacity", type=int
-    )
-    command("pause", "要求在途代理在安全点暂停", flags=["reason"])
-    command("cancel", "核实在途工作停止、外部配置已恢复后取消并保留历史", flags=["reason"]).add_argument(
+    command("watch", "Check artifacts, blockers, stale reports, and scheduling suggestions for idle slots")
+    command(
+        "capacity", "Update the current host capacity without changing global settings", flags=["evidence"]
+    ).add_argument("capacity", type=int)
+    command("pause", "Ask active agents to pause at a safe checkpoint", flags=["reason"])
+    command(
+        "cancel",
+        "Cancel and retain history after verifying that work stopped and external settings were restored",
+        flags=["reason"],
+    ).add_argument(
         "--stop-evidence",
         action="append",
         nargs=2,
-        metavar=("KEY", "依据"),
-        help="仅在取消时逐项记录缺少原生停止回执的已提交轮次及独立停工依据",
+        metavar=("KEY", "EVIDENCE"),
+        help="For cancellation only, supply independent evidence of a stop for "
+        "each submitted round missing a native stop receipt",
     )
-    command("resume", "重查门禁、回执和当前确认版本", flags=["evidence"])
-    command("finding", "记录发现或约束", "kind", "message")
-    command("config", "登记外部临时配置原值或恢复依据", "name", flags=["evidence"]).add_argument(
-        "--restore", action="store_true"
-    )
-    command("reserve", "为所有就绪且有空位的候选生成派工单").add_argument(
-        "--slots", type=int, required=True, help="本批实际可用的子代理空位"
-    )
-    sub = command("start", f"登记已启动的原生代理。{floor}", "key", "agent")
-    sub.add_argument("--subject", help="identify 返回的标识")
+    command("resume", "Recheck gates, receipts, and the current confirmed version", flags=["evidence"])
+    command("finding", "Record a finding or constraint", "kind", "message")
+    command(
+        "config",
+        "Record an external setting's original value or evidence of its restoration",
+        "name",
+        flags=["evidence"],
+    ).add_argument("--restore", action="store_true")
+    command(
+        "reserve", "Create dispatch orders for as many ready candidates as available slots allow"
+    ).add_argument("--slots", type=int, required=True, help="Subagent slots available for this batch")
+    sub = command("start", f"Register a native agent that has started. {floor}", "key", "agent")
+    sub.add_argument("--subject", help="ID returned by identify")
     sub.add_argument("--local", action="store_true", help=argparse.SUPPRESS)
     via = sub.add_mutually_exclusive_group()
     via.add_argument(
-        "--via-message", dest="via", action="store_const", const="message", help="仅用空白预留登记消息唤醒"
+        "--via-message",
+        dest="via",
+        action="store_const",
+        const="message",
+        help="Register a message wake-up using an empty reservation only",
     )
     via.add_argument(
-        "--via-followup", dest="via", action="store_const", const="followup", help="仅用显式续派许可登记"
+        "--via-followup",
+        dest="via",
+        action="store_const",
+        const="followup",
+        help="Register only with an explicit follow-up grant",
     )
     sub.add_argument(
         "--also",
         action="append",
         nargs=3,
         metavar=("KEY", "AGENT", "SUBJECT"),
-        help="收齐原生身份后重复添加其余任务，整批核对全部预留与回执",
+        help="After collecting native IDs, repeat for other tasks to "
+        "check all reservations and receipts together",
     )
-    sub = command("report", "汇报进度或暂停回执", "key", flags=["current", "next"])
+    sub = command("report", "Report progress or acknowledge a pause", "key", flags=["current", "next"])
     sub.add_argument("--done", type=int)
     for field in ("blocker", "ack", "ack-id", "evidence"):
         sub.add_argument("--" + field)
     sub.add_argument("--hold", action="store_true")
     sub.add_argument("--file", action="append")
-    sub = command("send", "按当前线程身份登记可追踪消息，正文不得含凭据", "sender", "recipient", "text")
+    sub = command(
+        "send",
+        "Log a traceable message from the current thread. Keep credentials out of the message",
+        "sender",
+        "recipient",
+        "text",
+    )
     sub.add_argument("--kind", choices=("note", "handoff", "feedback"), default="note")
     sub.add_argument("--file", action="append")
     sub.add_argument("--reply-to")
-    sub.add_argument("--replace", help="替换被拒收的消息编号")
-    command("disposition", "主代理核实对端停工影响", "message", flags=["evidence"])
-    command("inbox", "查看本轮消息和纠偏，主代理可核对全部").add_argument("--all", action="store_true")
-    sub = command("receipt", "实名签收或拒收，签收文件须逐项提供实测 SHA-256", "message")
+    sub.add_argument("--replace", help="ID of the rejected message to replace")
+    command(
+        "disposition",
+        "Have the main agent verify the impact of a peer stopping work",
+        "message",
+        flags=["evidence"],
+    )
+    command(
+        "inbox", "Show messages and corrections for this round. The main agent can inspect all rounds"
+    ).add_argument("--all", action="store_true")
+    sub = command(
+        "receipt",
+        "Accept or reject as the recipient. Supply a measured SHA-256 hash for each accepted file",
+        "message",
+    )
     verdict = sub.add_mutually_exclusive_group(required=True)
     verdict.add_argument("--accept", metavar="EVIDENCE")
     verdict.add_argument("--reject", metavar="REASON")
     sub.add_argument("--sha256", action="append")
-    command("correct", "下发纠偏并要求回执", "key", flags=["instruction"]).add_argument(
-        "--message", help="关联被拒收的消息编号"
-    )
-    command("submit", "接手产物，按工作目录中的原文件计算指纹", "key", flags=["evidence"]).add_argument(
-        "--file", action="append", required=True
-    )
-    command("stop", "记录经主代理核实的异常停止或派工失败", "key", flags=["reason"]).add_argument(
+    command(
+        "correct", "Issue a correction and require acknowledgment", "key", flags=["instruction"]
+    ).add_argument("--message", help="ID of the related rejected message")
+    command(
+        "submit",
+        "Collect artifacts and hash the original files in the working directory",
+        "key",
+        flags=["evidence"],
+    ).add_argument("--file", action="append", required=True)
+    command(
+        "stop",
+        "Record an unexpected stop or dispatch failure verified by the main agent",
+        "key",
+        flags=["reason"],
+    ).add_argument(
         "--not-started",
         action="store_true",
-        help="仅限已核实新建失败且未启动的空白预留，保留同批其他线程的启动回执",
+        help="Use only for an empty reservation after verifying launch failed and no "
+        "agent started. Keep other start receipts in the batch",
     )
-    command("audit", "核实中间产物与检查点", "key", flags=["evidence"])
-    sub = command("review", "登记独立复验结果", "key", flags=["evidence"])
+    command("audit", "Verify intermediate artifacts and checkpoints", "key", flags=["evidence"])
+    sub = command("review", "Record an independent review result", "key", flags=["evidence"])
     sub.add_argument("verdict", choices=("pass", "fail"))
     sub.add_argument(
         "--also",
         action="append",
         nargs=2,
         metavar=("KEY", "EVIDENCE"),
-        help="仅限 pass，可重复添加其他通过复验的轮次和各自的独立证据",
+        help="For pass only, repeat for additional passing rounds with separate evidence for each",
     )
-    command("retry", "保留失败轮次并创建改派轮次", "key", flags=["reason"])
     command(
-        "merge", "登记合并稿和来源，仍需派工与独立复验", flags=["variant", "tool", "reason"]
+        "retry", "Keep the failed round and create a new round for reassignment", "key", flags=["reason"]
+    )
+    command(
+        "merge",
+        "Record a merged variant and its sources. Dispatch and independent review are still required",
+        flags=["variant", "tool", "reason"],
     ).add_argument("keys", nargs="+")
-    sub = command("select", "发布唯一已通过的版本", "key", flags=["reason"])
+    sub = command("select", "Publish a single variant that passed review", "key", flags=["reason"])
     sub.add_argument(
         "--also",
         action="append",
         nargs=2,
         metavar=("KEY", "REASON"),
-        help="可重复添加其他任务的入选轮次和各自的选择理由",
+        help="Repeat for selected rounds in other tasks with a reason for each choice",
     )
-    command("integrate", "复算全部采用稿哈希并复制到新整合目录")
-    command("assemble", "登记定制整合文件并重置整体复验", flags=["evidence"]).add_argument(
-        "--file", action="append", required=True
+    command(
+        "integrate",
+        "Recompute all selected artifact hashes and copy the files to a new integration directory",
     )
-    command("accept", "逐条登记整体验收证据", "requirement", flags=["evidence"])
-    command("rework", "指定失败任务，保留通过成果并使受影响下游失效", "task", flags=["reason"])
-    command("deliver", "核实四文件、采用稿、整体复验与临时配置恢复", flags=["evidence"])
-    command("hook", "处理受信任 Codex hook 的标准输入，不接受命令文本")
-    command("user-hook", "仅供用户级 Codex hooks 调用")
+    command(
+        "assemble", "Register custom integration files and reset the overall review", flags=["evidence"]
+    ).add_argument("--file", action="append", required=True)
+    command("accept", "Record acceptance evidence for each requirement", "requirement", flags=["evidence"])
+    command(
+        "rework",
+        "Identify a failed task, retain passing work, and invalidate affected downstream results",
+        "task",
+        flags=["reason"],
+    )
+    command(
+        "deliver",
+        "Verify the four records, selected variants, final review, and restoration of temporary settings",
+        flags=["evidence"],
+    )
+    command("hook", "Process a trusted Codex hook event from stdin. Command text is invalid")
+    command("user-hook", "For user-level Codex hooks only")
     return p
 
 
@@ -196,7 +297,7 @@ def main(argv=None):
 
                 value = hooks.handle(args.root, value, callback)
         except Exception:
-            print("SWARM_IT hook 输入无效，检查注册和回读。", file=sys.stderr)
+            print("Invalid SWARM_IT hook input. Check registration and readback.", file=sys.stderr)
             return 1
         print(json.dumps(value, ensure_ascii=True))
         return 0

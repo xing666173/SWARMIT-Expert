@@ -25,7 +25,7 @@ class UserInstallTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
-        self.home = self.base / "测试 环境 & $title"
+        self.home = self.base / "test environment & $title"
         self.home.mkdir()
         self.config = self.home / "hooks.json"
         self.skill = self.home / "skills" / "swarm-it"
@@ -56,7 +56,7 @@ class UserInstallTests(unittest.TestCase):
         user.run(self.home, apply=True, uninstall=True)
 
     def test_preview_install_repeat_uninstall_empty_home(self):
-        self.assertIn("未写入", user.run(self.home))
+        self.assertIn("No changes written", user.run(self.home))
         self.assertEqual(snapshot(self.home), {})
         user.run(self.home, apply=True)
         self.assertEqual(json.loads(self.config.read_bytes()), install.hooks.user_config(self.home))
@@ -241,7 +241,7 @@ class UserInstallTests(unittest.TestCase):
 
         self.assertEqual(cli("--apply").returncode, 2)
         self.assertEqual(cli("--home", self.home, "--app").returncode, 2)
-        self.assertIn("未写入", cli("--home", self.home).stdout.decode("utf-8"))
+        self.assertIn("No changes written", cli("--home", self.home).stdout.decode("utf-8"))
         self.assertFalse(snapshot(self.home))
         self.assertEqual(cli("--home", self.home, "--apply").returncode, 0)
         self.assertEqual(cli("--home", self.home, "--uninstall", "--apply").returncode, 0)

@@ -68,7 +68,7 @@ class Coordination(unittest.TestCase):
         self.call(A, "report", A, "--current", "fixing", "--next", "verify", "--ack", "receipt")
         out = self.analyze()
         self.assertEqual(out["edges"][0]["correction"], "C1")
-        self.assertIn("换版", out["actions"][0]["action"])
+        self.assertIn("replacement", out["actions"][0]["action"])
         self.case.write(A, "answer.txt", "fixed")
         new = self.case.handoff(["answer.txt"], "--replace", mid)
         out = self.analyze()
@@ -128,7 +128,7 @@ class Coordination(unittest.TestCase):
         out = self.analyze(s)
         self.assertEqual(out["actions"][0]["actor"], "main")
         self.assertEqual(set(out["edges"][0]["affected"]), {"API", "Test"})
-        self.assertNotIn("换版", out["actions"][0]["action"])
+        self.assertNotIn("replacement", out["actions"][0]["action"])
         consumer["inputs"] = {"API": "API-X-2"}
         self.assertEqual(self.analyze(s)["actions"][0]["kind"], "conflict")
 

@@ -16,21 +16,30 @@ WORKING = {"running", "blocked", "correcting"}
 
 
 def actor(s, owner, bound):
-    require(owner and bound, "通信需要已绑定的主会话和真实线程身份")
+    require(owner and bound, "Messaging requires a bound main session and a valid thread identity")
     if owner == bound:
         return "main"
     parent = os.environ.get("CODEX_SESSION_ID")
-    require(parent and principal(parent) == bound, "拒绝旧会话或未知父会话通信")
+    require(
+        parent and principal(parent) == bound,
+        "Messages from old sessions or unknown parent sessions are rejected",
+    )
     rows = [r for r in model.current(s) if r["subject"] == owner and r["status"] in WORKING | {"paused"}]
-    require(len(rows) == 1, "当前线程没有唯一有效分工")
+    require(len(rows) == 1, "The current thread must have exactly one active assignment")
     row = rows[0]
-    require(not row.get("host_stopped") and not row.get("invalid_source"), "当前线程已停止或来源已失效")
+    require(
+        not row.get("host_stopped") and not row.get("invalid_source"),
+        "The current thread has stopped or its source is invalid",
+    )
     return row["key"]
 
 
 def active(s, key):
     row = model.lookup(s, key, WORKING)
-    require(not row.get("host_stopped") and not row.get("invalid_source"), "指定轮次已停止或来源已失效")
+    require(
+        not row.get("host_stopped") and not row.get("invalid_source"),
+        "The specified round has stopped or its source is invalid",
+    )
     return row
 
 
@@ -41,9 +50,11 @@ def messages(s):
 def get(s, mid, statuses=None):
     for msg in messages(s):
         if msg["id"] == mid:
-            require(statuses is None or msg["status"] in statuses, "消息状态已变化，请重新读取 inbox")
+            require(
+                statuses is None or msg["status"] in statuses, "Message status changed. Read inbox again"
+            )
             return msg
-    raise SwarmError("本版本没有对应消息")
+    raise SwarmError("No matching message in this version")
 
 
 def endpoints(msg):
@@ -82,7 +93,7 @@ def _record(s, sender, recipient, kind, text, files, *, source=None, reply=None,
         recipient=recipient,
         kind=kind,
         at=now(),
-        text=clean(text, "消息", 1600),
+        text=clean(text, "Message", 1600),
         files=files,
         source=source,
         status="pending",
@@ -102,7 +113,15 @@ def handoffs(s, row):
     """A hard dependency always uses the selected producer, never a competing draft."""
     for key in row["inputs"].values():
         src = model.lookup(s, key, {"selected"})
-        msg = _record(s, "main", row["key"], "handoff", "核验已选上游 " + key, src["artifacts"], source=key)
+        msg = _record(
+            s,
+            "main",
+            row["key"],
+            "handoff",
+            "Verify the selected upstream version " + key,
+            src["artifacts"],
+            source=key,
+        )
         msg["directory"] = src["directory"]
 
 
@@ -121,35 +140,43 @@ def _snapshot(home, row, files):
                     shutil.copyfileobj(inp, out)
                     out.flush()
                     os.fsync(out.fileno())
-                require(artifact(dest.parent, temp.name)["sha256"] == f["sha256"], "复制期间交接原件已变化")
-                require(not safe(home, rel).exists(), "交接副本已存在，请重新核对")
+                require(
+                    artifact(dest.parent, temp.name)["sha256"] == f["sha256"],
+                    "The handoff source changed during copying",
+                )
+                require(not safe(home, rel).exists(), "The handoff copy already exists. Verify it again")
                 os.replace(temp, dest)
             finally:
                 temp.unlink(missing_ok=True)
-        require(artifact(home, rel)["sha256"] == f["sha256"], "交接副本与原件不一致")
+        require(artifact(home, rel)["sha256"] == f["sha256"], "The handoff copy differs from the original")
     return row["directory"]
 
 
 def send(s, home, who, a):
-    require(s["phase"] == "active" and s["confirmed"], "仅在已确认执行阶段发送")
-    require(who == a.sender and who != a.recipient, "不能代发或自发")
+    require(
+        s["phase"] == "active" and s["confirmed"], "Sending requires a confirmed plan and an active run"
+    )
+    require(who == a.sender and who != a.recipient, "Send only as yourself and to a different recipient")
     sender = active(s, who) if who != "main" else None
     target = active(s, a.recipient) if a.recipient != "main" else None
     if sender and target:
         require(
             target["task"] in model.task_for(s, sender["task"]).get("peers", []),
-            "须在确认图中双向声明横向协作，竞争版本不得互发",
+            "Both tasks must declare each other as peers in the confirmed diagram. "
+            "Competing variants cannot exchange messages",
         )
     if a.reply_to:
         src = get(s, a.reply_to)
         require(
             (src["recipient"], src["sender"]) == (who, a.recipient) and src["status"] != "void",
-            "只能回复本轮对方消息",
+            "Reply only to the other party's message from this round",
         )
-    require(bool(a.file) == (a.kind == "handoff"), "交接必须附文件，普通消息不附文件")
+    require(
+        bool(a.file) == (a.kind == "handoff"), "Handoffs require files. Other messages cannot include files"
+    )
     files = []
     if a.file:
-        require(sender, "主代理通过已选上游自动交接文件")
+        require(sender, "The main agent hands off selected upstream files automatically")
         quality.verify_dependencies(s, home, sender)
         files = quality.files(safe(home, sender["directory"]), a.file)
     if a.replace:
@@ -158,23 +185,25 @@ def send(s, home, who, a):
             (who, a.recipient, a.kind) == (old["sender"], old["recipient"], old["kind"])
             and not old.get("source")
             and not old.get("replacement"),
-            "不允许替换此消息或已换版",
+            "This message cannot be replaced or already has a replacement",
         )
         if sender:
             require(
                 any(c.get("message") == old["id"] and c["ack"] for c in sender["corrections"]),
-                "先由主代理关联 correct --message 并由发送者回执",
+                "The main agent must link a correction with correct --message and the sender must "
+                "acknowledge it first",
             )
         if files:
             require(
-                {f["path"] for f in files} == {f["path"] for f in old["files"]}, "重发须保留原文件路径集合"
+                {f["path"] for f in files} == {f["path"] for f in old["files"]},
+                "A replacement must keep the original set of file paths",
             )
             require(
                 sorted(f["sha256"] for f in files) != sorted(f["sha256"] for f in old["files"]),
-                "重发交接须提供更新的文件",
+                "A replacement handoff requires updated files",
             )
         else:
-            require(clean(a.text) != old["text"], "重发内容未变化")
+            require(clean(a.text) != old["text"], "Replacement content is unchanged")
     msg = _record(s, who, a.recipient, a.kind, a.text, files, reply=a.reply_to, replaces=a.replace)
     if a.replace:
         old["replacement"] = msg["id"]
@@ -185,7 +214,10 @@ def send(s, home, who, a):
 
 def link_correction(s, key, mid):
     msg = get(s, mid, {"rejected"})
-    require(msg["sender"] == key and not msg.get("correction"), "仅可纠偏一次且须指定被拒收的发送者")
+    require(
+        msg["sender"] == key and not msg.get("correction"),
+        "Only one correction is allowed. Specify the sender of the rejected message",
+    )
     c = active(s, key)["corrections"][-1]
     msg["correction"] = c["id"]
     c["message"] = mid
@@ -195,31 +227,36 @@ def _close_chain(s, msg):
     current = msg
     while current.get("replaces"):
         current = get(s, current["replaces"], {"rejected"})
-        current.update(status="closed", resolution="换版签收 · " + msg["id"], resolved_at=now())
+        current.update(status="closed", resolution="Replacement accepted · " + msg["id"], resolved_at=now())
         model.event(s, "resolution", current["id"] + " · " + current["resolution"])
 
 
 def receipt(s, home, who, a):
-    require(s["phase"] == "active" and s["confirmed"], "暂停期间不能签收")
+    require(s["phase"] == "active" and s["confirmed"], "Receipts cannot be recorded while paused")
     msg = get(s, a.message, {"pending"})
-    require(who == msg["recipient"], "仅指定接收方可确认")
+    require(who == msg["recipient"], "Only the designated recipient can acknowledge receipt")
     for key in endpoints(msg):
         active(s, key)
     if a.accept is not None:
         expected = [f["sha256"] for f in msg["files"]]
-        require([x.lower() for x in (a.sha256 or [])] == expected, "须按交接清单顺序提供实测 SHA-256")
+        require(
+            [x.lower() for x in (a.sha256 or [])] == expected,
+            "Supply measured SHA-256 hashes in handoff manifest order",
+        )
         if expected:
             quality.verify(safe(home, msg["directory"]), msg["files"])
             if msg["source"]:
                 quality.verify_dependencies(s, home, active(s, who))
             else:
                 for digest in expected:
-                    require(artifact(home, "exchange/" + digest)["sha256"] == digest, "交接副本已变化")
-        status, note = "accepted", clean(a.accept, "接收验证依据")
+                    require(
+                        artifact(home, "exchange/" + digest)["sha256"] == digest, "The handoff copy changed"
+                    )
+        status, note = "accepted", clean(a.accept, "Evidence of verification before acceptance")
         _close_chain(s, msg)
     else:
-        require(not a.sha256, "拒收请直接提供实际差异")
-        status, note = "rejected", clean(a.reject, "拒收原因")
+        require(not a.sha256, "For a rejection, describe the actual discrepancy and omit --sha256")
+        status, note = "rejected", clean(a.reject, "Reason for rejection")
     msg.update(status=status, ack=note, ack_at=now())
     model.event(s, "receipt", f"{msg['id']} · {who} · {status} · {note}")
     return msg
@@ -230,7 +267,11 @@ def retire(s):
     live = {r["key"] for r in model.current(s) if r["status"] in model.LIVE}
     for msg in s.get("messages", ()):
         if msg["status"] in OPEN and not endpoints(msg).issubset(live):
-            msg.update(status="void", resolution="原轮次停止或失效，须另行交接", resolved_at=now())
+            msg.update(
+                status="void",
+                resolution="Original round stopped or invalid. A new handoff is required",
+                resolved_at=now(),
+            )
             msg["needs_check"] = bool(endpoints(msg) & live)
             model.event(s, "void", msg["id"] + " · " + msg["resolution"])
         if msg.get("needs_check") and not endpoints(msg) & live:
@@ -242,16 +283,20 @@ def unresolved(msg):
 
 
 def disposition(s, mid, note):
-    require(s["phase"] == "active", "只能在执行中核实停工影响")
+    require(s["phase"] == "active", "Stop impact can only be verified during an active run")
     msg = get(s, mid, {"void"})
-    require(msg.get("needs_check"), "没有待核查的停工影响")
-    msg.update(needs_check=False, resolution="主代理核实停工影响 · " + clean(note), resolved_at=now())
+    require(msg.get("needs_check"), "No stop impact awaits verification")
+    msg.update(
+        needs_check=False,
+        resolution="Main agent verified the impact of the stop · " + clean(note),
+        resolved_at=now(),
+    )
     model.event(s, "disposition", mid + " · " + msg["resolution"])
 
 
 def ensure_clear(s, key=None):
     pending = [m["id"] for m in messages(s) if unresolved(m) and (not key or key in endpoints(m))]
-    require(not pending, "须先处理待回执或拒收消息 · " + "、".join(pending))
+    require(not pending, "Resolve pending or rejected messages first · " + ", ".join(pending))
     if key:
         row = model.lookup(s, key)
         for m in messages(s):
@@ -259,7 +304,8 @@ def ensure_clear(s, key=None):
                 source = model.lookup(s, m["source"])
                 require(
                     row["task"] not in quality.affected(s, source["task"]),
-                    "相关上游交接被拒收，主代理须先核实受影响范围 · " + m["id"],
+                    "A related upstream handoff was rejected. The main agent must verify its impact "
+                    "first · " + m["id"],
                 )
 
 
@@ -274,7 +320,9 @@ def verify_delivery(s, row, artifacts):
     for (peer, path), digest in outgoing.items():
         require(
             path not in submitted or submitted[path] == digest,
-            f"终稿与 {peer} 签收的 {path} 不同，请重新交接并签收，原轮次已停止则核实后改派",
+            f"The final file differs from {path} accepted by {peer}. "
+            "Repeat the handoff and obtain a new receipt. If the original round has stopped, "
+            "verify this and reassign",
         )
 
 
@@ -293,8 +341,8 @@ def checks(s, view=None, *, worker=None):
         if actor == "main" and item["id"] == key:
             continue
         route = key if actor == "main" else actor
-        label = "主代理" if actor == "main" else actor
+        label = "Main agent" if actor == "main" else actor
         ref = "" if item["id"] == key else item["id"] + " · "
         if item["kind"] == "ack":
-            ref += "纠偏回执 · "
+            ref += "Correction acknowledgment · "
         yield {"key": route, "action": ref + label + " · " + item["action"]}

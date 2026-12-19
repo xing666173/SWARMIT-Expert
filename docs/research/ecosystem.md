@@ -1,34 +1,34 @@
-# SWARM_IT 工具选型与复用边界
+# SWARM_IT tool selection and reuse
 
-2026-12-17 以 [设计正文](../../SWARM_IT.md) 01–05、[原图](../../设计稿.png) 的流程标签和[补充提醒](../../SWARM_IT_Notes.md) ①–⑤ 为准。图中 01 的挂载检查对应正文 02。下文区分本机观察、上游说明与实现建议。只读调查未安装插件、调用第三方脚本或移植其代码。
+This review, dated 2026-12-17, follows sections 01–05 of the [design](../../SWARM_IT.md), the labels in the [diagram](../../design.png) and [notes](../../SWARM_IT_Notes.md) ①–⑤. The hook checks in diagram section 01 correspond to section 02 of the text. The review separates local observations, upstream documentation and implementation recommendations. The read-only investigation neither installed plugins nor ran or ported third-party scripts.
 
-## 本机观察
+## Local observations
 
-| 候选 | 可核对的证据 | 取舍 |
+| Candidate | Verifiable evidence | Decision |
 | --- | --- | --- |
-| planning-with-files | 用户技能标注 3.23.0，带 `codex-plan-selection-2026-10-07` 补丁。模板包括前三份记录。该会话确实收到有界计划注入。 | 沿用三个文件的职责，独立实现四文件读回和状态校验。技能头部使用 Claude 环境变量，现有注入无法证明新 hooks 已获信任，亦无法证明读到了 `subExcel.md`。 |
-| grill-me / grilling | 前者只有转发指令，`agents/openai.yaml` 禁止隐式调用。本会话可见后者。 | 按决策依赖分轮澄清，能查明的事实先查。现有 grilling 会为查证派工，与设计的确认前限制冲突，采用独立澄清流程。 |
-| brainstorming | 本地版与 Superpowers 7.1.0 插件版的 `SKILL.md` SHA-256 前缀分别为 `61a7ef91`、`76fc1645`。插件目录确认 Superpowers 已安装。 | 用来源和版本消除同名歧义。借鉴方案比较，避免叠加两套写计划、确认和派工流程。 |
-| archify | 所查技能目录、插件缓存及插件目录精确名称检索未命中。本地有 markdown-mermaid-writing 和 context-diagram，PATH 未找到 mmdc 或 dot。 | 单一系统边界图不表达任务依赖。直接从确认候选计划生成可离线打印的 HTML，保留多方案和验收信息。 |
-| 产物工具 | 有 Remotion 4.0.544 插件、Node 和 FFmpeg。PATH 未找到 Blender。技能清单未见 canvas-design、design-taste-frontend。插件目录查 kanban 返回 Trello、Miro，均未安装。 | Remotion 技能存在不能保证项目依赖或渲染成功。先试最小样片。保持本地状态看板，避免把用户任务发到外部服务。 |
+| planning-with-files | The user skill identified itself as 3.23.0 with patch `codex-plan-selection-2026-10-07`. Its templates cover the first three records. This session received a bounded block of plan data. | Retain the roles of the three files. Implement readback and state validation for all four files independently. The skill header uses Claude environment variables. The existing injection gives no proof of trust in the new hooks or readback of `subExcel.md`. |
+| grill-me / grilling | The first contains only forwarding instructions, and its `agents/openai.yaml` forbids implicit invocation. This session could see the second. | Ask questions in rounds based on which decisions depend on others. Verify available facts first. The existing grilling skill delegates fact-checking, which conflicts with the design's restriction on dispatch before confirmation. Use an independent clarification process. |
+| brainstorming | The SHA-256 prefixes for `SKILL.md` were `61a7ef91` for the local copy and `76fc1645` for the Superpowers 7.1.0 plugin copy. The plugin directory confirmed the Superpowers installation. | Identify each copy by source and version. Reuse the idea of comparing approaches while keeping a single process for planning, confirmation and dispatch. |
+| archify | No exact name match in the skill directories, plugin cache or plugin directory we searched. The local system had markdown-mermaid-writing and context-diagram. Neither mmdc nor dot was on PATH. | A system boundary diagram alone omits task dependencies. Generate printable offline HTML directly from the plan awaiting confirmation, including alternative approaches and acceptance criteria. |
+| Production tools | Found the Remotion 4.0.544 plugin, Node and FFmpeg. Blender was absent from PATH. The skill list lacked canvas-design and design-taste-frontend. A plugin directory search for kanban returned Trello and Miro, neither installed. | Verify project dependencies and rendering with a minimal sample before relying on Remotion. Keep the status board local to avoid sending user tasks to an external service. |
 
-这些结论只覆盖本次环境。技能缓存、宿主公开能力、依赖就绪与实测通过应分别记录。插件目录模糊搜索会命中不相关应用，须复核名称、工具和权限。
+These findings apply only to the environment under review. Record the skill cache, capabilities exposed by the host, dependency readiness and actual test results separately. Fuzzy searches in the plugin directory can return unrelated apps. Check names, tools and permissions.
 
-## 两层发现
+## Two stages of discovery
 
-1. **设计任务。** 按目标、决策难点和约束找规划或领域技能。先列需求编号、交付物、可并行项、备选路线、依赖及统一验收条件。把需用户决策的问题和可自行查明的事实分开。
-2. **按产物匹配。** 对每项任务单独查找，先筛输入输出、运行依赖、权限和数据边界，再比较本地验证记录。保留候选来源、选用理由、验证样例、替代成本和未核实项。例如视频工具不可用时，先验证其他编码路径是否满足分辨率、时长和音轨，不能把静帧当作成片。
-3. 出图并取得用户明确确认。若替代改变格式、质量或安排，修订受影响项并重新出图确认。工具清单不授予执行权限，也不能代替确认。
+1. **Design the task.** Search for planning or domain skills based on the goal, difficult decisions and constraints. List requirement IDs, deliverables, parallel work, alternative approaches, dependencies and shared acceptance criteria. Separate decisions the user must make from facts you can verify independently.
+2. **Match tools to deliverables.** Search separately for each task. Check inputs and outputs, runtime dependencies, permissions and data boundaries, then compare local test records. Keep the candidate source, selection rationale, test sample, cost of substitution and remaining uncertainties. If a video tool is unavailable, verify that another encoding method meets the resolution, duration and audio requirements. A still frame cannot fulfill a video deliverable.
+3. Generate the diagram and obtain explicit user confirmation. If a substitution changes the format, quality or schedule, revise the affected tasks and present the updated diagram for confirmation. A tool listing grants no permission to run the tool and cannot replace confirmation.
 
-[Codex 技能规范](https://learn.chatgpt.com/docs/build-skills)说明同名技能可并存、初始清单可能省略项及显式调用策略。[Agent Skills 规范](https://agentskills.io/specification)中的兼容性为自由文本，不能当命令执行。宿主可用时核对 [App Server](https://learn.chatgpt.com/docs/app-server) 的 `skills/list`，收到 `skills/changed` 后重新查询。该文档仍将 `plugin/list` 和 `plugin/read` 标为开发中，首版不强依赖。核验 [hooks](https://learn.chatgpt.com/docs/hooks) 时分开记录配置、信任和实际事件。
+The [Codex skills guide](https://learn.chatgpt.com/docs/build-skills) explains how identically named skills can coexist, how the initial list can omit entries and how explicit invocation policies work. The [Agent Skills specification](https://agentskills.io/specification) defines compatibility as free text. Never execute it as a command. When the host is available, check `skills/list` in the [App Server](https://learn.chatgpt.com/docs/app-server) and repeat the query after `skills/changed`. At the time of review the documentation still described `plugin/list` and `plugin/read` as under development, so the first release avoids relying on them. When checking [hooks](https://learn.chatgpt.com/docs/hooks), record configuration, trust and actual events separately.
 
-## 上游许可和同类设计
+## Upstream licenses and related designs
 
-| 来源 | 可借鉴的部分与边界 |
+| Source | Ideas and reuse limits |
 | --- | --- |
-| [Planning with Files](https://github.com/OthmanAdi/planning-with-files/blob/master/LICENSE)、[Matt Pocock Skills](https://github.com/mattpocock/skills/blob/main/LICENSE)、[Superpowers](https://github.com/obra/superpowers/blob/main/LICENSE) | 上游为 MIT。无法仅凭同名推定本地补丁的来源和许可。若后续需要修改，先确认具体版本及权利，再另建独立命名副本，保留适用的版权和许可声明。 |
-| [Archify](https://github.com/tt-a1i/archify) | 借鉴架构图可检查性。当前主许可为 [Apache-2.0](https://github.com/tt-a1i/archify/blob/main/LICENSE)，[NOTICE](https://github.com/tt-a1i/archify/blob/main/NOTICE) 列有旧版 MIT 和组件例外。未打包其模板、字体或运行时。 |
-| [OpenAI Symphony 规范](https://github.com/openai/symphony/blob/main/SPEC.md) §§8、13 和[仓库](https://github.com/openai/symphony) | Apache-2.0。参考并发余量、重新核对运行状态、分工作区与只读状态视图。这里由主代理按确认版审核，保留同题多案和拒选历史，无需外部工单系统。 |
-| [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator)、[Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | 仓库标示 Apache-2.0。前者展示按任务隔离工作区，后者展示看板与评审，README 已公告逐步停止。首版用分目录和本地看板，不要求 Git 分支、云账号或常驻第三方服务。 |
+| [Planning with Files](https://github.com/OthmanAdi/planning-with-files/blob/master/LICENSE), [Matt Pocock Skills](https://github.com/mattpocock/skills/blob/main/LICENSE), [Superpowers](https://github.com/obra/superpowers/blob/main/LICENSE) | The upstream projects use MIT. A matching name alone does not establish the origin or license of a local patch. Before making changes, confirm the version and rights, create a separately named copy and retain the applicable copyright and license notices. |
+| [Archify](https://github.com/tt-a1i/archify) | Its architecture diagrams illustrate how to make a design easy to inspect. The main license at review time was [Apache-2.0](https://github.com/tt-a1i/archify/blob/main/LICENSE). The [NOTICE](https://github.com/tt-a1i/archify/blob/main/NOTICE) lists earlier MIT terms and component exceptions. No templates, fonts or runtime from Archify were packaged. |
+| [OpenAI Symphony specification](https://github.com/openai/symphony/blob/main/SPEC.md) §§8 and 13 and [repository](https://github.com/openai/symphony) | Apache-2.0. Relevant ideas include tracking available capacity, reconciling execution state, separating workspaces and providing read-only status views. In SWARM_IT the main agent reviews work against the confirmed version and keeps alternative drafts and rejection history. No external issue tracker is required. |
+| [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | Both repositories listed Apache-2.0. The former illustrates per-task workspace isolation. The latter illustrates boards and review, and its README announced a gradual shutdown. The first SWARM_IT release uses separate directories and a local board without requiring Git branches, cloud accounts or a persistent third-party service. |
 
-以上为选型依据。实际发布若纳入第三方材料，须重新核对对应版本的许可、修改标记、归属与 NOTICE。插件包声明不能替代下游引擎、服务及素材本身的授权。
+These findings informed tool selection. If a release includes third-party material, recheck the applicable version's license, modification notices, attribution and NOTICE requirements. Plugin declarations do not establish rights to the underlying engines, services or assets.

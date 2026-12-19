@@ -190,7 +190,9 @@ class Local(BaseHTTPRequestHandler):
         body = self.server.body
         self.server.checks.append(
             dict(
-                text_mention=any("$swarm-it" in s and "做一次无操作声明" in s for s in inputs),
+                text_mention=any(
+                    "$swarm-it" in s and "state that no action was taken" in s for s in inputs
+                ),
                 body_match=any(body in s for s in inputs),
                 project_marker=any(self.server.marker in s for s in inputs),
                 user_marker=any(body in s and self.server.marker not in s for s in inputs),
@@ -265,12 +267,19 @@ def run_turn(proc, cwd, skill_dir, mode, result):
         if started.get("modelProvider") != PROVIDER or Path(started["cwd"]) != cwd:
             raise Invalid("Incorrect local provider or cwd")
         result["local_provider"] = True
-        user = [{"type": "text", "text": "普通问候" if mode == "none" else "$swarm-it 做一次无操作声明"}]
+        user = [
+            {
+                "type": "text",
+                "text": "Hello" if mode == "none" else "$swarm-it state that no action was taken",
+            }
+        ]
         if mode in ("explicit", "repo"):
             path = (skill_dir if mode == "explicit" else cwd / ".agents/skills/swarm-it") / "SKILL.md"
             user.append(dict(type="skill", name="swarm-it", path=str(path)))
         if mode == "markdown":
-            user[0]["text"] = f"[$swarm-it]({(skill_dir / 'SKILL.md').as_posix()}) 做一次无操作声明"
+            user[0]["text"] = (
+                f"[$swarm-it]({(skill_dir / 'SKILL.md').as_posix()}) state that no action was taken"
+            )
         request(5, "turn/start", threadId=started["thread"]["id"], input=user)
         result["turn_status"] = wait()
     except Exception as exc:
@@ -281,7 +290,7 @@ def scenario(base, source, kind, mode):
     profile = base / "user"
     home = base / "isolated-codex"
     env = shell(profile, home)
-    plain = profile / "Documents/新对话 01"
+    plain = profile / "Documents/New chat café 01"
     plain.mkdir(parents=True)
     cwd = plain if kind == "plain" else base / "git project"
     if kind != "plain":
@@ -418,7 +427,7 @@ def passed(record):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--json", action="store_true", help="输出紧凑 JSON（默认缩进）")
+    parser.add_argument("--json", action="store_true", help="Print compact JSON (indented by default)")
     args = parser.parse_args()
     source = RELEASE / "skills/swarm-it"
     items = [

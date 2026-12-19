@@ -44,7 +44,7 @@ class ManifestBytesTests(unittest.TestCase):
             for uninstall in (False, True):
                 for apply in (False, True):
                     with self.subTest(update=update, uninstall=uninstall, apply=apply):
-                        with self.assertRaisesRegex(ValueError, "原版本"):
+                        with self.assertRaisesRegex(ValueError, "original version"):
                             install.run(self.root, apply=apply, uninstall=uninstall)
                         self.assertEqual(snapshot(self.root), saved)
         self.manifest.write_bytes(original)
@@ -80,7 +80,10 @@ class ManifestBytesTests(unittest.TestCase):
                 saved = self.manifest.read_bytes() + b"\r\n"
                 self.manifest.write_bytes(saved)
 
-        with patch.object(Path, "unlink", reformat), self.assertRaisesRegex(ValueError, "安装记录"):
+        with (
+            patch.object(Path, "unlink", reformat),
+            self.assertRaisesRegex(ValueError, "installation record"),
+        ):
             self.remove()
         self.assertEqual(self.manifest.read_bytes(), saved)
         self.remove()
@@ -121,7 +124,7 @@ class PublicationOwnershipTests(unittest.TestCase):
             digest = package.build(self.root)
         (other,) = results
         self.assertEqual(other.returncode, 2)
-        self.assertIn("发布锁", other.stderr.decode("utf-8"))
+        self.assertIn("release lock", other.stderr.decode("utf-8"))
         self.assertFalse(self.lock.exists())
         self.assertEqual(package.verify(self.root), digest)
 
@@ -129,7 +132,7 @@ class PublicationOwnershipTests(unittest.TestCase):
         digest = package.build(self.root)
         self.lock.write_bytes(b"other publisher")
         initial = snapshot(self.lock.parent)
-        with self.assertRaisesRegex(ValueError, "发布锁"):
+        with self.assertRaisesRegex(ValueError, "release lock"):
             package.build(self.root)
         self.assertEqual(package.verify(self.root), digest)
         self.assertEqual(snapshot(self.lock.parent), initial)

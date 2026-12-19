@@ -34,7 +34,7 @@ def read_plan(path):
     def unique(pairs):
         out = {}
         for field, value in pairs:
-            require(field not in out, "计划 JSON 字段重复 · " + field)
+            require(field not in out, "Duplicate JSON field in plan · " + field)
             out[field] = value
         return out
 
@@ -54,7 +54,10 @@ def diagram_issue(s, home):
             return None
     except (OSError, ValueError):
         pass
-    return "plan.html 缺失、不可读或与方案不符，请先检查差异再用 recover --preserve 恢复"
+    return (
+        "plan.html is missing, unreadable or inconsistent with the plan. "
+        "Inspect the differences before running recover --preserve"
+    )
 
 
 def _same_generation(store, s):
@@ -83,10 +86,15 @@ def summary(s, home, store):
     # The command committed. Keep its version and never replay it or link
     # the caller to a newer plan using this command's old fingerprint.
     if current is None:
-        result.update(diagram=None, diagram_issue="操作已提交，暂时无法核对最新序号，请执行 verify")
+        result.update(
+            diagram=None,
+            diagram_issue="Operation committed. Cannot verify the latest sequence number. Run verify",
+        )
     elif not current:
         result.update(
-            diagram=None, state_changed=True, notice="操作已提交，方案可能已更新，请重读 status 和 verify"
+            diagram=None,
+            state_changed=True,
+            notice="Operation committed. The plan may have changed. Run status and verify again",
         )
     elif issue:
         result.update(diagram=None, diagram_issue=issue)
@@ -96,7 +104,10 @@ def summary(s, home, store):
 def brief(s, home, row):
     folder = safe(home, row["directory"])
     folder.mkdir(parents=True, exist_ok=True)
-    require(not any(folder.iterdir()), "新轮次工作目录必须为空，请保护旧产物并核对目录")
+    require(
+        not any(folder.iterdir()),
+        "New rounds require an empty work directory. Preserve existing artifacts and check the directory",
+    )
     quality.verify_dependencies(s, home, row)
 
     def source(key):
@@ -130,7 +141,9 @@ def edit_action(a, store, home, s, db, bound, owner):
         # an active worker. Manual evidence is accepted for cancellation only.
         unresolved = [r["key"] for r in model.current(s) if model.uncertain_release(r, home)]
         require(
-            not unresolved, "已释放预留的目录发生变化，请核实停工并记录 stop · " + "、".join(unresolved)
+            not unresolved,
+            "The directory changed after the reservation was released. "
+            "Verify work has stopped and run stop · " + ", ".join(unresolved),
         )
         pending = {
             r["key"]: r
@@ -138,51 +151,70 @@ def edit_action(a, store, home, s, db, bound, owner):
         }
         if cmd == "cancel":
             for key, note in a.stop_evidence or []:
-                require(key in pending, "停工依据须逐项对应缺少回执的轮次 · " + key)
+                require(key in pending, "Stop evidence must match a round with a missing receipt · " + key)
                 row = pending.pop(key)
-                require(row["status"] not in model.LIVE, "先逐项核实在途任务并记录 stop")
-                model.event(s, "cancel_check", "仅用于取消的停工核查 · " + clean(note), row)
-        require(not pending, "等待原生 SubagentStop，先核实停工 · " + "、".join(pending))
+                require(
+                    row["status"] not in model.LIVE,
+                    "Verify each active assignment has stopped and run stop",
+                )
+                model.event(
+                    s, "cancel_check", "Stop verification for cancellation only · " + clean(note), row
+                )
+        require(
+            not pending,
+            "Waiting for native SubagentStop. Verify work has stopped first · " + ", ".join(pending),
+        )
     if cmd == "bind":
         store.bind(db, s["id"], owner)
         # A repeated pause reason is a no-op, a new binding is a new generation.
-        model.event(s, "bind", "切换主会话 · " + clean(a.evidence))
+        model.event(s, "bind", "Bound · " + clean(a.evidence))
         s["gates"].update(persistent="unknown", hooks="unknown", readback_from=s["seq"] + 1)
         s.pop("compact_trigger_seq", None)
         if gap := runtime.compact_gap(s):
-            model.event(s, "unconfirmed", "旧会话压缩未验证 · " + gap + " · 从新会话恢复")
+            model.event(
+                s,
+                "unconfirmed",
+                "Previous session compaction unverified · " + gap + " · Resuming from a new session",
+            )
             for flag in ("compacting", "compact_trigger", "compact_error", "awaiting_readback"):
                 s.pop(flag, None)
-        model.pause(s, "切换主会话 · " + clean(a.evidence), home)
+        model.pause(s, "Bound · " + clean(a.evidence), home)
         return
     if cmd == "unbind":
         require(
             not runtime.compact_gap(s) or s["phase"] in model.TERMINAL,
-            "压缩检查点未闭合，请补齐压缩回执或由新主会话接管",
+            "Compaction checkpoint still open. Supply the missing receipts or let a new main session "
+            "take over",
         )
-        require(not any(r["status"] in model.LIVE for r in model.current(s)), "请确认所有代理已停止")
+        require(
+            not any(r["status"] in model.LIVE for r in model.current(s)),
+            "Confirm that all agents have stopped",
+        )
         if s["phase"] not in model.TERMINAL:
             if bound:
-                model.event(s, "unbind", "解除主会话绑定")
+                model.event(s, "unbind", "Unbound the main session")
                 s["gates"].update(persistent="unknown", hooks="unknown")
-            model.pause(s, "手动解除绑定")
+            model.pause(s, "Manually unbound")
         store.bind(db, s["id"], None, preserve_receipts=s["phase"] in model.TERMINAL)
         return
-    require(s["phase"] not in model.TERMINAL, "任务已结束，请新建独立任务")
+    require(s["phase"] not in model.TERMINAL, "Run closed. Start a separate run")
     if cmd == "revise":
         model.revise(s, read_plan(a.plan), a.reason)
     elif cmd == "confirm":
         if s["phase"] == "paused" and s.get("previous_phase") == "draft":
-            raise SwarmError("草稿已暂停，先核对四文件和任务图，再用 resume 恢复本版")
-        require(s["phase"] == "draft", "先用 revise 生成完整待确认图")
+            raise SwarmError(
+                "Draft paused. Check the four records and the task diagram, "
+                "then run resume for this version"
+            )
+        require(s["phase"] == "draft", "Run revise first to generate a complete diagram for confirmation")
         require(
             s["diagram_seq"] is not None and not diagram_issue(s, home),
-            "确认图与当前方案不一致，请核实再恢复",
+            "The confirmation diagram differs from the current plan. Check it before recovery",
         )
         participation.check_plan(s["plan"])
         model.confirm(s, a.fingerprint, a.evidence)
     elif cmd == "persistent":
-        require(owner, "须由正在运行的 Codex 主会话核实持久模式")
+        require(owner, "The active Codex main session must verify persistent mode")
         runtime.persistent(s, a.source, a.evidence, home)
     elif cmd == "pause":
         model.pause(s, a.reason, home)
@@ -191,7 +223,7 @@ def edit_action(a, store, home, s, db, bound, owner):
     elif cmd == "resume":
         model.resume(s, a.evidence)
     elif cmd == "capacity":
-        require(a.capacity >= 1, "请输入实际最大并发数")
+        require(a.capacity >= 1, "Enter the actual maximum concurrency")
         s["capacity"] = a.capacity
         runtime.release_excess(s, home)
         model.event(s, "capacity", str(a.capacity) + " · " + clean(a.evidence))
@@ -199,14 +231,19 @@ def edit_action(a, store, home, s, db, bound, owner):
         s["findings"].append(dict(at=now(), kind=a.kind, message=clean(a.message)))
         model.event(s, "finding", a.kind + " · " + a.message)
     elif cmd == "config":
-        item = clean(a.name, "临时调整名称", 120)
+        item = clean(a.name, "Temporary setting name", 120)
         if a.restore:
-            require(item in s["temporary"] and not s["temporary"][item].get("restored"), "找不到待恢复记录")
+            require(
+                item in s["temporary"] and not s["temporary"][item].get("restored"),
+                "No matching setting awaits restoration",
+            )
             s["temporary"][item]["restored"] = clean(a.evidence)
         else:
-            require(item not in s["temporary"], "请为每次调整使用不同编号")
+            require(item not in s["temporary"], "Use a distinct ID for each change")
             s["temporary"][item] = {"original": clean(a.evidence)}
-        model.event(s, "config", item + (" · 已恢复 · " if a.restore else " · 原值 · ") + a.evidence)
+        model.event(
+            s, "config", item + (" · Restored · " if a.restore else " · Original value · ") + a.evidence
+        )
     elif cmd == "reserve":
         participation.check_plan(s["plan"])
         blocked = quality.blocked_inputs(s, home)
@@ -216,10 +253,20 @@ def edit_action(a, store, home, s, db, bound, owner):
         return {"dispatch": [brief(s, home, r) for r in result], "blocked": blocked}
     elif cmd == "start":
         if a.local:
-            require(not participation.MINIMUM, "正式方案须由原生子代理执行，主代理不能代替独立分工")
+            require(
+                not participation.MINIMUM,
+                "Formal plans require native subagents. The main agent cannot take their independent "
+                "assignments",
+            )
         if a.also:
-            require(not a.via, "续派方式仅用于单项登记，不能与 --also 合用")
-            require(not a.local and a.subject, "整批登记仅支持原生代理，每项须指定 identify 标识")
+            require(
+                not a.via,
+                "Specify a follow-up method for one registration only. It cannot be combined with --also",
+            )
+            require(
+                not a.local and a.subject,
+                "Batch registration requires native agents and an identify token for each entry",
+            )
             runtime.bind_batch(store, s, db, [(a.key, a.agent, a.subject), *a.also])
         else:
             quality.verify_dependencies(s, home, model.lookup(s, a.key, {"reserved"}))
@@ -234,18 +281,28 @@ def edit_action(a, store, home, s, db, bound, owner):
         return {"message": method(s, home, actor, a)}
     elif cmd in REPORTS:
         row = model.lookup(s, a.key)
-        require(owner and owner in (bound, row["subject"]), "只接受已绑定主会话或本轮指定子代理的回报")
+        require(
+            owner and owner in (bound, row["subject"]),
+            "Only the bound main session or this round's assigned subagent may report",
+        )
         if owner != bound:
             parent = os.environ.get("CODEX_SESSION_ID")
             require(
                 bound and parent and principal(parent) == bound,
-                "回报来自旧主会话或父会话未知，请由当前主代理核实进展，必要时另开轮次",
+                "Report from an old main session or an unknown parent. "
+                "The current main agent must check progress and start a new round if needed",
             )
         if cmd == "report" and a.ack is not None and not row.get("local"):
-            require(owner == row["subject"] and owner != bound, "纠偏须由绑定子代理亲自回执")
+            require(
+                owner == row["subject"] and owner != bound,
+                "Only the bound subagent may acknowledge a correction",
+            )
         if cmd == "submit":
             if participation.MINIMUM and owner == bound:
-                raise SwarmError("正式成果须由本轮原生子代理亲自提交。已停工时保留原件，核实后另开轮次。")
+                raise SwarmError(
+                    "The native subagent for this round must submit its own work. If it has stopped, "
+                    "preserve the originals, verify the stop and start a new round."
+                )
             exchange.ensure_clear(s, row["key"])
         if cmd != "report" or not a.hold:
             quality.verify_dependencies(s, home, row)
@@ -282,7 +339,10 @@ def edit_action(a, store, home, s, db, bound, owner):
         runtime.release_excess(s, home)
     elif cmd == "review":
         extras = getattr(a, "also", None) or []
-        require(not extras or a.verdict == "pass", "批量复验仅限逐项通过，失败请单独记录")
+        require(
+            not extras or a.verdict == "pass",
+            "Batch review requires every entry to pass. Record failures separately",
+        )
         for key, evidence in [(a.key, a.evidence), *extras]:
             row = model.lookup(s, key)
             if a.verdict == "pass":
@@ -296,7 +356,7 @@ def edit_action(a, store, home, s, db, bound, owner):
         )
         quality.verify_dependencies(s, home, row)
         quality.verify_row(home, row)
-        row["evidence"].append("主代理核验 · " + clean(a.evidence))
+        row["evidence"].append("Main agent verification · " + clean(a.evidence))
         model.event(s, "audit", a.evidence, row)
     elif cmd == "retry":
         return {"key": quality.retry(s, a.key, a.reason)["key"]}
@@ -320,7 +380,7 @@ def edit_action(a, store, home, s, db, bound, owner):
         exchange.ensure_clear(s)
         return quality.deliver(s, home, a.evidence)
     else:
-        raise SwarmError("不支持的操作")
+        raise SwarmError("Unsupported operation")
 
 
 def execute(a):
@@ -352,10 +412,11 @@ def _execute(a, store, owner):
                 "receipts",
                 "plans",
             },
-            "子线程只能查看任务和汇报指定轮次，主控操作请交给主会话",
+            "Subthreads may only view tasks and report on assigned rounds. "
+            "Use the main session for control operations",
         )
     if cmd == "identify":
-        require(owner, "未检测到 CODEX_THREAD_ID")
+        require(owner, "CODEX_THREAD_ID was not detected")
         return {"subject": owner[:16]}
     if cmd == "discover":
         return discovery.discover(store.root, a.query, phase=a.phase, roots=a.search_root, limit=a.limit)
@@ -371,21 +432,28 @@ def _execute(a, store, owner):
     if cmd in {"init", "intake", "bind"}:
         require(
             not user_routes.other_scope(store.root, owner, user=store.user),
-            "同一会话已绑定另一作用域的任务，请在原入口安全解绑或新开对话",
+            "This session is bound to a run in another scope. "
+            "Unbind safely there or start a new conversation",
         )
     if store.user and cmd in {"init", "intake", "bind"}:
-        require(owner, "请在目标 Codex 对话内绑定用户版")
+        require(owner, "Bind the user installation from the target Codex conversation")
         cwd = Path.cwd().resolve(strict=True)
-        require(store.root == cwd, "请从当前会话工作目录建档，勿切换目录")
+        require(
+            store.root == cwd,
+            "Create the run in the current session's working directory without changing directories",
+        )
         require(
             store.root != hooks.codex_home() and store.root.parent != store.root,
-            "不能将配置目录或磁盘根目录用于用户任务",
+            "User runs cannot use the configuration directory or a drive root",
         )
         found = user_routes.route(cwd, owner)
         if found and found != store.root:
-            require(not Store(found, user=True).lookup(owner), "此会话在上级目录已有任务，请恢复原根目录")
+            require(
+                not Store(found, user=True).lookup(owner),
+                "This session already has a run in a parent directory. Return to the original root",
+            )
     if cmd in {"init", "intake"}:
-        require(a.run, "建档需要 --run 任务编号")
+        require(a.run, "Use --run to specify the run ID when creating a run")
         if cmd == "intake":
             s = model.intake(a.run, a.goal, a.stale_after)
         else:
@@ -393,7 +461,7 @@ def _execute(a, store, owner):
         store.create(s, owner, recovery=recovery)
         return summary(s, store.directory(a.run), store) | recovery
     name = a.run or store.lookup(owner)
-    require(name, "当前线程没有绑定任务，请指定 --run")
+    require(name, "No run is bound to this thread. Specify --run")
     home = store.directory(name)
     if cmd == "board":
 
@@ -403,7 +471,9 @@ def _execute(a, store, owner):
             with store.connect() as db:
                 db.execute("BEGIN IMMEDIATE")
                 _, _, bound = store._load(db, name, expect=a.expect)
-                require(not owner or bound in (None, owner), "请使用绑定主会话管理看板")
+                require(
+                    not owner or bound in (None, owner), "Use the bound main session to manage the board"
+                )
                 yield
                 db.commit()
 
@@ -421,7 +491,7 @@ def _execute(a, store, owner):
         )
     if cmd == "inbox":
         s, bound, _ = store.observed(name, verify=True)
-        require(a.expect is None or s["seq"] == a.expect, "消息序号已变化")
+        require(a.expect is None or s["seq"] == a.expect, "Message sequence number changed")
         return exchange.inbox(s, exchange.actor(s, owner, bound), a.all)
     if cmd == "status":
         if child:
@@ -457,7 +527,7 @@ def _execute(a, store, owner):
                         "ok": False,
                         "seq": s["seq"],
                         "verified": {},
-                        "error": "无法核对最新序号，请重读 verify",
+                        "error": "Cannot verify the latest sequence number. Run verify again",
                     } | recovery
                 if current:
                     result = {"verified": hashes, "seq": s["seq"]}
@@ -467,7 +537,7 @@ def _execute(a, store, owner):
                         "seq": s["seq"],
                         "verified": {},
                         "state_changed": True,
-                        "error": "状态已变化，请重读 verify",
+                        "error": "State changed. Run verify again",
                     }
             else:
                 # checked() pinned the expected parent under the same lock as this revision.
@@ -491,9 +561,9 @@ def _execute(a, store, owner):
     binding = cmd == "bind"
     restore = binding and a.preserve
     if restore:
-        require(a.takeover and owner, "接管恢复须指定 --takeover 及实际依据")
+        require(a.takeover and owner, "Recovery by takeover requires --takeover and supporting evidence")
     if binding:
-        clean("切换主会话 · " + clean(a.evidence))
+        clean("Bound · " + clean(a.evidence))
     with store.edit(
         name,
         owner=owner,
@@ -506,7 +576,7 @@ def _execute(a, store, owner):
         defer_projection=True,
     ) as (s, db, _, bound):
         if cmd == "preflight" or cmd in GATED:
-            require(s["phase"] not in model.TERMINAL, "任务已结束")
+            require(s["phase"] not in model.TERMINAL, "Run closed")
             # A board stop or restart can finish after registration and before
             # this transaction. Compare the marker under the same guard as stop.
             if not board.same_viewer(home, url):
@@ -521,9 +591,11 @@ def _execute(a, store, owner):
             if cmd in {"stop", "retry", "cancel", "revise", "rework", "review"}:
                 exchange.retire(s)
     if denied:
-        message = "暂停派工与合并 · " + " · ".join(denied["issues"])
+        message = "Dispatch and merging paused · " + " · ".join(denied["issues"])
         if "backup" in recovery:
-            message += " · 检查差异备份 " + "、".join(recovery.get("backups", [recovery["backup"]]))
+            message += " · Check backups for differences · " + ", ".join(
+                recovery.get("backups", [recovery["backup"]])
+            )
         raise SwarmError(message)
     if cmd in {"revise", "confirm", "bind"}:
         output = summary(s, home, store)

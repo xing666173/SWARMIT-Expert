@@ -92,7 +92,7 @@ class DeliveryRegression(unittest.TestCase):
         self.flow.select("P01-A-1")
         self.assertEqual((failed["status"], failed["review"]), ("failed", review))
         self.assertIn("P01-A-1", failed["next"])
-        self.assertNotIn("返工或改派", records.project(self.s)["progress.md"])
+        self.assertNotIn("Rework or reassign", records.project(self.s)["progress.md"])
         with self.assertRaises(SwarmError):
             quality.retry(self.s, failed["key"], "late retry")
 
@@ -120,13 +120,13 @@ class DeliveryRegression(unittest.TestCase):
     def test_custom_inventory_checks_before_registration_and_after_delivery(self):
         release = self.flow.integrated()
         folder = self.home / release["directory"]
-        appendix = folder / "_final" / "附件" / "核对记录.txt"
+        appendix = folder / "_final" / "attachment" / "verify records.txt"
         appendix.parent.mkdir(parents=True)
         appendix.write_bytes(b"first")
         with self.assertRaises(SwarmError):
             self.accept_all()
         self.assertEqual(self.s["acceptance"], {})
-        paths = [r"_final\附件\核对记录.txt"]
+        paths = [r"_final\attachment\verify records.txt"]
         quality.assembled(self.s, self.home, paths, "complete")
         self.accept_all()
         appendix.write_bytes(b"later")

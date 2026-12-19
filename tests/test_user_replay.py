@@ -33,8 +33,8 @@ class UserReplay(unittest.TestCase):
     def setUp(self):
         base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         profile = base / "profile"
-        self.root = base / "无项目 新对话"
-        self.home = base / "用户 home & $literal"
+        self.root = base / "no project new chat"
+        self.home = base / "user home & $literal"
         for folder in (profile, self.root, self.home, base / "tmp", profile / "roaming", profile / "local"):
             folder.mkdir()
         self.owner = "SYNTHETIC_USER_REPLAY"

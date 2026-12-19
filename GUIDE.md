@@ -1,34 +1,38 @@
-# SWARM_IT
+# SWARM_IT user guide
 
-面向 Codex 的多代理协作 Skill，隔离候选版 `0.4.0-rc1`。先把原始要求整理成可确认的任务图，再为各项交付物匹配本地工具。主代理派发独立任务和同题不同方案，跟进纠偏、复验与集成。你可以在同一张本机看板上查看每轮工作。
+SWARM_IT is a multi-agent coordination skill for Codex. This guide covers the isolated release candidate `0.4.0-rc1`. The lead agent turns your requirements into a task diagram for confirmation, matches local tools to each deliverable, and dispatches independent assignments and competing variants. It follows up on corrections, rechecks results, and integrates the work. One local board shows every round.
 
-**本轮变化**　新线程默认使用独立上下文和本轮输入。常规查看用全局选项 `--brief`。同批完成的复验与择优可各自批量登记，逐件提供依据。普通工具摘要去重，四文件检查和事件回执照常执行。横向和纵向交流沿用 0.3.0，未新增消息要求。详见[运行手册](skills/swarm-it/references/operations.md)。
+## What changed
 
-**参与下限**　正式计划至少使用 8 名不同原生子代理，主代理不占这 8 个名额。实际并发受宿主容量约束。任务拆不开就安排同题多案，按同一标准复验后择优或另建合并稿。只有启动记录不能满足交付要求。
+New threads start by default with an independent context and inputs for the current round. Use the global `--brief` option for routine checks. Record completed reviews and selections in separate batches, with evidence or a reason for each item. The system suppresses duplicate routine tool summaries while retaining the four-file checks and event receipts. Peer and lead-to-worker communication follow the same rules as in 0.3.0. See the [operations manual](skills/swarm-it/references/operations.md).
 
-用户级并发设置为 `[agents]` 下的 `max_concurrent_threads_per_session = 8`。当前对话若仍按旧值运行，须在新对话中复核。用[单题八案](skills/swarm-it/assets/plan.single.json)查看不能拆分时的安排。实际交付核对当前确认版本的独立子代理、提交和复验记录。
+**Participation.** Every formal plan requires at least eight distinct native subagents, excluding the lead. Host capacity limits how many can run at once. For work that cannot be split, use [eight variants of one task](skills/swarm-it/assets/plan.single.json). Recheck them against the same criteria, then select a winner or create a separate merged draft. Delivery requires actual submissions and independent rechecks for the current confirmed version. Launch records alone are insufficient.
 
-**按需澄清**　需求明确时直接出图，`grill-me` 和 `grilling` 均可跳过，`clarifications` 可省略或留空列表。有影响交付、范围或权限的歧义时，再就具体问题询问。派工前仍须确认任务图并核实持久模式。
+The user-level configuration for this setup specifies `max_concurrent_threads_per_session = 8` under `[agents]`. If the current conversation still uses an earlier value, check again in a new conversation.
 
-**关系图**　[独立协作模块](docs/coordination.md)把计划里的分工、实际登记的消息和当前应答人分开。树上点选一名代理查看关联消息，蓝色为上行和下行，青绿色为横向，橙色为纠偏。点消息展开文件指纹、回执与复验。点击主代理恢复全部。树只显示本版，跨版本追溯请展开协作记录。
+**Clarification.** When the requirements are clear, proceed directly to the diagram. You can skip both `grill-me` and `grilling` and omit `clarifications` or set it to `[]`. Ask specific questions when ambiguity affects delivery, scope, or permissions. Confirm the diagram and verify persistent mode before dispatch.
 
-先读[交互与纠偏设计](docs/interaction.md)和[八人计划](skills/swarm-it/assets/plan.eight.json)。对等协作在确认图中双向声明 `peers`。有先后依赖的工作使用 `depends`。关键消息与文件交接有独立编号，收件人核对后签收或拒收。主代理登记纠偏，工作者亲自回执，复验绑定提交指纹。看板可区分以上事件。旧四分工示例保留作历史回归，不能在本版确认。
+**Coordination.** The [coordination module](docs/coordination.md) distinguishes planned assignments, recorded messages, and who owes a response. Select an agent in the tree to filter messages. Blue connects the lead and workers, teal connects peers, and orange marks corrections. Expand a message to inspect file fingerprints, acknowledgments, and rechecks. Select the lead to show all messages again. The tree covers the current version. Expand the coordination history to trace earlier versions.
 
-**桌面端用户版**　先读[用户级安装与隔离验收](docs/user-scope.md)。目标是在新项目、普通目录和未选项目的对话中直接输入 `$swarm-it 任务内容`。用户入口跟随对话的实际工作目录，无需逐个安装项目包。旧项目同名入口请按路径选择。以下项目安装示例是独立选项。
+Read the [interaction and correction design](docs/interaction.md) and the [eight-agent plan](skills/swarm-it/assets/plan.eight.json). Declare `peers` in both directions on the confirmed diagram. Use `depends` for ordered dependencies. Important messages and file handoffs have separate IDs. Recipients check each item before accepting or rejecting it. The lead records corrections, workers acknowledge their own instructions, and each recheck is tied to the submission fingerprint. The board distinguishes these events. The older four-assignment example remains a regression fixture and cannot be confirmed in this release.
 
-**验证范围**　RC2 在隔离桌面项目验证过八路并发、横纵通信与纠偏。0.3.0 另将每个确认版的最低参与人数提升至 8，并在四文件发布过程中短暂重试读取。完整性检查继续生效。[历史联测](docs/test-report.md)属于首版。参见[接手指南](HANDOFF.md)。
+**Desktop use.** Start with the [user installation and isolated acceptance guide](docs/user-scope.md). The user-level entry point is designed to accept `$swarm-it <task>` from new projects, ordinary directories, and conversations with no project selected. It uses the conversation's actual working directory without requiring a separate installation in each project. If an older project skill uses the same name, select the desired path. The project installation below is a separate option.
 
-![真实联测看板，含纠偏记录和返工历史](docs/evidence/live-review.png)
+**Verification scope.** Historical RC2 notes report eight concurrent workers, peer and lead communication, and corrections in an isolated desktop project. Version 0.3.0 introduced the minimum of eight participants for each confirmed version and brief read retries while the four files are being published. Integrity checks remain in force. The [historical integration report](docs/test-report.md) covers the original release. See the [handoff guide](HANDOFF.md) for the scope of each trial.
 
-在发行包目录运行 `python -B tools/verify_evidence.py --view`，核验归档后打开终端返回的本机链接，即可查看历史联测。按 Ctrl+C 关闭。要观察新任务持续更新，请按下节启动自己的看板。
+![Expanded dashboard row showing a correction and the evidence submitted for review](docs/evidence/live-review.png)
 
-## 从发行包试用
+*Example from a local browser test with synthetic data. The [test report](docs/test-report.md) documents the original measurements.*
 
-运行时需要 Python 3.11+，无需安装第三方 Python 包。使用正式工作流还要有可登录的 Codex 客户端、同机 `codex` CLI 和本机浏览器。以下命令均在解压后的项目根目录以 PowerShell 7 执行。
+To inspect the historical run, execute `python -B tools/verify_evidence.py --view` from the extracted release directory. After the archive passes verification, open the local link printed in the terminal. Press Ctrl+C to stop the viewer. For ongoing updates, start a new board as described below.
 
-### 1. 在新目录预览
+## Try the release
 
-使用普通终端可以先查看计划和看板，不修改 Codex 配置，不发起模型调用。每次示例都创建一个独立项目，容量 3 仅用于样例。
+The runtime needs Python 3.11+ and uses only the standard library. A formal run also requires a Codex client you can sign in to, the `codex` CLI on the same machine, and a local browser. Run the following commands from the extracted project root in PowerShell 7.
+
+### 1. Preview in a new directory
+
+Use an ordinary terminal to preview a plan and board without changing Codex settings or making model calls. Each preview creates a separate project. The example sets capacity to eight for the demo.
 
 ```powershell
 $Project = (New-Item -ItemType Directory -Path (Join-Path $PWD ('try-' + [guid]::NewGuid().ToString('N')))).FullName
@@ -39,44 +43,44 @@ python -B $Cli --root $Project --run demo verify
 python -B $Cli --root $Project --run demo board start
 ```
 
-在浏览器打开 `init` 返回的 `plan.html` 和 `board start` 返回的本机链接。前者展示任务图，后者每秒读取最新状态。样例会停在草稿阶段。运行下列命令，浏览器的快照序号和记录时间应更新。演示结束后停止该看板。
+Open the `plan.html` path returned by `init` and the local URL returned by `board start`. The first shows the task diagram. The second reads the latest state every second. The demo stays in draft. Add a finding and check that the snapshot number and timestamp change in the browser. Run the final command when you are ready to stop the board.
 
 ```powershell
-python -B $Cli --root $Project --run demo finding observation "已核对样本，保留重复值"
+python -B $Cli --root $Project --run demo finding observation "Checked the sample and retained duplicates"
 python -B $Cli --root $Project --run demo watch
 python -B $Cli --root $Project --run demo board stop
 ```
 
-### 2. 安装到指定 Codex 项目
+### 2. Install in a Codex project
 
-继续使用上面的新目录或指定另一个已有项目。第一条命令只做预览，确认变更后再执行第二条。
+Keep the new directory from step 1 or set `$Project` to another existing project. The first command previews the changes. Review them before running the second.
 
 ```powershell
 python -B install.py --root $Project
 python -B install.py --root $Project --apply
 ```
 
-安装目标是项目内的 `.agents/skills/swarm-it/`、`.codex/hooks.json` 和 `.swarm-it/install/`。遇到已有项目 hooks，先读[安装、合并、冲突处理与卸载](docs/installation.md)。安装器不授予信任。
+The installer targets `.agents/skills/swarm-it/`, `.codex/hooks.json`, and `.swarm-it/install/` inside the project. If the project already has hooks, first read about [installation, merging, conflicts, and removal](docs/installation.md). The installer never grants trust.
 
-由用户审阅项目及 12 条 hook 定义，按 [Codex Hooks 文档](https://learn.chatgpt.com/docs/hooks)在客户端决定是否信任。重新打开目标项目，使用安装时的解释器检查实际发现结果。
+Review the project and all 12 hook definitions yourself. Decide whether to trust them in the client using the [Codex hooks guide](https://learn.chatgpt.com/docs/hooks). Reopen the project and check what the host discovers using the interpreter you installed with.
 
 ```powershell
 python -B "$Project/.agents/skills/swarm-it/scripts/swarm.py" --root $Project doctor
 ```
 
-`skill=true` 只表示检出技能。`ok=false` 时先核查安装路径、命令、启用状态和信任，保留草稿。对于未发生的事件，仍应检查[回读和实际触发](skills/swarm-it/references/hooks.md)。
+The field `skill=true` indicates discovery only. If `ok=false`, keep the draft and check the installation path, commands, enablement, and trust. Track events that have yet to occur with the [hook and readback checklist](skills/swarm-it/references/hooks.md).
 
-### 3. 在 Codex 中使用
+### 3. Use the skill in Codex
 
-用新的任务编号，明确调用 Skill。例如在目标项目向 Codex 提交以下请求。
+Start with a new run ID and invoke the skill explicitly. For example, submit this request in the target project.
 
-> $swarm-it 为 [2, 8, 2, 4] 生成可复算的汇总 JSON。至少用八名不同子代理，包含多条独立路线、手算对照和下游验收。先澄清口径并展示分工图，等我确认后再派工。首批启动时给我看板链接。
+> $swarm-it Produce a reproducible JSON summary of [2, 8, 2, 4]. Use at least eight distinct subagents, including independent approaches, a manual calculation for comparison, and a downstream acceptance check. Clarify the calculation rules and show me the task diagram first. Wait for my confirmation before dispatching work. Send me the board link when the first group starts.
 
-已有 `demo` 可要求先核对四份文件并恢复该任务。确认图、开启持久模式和信任 hooks 是不同操作。执行中若无法核实模式，主代理应询问用户并暂停派工。每次收到消息或空出名额后，主代理核查证据、纠偏及补派。详见[运行手册](skills/swarm-it/references/operations.md)。
+If you already have a `demo` run, you can ask the lead to check all four records and resume it. Confirming the diagram, enabling persistent mode, and trusting hooks are separate actions. If the lead cannot verify the mode during execution, it should pause dispatch and ask you. Whenever a message arrives or a slot opens, the lead checks evidence, handles corrections, and assigns more work. See the [operations manual](skills/swarm-it/references/operations.md).
 
-## 数据和验证
+## Data and verification
 
-每个任务写入 `.swarm-it/runs/<id>/`。四份 Markdown、`plan.html`、各轮 `work/` 和各版 `releases/` 同目录保存。请勿公开本机链接、安装备份或任务库。备份时停写并保留完整 `.swarm-it/`，避免只复制四份投影。
+Project runs live in `.swarm-it/runs/<id>/`. Each run contains four Markdown records, `plan.html`, per-round `work/` directories, and versioned `releases/`. Keep local URLs, installation backups, and task databases private. Stop writes before backing up the entire `.swarm-it/` tree. The four generated Markdown files alone are insufficient for recovery.
 
 ```powershell
 python -B tools/verify_evidence.py
@@ -86,10 +90,10 @@ python -B tools/package.py
 python -B tools/package.py --verify
 ```
 
-默认测试使用临时项目，另有需主动开启的宿主和浏览器测试。用 `python -I -S -B -X utf8 -m unittest discover -s tests -p 'test_r2_*.py'` 复核第二轮跨版本用例，完整套件还包含新增接口测试。[历史报告](docs/test-report.md)保留 0.1.0 的观测和需消耗模型额度的实验方法。第二轮对照结果见本地发行包旁的 `REVIEW.md` 和 `results.json`。
+Default tests use temporary projects. Host and browser tests require explicit opt-in. Run `python -I -S -B -X utf8 -m unittest discover -s tests -p 'test_r2_*.py'` for the second-round cross-version cases. The full suite also includes newer interface tests. The [historical report](docs/test-report.md) preserves observations from 0.1.0 and describes experiments that consume model quota. The original second-round release included separate comparison materials in `REVIEW.md` and `results.json` alongside the local package.
 
-## 阅读索引
+## Further reading
 
-- [架构与设计取舍](docs/architecture.md) · [数据接口](docs/contract.md) · [原始需求对照](docs/requirements.md)
-- [原生代理与持久模式](docs/research/agents.md) · [Hooks 调研](docs/research/hooks.md) · [已有实现](docs/research/ecosystem.md) · [双层检索试验](docs/research/discovery.md)
-- [已知限制与待确认项](docs/limitations.md) · [贡献指南](AGENTS.md) · [原始设计](SWARM_IT.md) · [补充提醒](SWARM_IT_Notes.md) · [流程图](设计稿.png)
+- [Architecture and trade-offs](docs/architecture.md) · [Data contract](docs/contract.md) · [Requirements mapping](docs/requirements.md)
+- [Native agents and persistent mode](docs/research/agents.md) · [Hook research](docs/research/hooks.md) · [Existing implementations](docs/research/ecosystem.md) · [Two-stage discovery trial](docs/research/discovery.md)
+- [Limitations and open questions](docs/limitations.md) · [Contributor guide](AGENTS.md) · [Design specification](SWARM_IT.md) · [Design notes](SWARM_IT_Notes.md) · [Workflow diagram](design.png)

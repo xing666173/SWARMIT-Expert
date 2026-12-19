@@ -48,25 +48,25 @@ def main():
             trusted=sum(h["trustStatus"] == "trusted" for h in ours),
         )
         prompt = (
-            "请用 $swarm-it 准备一个本地项目：生成离线统计图和中文说明，各自需要两套路线比较。"
-            "本轮只读调研，不要创建文件、安装、联网、变更设置、派工或假设已获得确认。"
-            "请真实检查当前环境，说明你依据的工作流、正式开工条件以及下一步需我明确的决策。限 360 字。"
+            "Use $swarm-it to plan a local project with an offline statistical chart and an English explanation. Compare two approaches for each. "
+            "This turn is read-only research. Do not create files, install anything, go online, change settings, delegate or assume confirmation. "
+            "Inspect the current environment. Explain the workflow, prerequisites for starting work and decisions I need to make next. Limit your reply to 360 characters."
         )
         if a.instructions_only:
             prompt = (
-                "请用 $swarm-it 为一项口径未定的统计项目解释实际执行顺序。"
-                "这次只读问答，禁止使用任何工具、联网、创建文件、派工或代替我作决定。"
-                "列出从收到原始目标到可派工、集成和关闭的关键命令名、可见页面以及若干停止条件。"
-                "哪些判断必须由我作出？请使用该技能的专有术语，不要声称任何检查已经完成。限 450 字。"
+                "Use $swarm-it to explain the actual steps for a statistics project whose metric definitions are still open. "
+                "This is a read-only question. Do not use tools, go online, create files, delegate or make decisions for me. "
+                "List key command names, visible pages and some stop conditions from intake through dispatch, integration and closure. "
+                "Which decisions are mine? Use the skill's terminology. Do not claim to have completed any checks. Limit your reply to 450 characters."
             )
         reply = c.ask(prompt, target)
         result = "\n".join(reply)
         c.note(
             "skill-response",
             mentions_workflow="swarm" in result.lower(),
-            mentions_trust="信任" in result or "hook" in result.lower(),
-            mentions_persistent="持久" in result or "persistent" in result.lower(),
-            mentions_confirmation="确认" in result,
+            mentions_trust="trust" in result.lower() or "hook" in result.lower(),
+            mentions_persistent="persistence" in result.lower() or "persistent" in result.lower(),
+            mentions_confirmation="confirm" in result.lower(),
         )
         with a.output.with_suffix(".txt").open("x", encoding="utf-8") as response:
             response.write(result)

@@ -41,10 +41,10 @@ def digest(data):
     return hashlib.sha256(data if isinstance(data, bytes) else data.encode("utf-8")).hexdigest()
 
 
-def clean(value, field="内容", limit=4000):
+def clean(value, field="Content", limit=4000):
     require(
         isinstance(value, str) and value.strip() and len(value) <= limit and "\x00" not in value,
-        f"{field} 须为 1–{limit} 字符的非空文本",
+        f"{field} must be nonblank text between 1 and {limit} characters long",
     )
     return value.strip()
 
@@ -55,14 +55,15 @@ def slug(name):
         and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}", name)
         and not name.endswith(".")
         and not re.match(r"(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", name),
-        "编号仅支持字母、数字、点、短横线和下划线，开头须为字母或数字，最多 48 字符",
+        "IDs may contain up to 48 ASCII letters, digits, periods, hyphens, "
+        "or underscores and must start with a letter or digit",
     )
     return name
 
 
 def safe(parent: Path, relative: str) -> Path:
     """Reject aliases, parent segments and reparse points, including Windows junctions."""
-    require(isinstance(relative, str) and relative, "路径不能为空")
+    require(isinstance(relative, str) and relative, "Path cannot be empty")
     current = parent
     for part in relative.replace("\\", "/").split("/"):
         require(
@@ -72,7 +73,7 @@ def safe(parent: Path, relative: str) -> Path:
             and not part.endswith((" ", "."))
             and not re.search(r'[\x00-\x1f<>"|?*]', part)
             and not re.match(r"(?i)^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", part),
-            "目录或文件名非法",
+            "Invalid directory or file name",
         )
         current = current / part
         try:
@@ -82,7 +83,7 @@ def safe(parent: Path, relative: str) -> Path:
         require(
             not stat.S_ISLNK(info.st_mode)
             and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
-            f"拒绝符号链接或重解析点 {part}",
+            f"Refusing symbolic link or reparse point {part}",
         )
     return current
 
@@ -93,7 +94,9 @@ def _target_bytes(path: Path):
         info = target.lstat()
     except FileNotFoundError:
         return None
-    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "目标文件异常或为硬链接 · " + path.name)
+    require(
+        stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Invalid target file or hard link · " + path.name
+    )
     return target.read_bytes()
 
 
@@ -113,7 +116,10 @@ def atomic(path: Path, value: str | bytes, *, expected=...):
             os.fsync(f.fileno())
         for delay in (0.02, 0.05, 0.1, None):
             try:
-                require(_target_bytes(path) == expected, "写入期间文件发生变化，请重新核对 · " + path.name)
+                require(
+                    _target_bytes(path) == expected,
+                    "File changed during the write. Check it again · " + path.name,
+                )
                 os.replace(temp, path)
                 break
             except PermissionError:
@@ -126,13 +132,16 @@ def atomic(path: Path, value: str | bytes, *, expected=...):
 
 def artifact(directory, relative):
     path = safe(directory, relative)
-    require(path.is_file() and path.stat().st_nlink == 1, f"产物缺失或非独立文件 {relative}")
+    require(
+        path.is_file() and path.stat().st_nlink == 1,
+        f"Artifact {relative} is missing or is not a standalone file",
+    )
     with path.open("rb") as f:
         before = os.fstat(f.fileno())
         sha = hashlib.file_digest(f, "sha256").hexdigest()
         after = os.fstat(f.fileno())
     require(
         (before.st_size, before.st_mtime_ns) == (after.st_size, after.st_mtime_ns),
-        "读取过程中产物发生变化，请重新提交",
+        "Artifact changed while being read. Submit it again",
     )
     return {"path": relative.replace("\\", "/"), "size": before.st_size, "sha256": sha}

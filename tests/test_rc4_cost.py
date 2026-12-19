@@ -41,7 +41,7 @@ class ProjectionCostTests(unittest.TestCase):
         ):
             with self.db.edit(test_store.RUN, owner=test_store.OWNER) as (s, db, hashes, _):
                 self.db.log_hook(db, s, hashes, "PostToolUse", test_store.OWNER)
-                model.event(s, "report", "已检查")
+                model.event(s, "report", "checked")
             current, latest = self.db.checked(test_store.RUN, automatic=True, hook_owner=test_store.OWNER)
         self.assertEqual(renders, [1, 2, 2])
         self.assertLessEqual(len(serializations), 5)
@@ -65,7 +65,7 @@ class ProjectionCostTests(unittest.TestCase):
             self.assertRaisesRegex(common.SwarmError, "findings.md"),
             self.db.edit(test_store.RUN, owner=test_store.OWNER) as (s, *_),
         ):
-            model.event(s, "report", "提交后改动")
+            model.event(s, "report", "modified after submission")
         with self.db.connect() as db:
             self.assertEqual(db.execute("SELECT dirty FROM runs").fetchone(), (1,))
         with self.assertRaises(common.SwarmError):

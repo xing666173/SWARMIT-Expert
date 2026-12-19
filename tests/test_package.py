@@ -1,6 +1,7 @@
 """Build, inspect and actually install a disposable source release."""
 
 import hashlib
+import io
 import importlib.util
 import json
 import os
@@ -25,7 +26,7 @@ class PackageTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name).resolve()
-        self.root = self.base / "发行 源码"
+        self.root = self.base / "release source"
         self.zip = self.root / "dist" / package.ARCHIVE
         self.sha = self.root / "dist" / package.CHECKSUM
         # Exercise the actual installer, payload and field manifest. Other
@@ -62,6 +63,11 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout.decode("utf-8")
 
+    def test_encode_preserves_unicode_filenames(self):
+        with zipfile.ZipFile(io.BytesIO(package.encode({"café.png": b"data"}))) as archive:
+            self.assertTrue(archive.getinfo("café.png").flag_bits & 0x800)
+            self.assertEqual(archive.read("café.png"), b"data")
+
     def test_reproducible_whitelist_and_utf8(self):
         for name in (
             ".lab/auth.json",
@@ -80,7 +86,7 @@ class PackageTests(unittest.TestCase):
             "tests/.pytest_cache/test_x.py",
             "tools/local.py",
             "docs/research/.private.md",
-            "docs/会议纪要.md",
+            "docs/meeting minutes.md",
             "docs/research/draft.md",
             "tests/test_local.py",
             "tools/temporary.log",
@@ -96,7 +102,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(names, sorted(set(names)))
             self.assertIsNone(archive.testzip())
             self.assertEqual(len([n for n in names if n.startswith("docs/evidence/field/")]), 18)
-            self.assertTrue(archive.getinfo("设计稿.png").flag_bits & 0x800)
+            self.assertEqual(archive.read("design.png"), (self.root / "design.png").read_bytes())
             for name in (
                 "install.py",
                 "tests/test_controls.py",
@@ -128,8 +134,8 @@ class PackageTests(unittest.TestCase):
         before = self.zip.stat().st_mtime_ns, self.sha.stat().st_mtime_ns
         self.assertEqual(self.cli(self.root, "tools/package.py", "--verify"), generated)
         self.assertEqual(before, (self.zip.stat().st_mtime_ns, self.sha.stat().st_mtime_ns))
-        extracted = self.base / "解压"
-        target = self.base / "目标 工程"
+        extracted = self.base / "extracted"
+        target = self.base / "target project"
         target.mkdir()
         with zipfile.ZipFile(self.zip) as archive:
             archive.extractall(extracted)
@@ -145,7 +151,7 @@ class PackageTests(unittest.TestCase):
     def test_checksum_and_current_source_are_both_required(self):
         package.build(self.root)
         self.put("README.md", b"source drift")
-        with self.assertRaisesRegex(ValueError, "源文件"):
+        with self.assertRaisesRegex(ValueError, "source files"):
             package.verify(self.root)
         package.build(self.root)
         with zipfile.ZipFile(self.zip, "a") as modified:
@@ -153,7 +159,7 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             package.verify(self.root)
         self.sha.write_bytes(package.checksum(self.zip.read_bytes()))
-        with self.assertRaisesRegex(ValueError, "源文件"):
+        with self.assertRaisesRegex(ValueError, "source files"):
             package.verify(self.root)
         self.assertFalse((self.root / "escape").exists())
 
@@ -163,7 +169,7 @@ class PackageTests(unittest.TestCase):
         data = json.loads(original)
         data["rows"][0]["directory"] = "../outside"
         file.write_text(json.dumps(data), encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "越界"):
+        with self.assertRaisesRegex(ValueError, "out of bounds"):
             package.build(self.root)
         file.write_bytes(original)
         for name in (package.FAILED, "docs/evidence/field/work/P01-A-1/compute.py"):

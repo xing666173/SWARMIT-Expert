@@ -33,13 +33,13 @@ def complex_plan():
             title=title,
             depends=list(dependencies),
             requirements=["R1"],
-            acceptance="标明数据来源，复核字段、文件指纹与导出格式。",
+            acceptance="Cite data sources and verify fields, file hashes and export format.",
             variants=[
                 dict(
                     id=letter,
                     tool=tool,
-                    reason="用已准备的样本复查交付文件。",
-                    checks=[] if letter == "C" else ["初稿", "复核"],
+                    reason="Check deliverables against prepared samples.",
+                    checks=[] if letter == "C" else ["Draft", "Review"],
                 )
                 for letter, tool in zip("ABC", tools, strict=False)
             ],
@@ -47,22 +47,29 @@ def complex_plan():
 
     return dict(
         version="V3",
-        goal="将多份数据整理成一份可离线复查的报告。",
-        planner="先校对输入，再比较交付方法，最后检查整体结果。",
-        clarifications=["测试多层任务与多个来源。", "原样展示字段 <img src='x'> 和 A & B。"],
+        goal="Combine multiple datasets into a single report for offline review.",
+        planner="Verify inputs, compare delivery methods and check the final report.",
+        clarifications=[
+            "Test multiple task levels and data sources.",
+            "Display the fields <img src='x'> and A & B literally.",
+        ],
         requirements=[
-            dict(id="R1", text="保留输入和核对依据。", acceptance="比较各条路线，发布一版报告。")
+            dict(
+                id="R1",
+                text="Keep inputs and verification evidence.",
+                acceptance="Compare variants and publish one report.",
+            )
         ],
         tasks=[
-            task("P09", "归档交付文件", ["P07", "P08", "P06", "P02"]),
-            task("P01", "整理指标清单"),
-            task("P02", "校对原始样本"),
-            task("P03", "准备复核数据"),
-            task("P04", "W" * 24 + " 宽字符排版检查"),
-            task("P05", "统计样本与生成报告", ["P01", "P02"], ("Python", "Julia", "R")),
-            task("P06", "生成字段对照表", ["P02", "P03"], ("Markdown", "HTML")),
-            task("P07", "检查多项指标与整体呈现效果", ["P05", "P06", "P04", "P02"]),
-            task("P08", "复核不同宽度的页面", ["P06", "P04", "P01"]),
+            task("P09", "Archive deliverables", ["P07", "P08", "P06", "P02"]),
+            task("P01", "List metrics"),
+            task("P02", "Verify original samples"),
+            task("P03", "Prepare review data"),
+            task("P04", "W" * 24 + " Wide glyph test"),
+            task("P05", "Analyse samples and generate a report", ["P01", "P02"], ("Python", "Julia", "R")),
+            task("P06", "Generate a field map", ["P02", "P03"], ("Markdown", "HTML")),
+            task("P07", "Check metrics and overall presentation", ["P05", "P06", "P04", "P02"]),
+            task("P08", "Check pages at multiple widths", ["P06", "P04", "P01"]),
         ],
     )
 
@@ -167,17 +174,17 @@ MEASURE = """() => {
 
 
 def inspect_page(browser, name, plan, diagram, fingerprint):
-    page = browser.new_page(viewport={"width": WIDTHS[0], "height": 844}, locale="zh-CN", offline=True)
+    page = browser.new_page(viewport={"width": WIDTHS[0], "height": 844}, locale="en-GB", offline=True)
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: requests.append(r.url))
     page.goto(diagram.as_uri(), wait_until="load")
     assert page.locator("footer code").text_content() == fingerprint
-    assert "用户已确认" not in page.locator("aside").inner_text()
+    assert "The user confirmed" not in page.locator("aside").inner_text()
     assert page.locator("li").all_text_contents() == plan.get("clarifications", [])
     if not plan.get("clarifications"):
-        assert "无补充澄清记录" in page.locator("aside").inner_text()
-        assert "明确确认" in page.locator("aside").inner_text()
+        assert "No clarifications recorded" in page.locator("aside").inner_text()
+        assert "explicit user confirmation" in page.locator("aside").inner_text()
     assert page.locator("script,img,iframe,link,object").count() == 0
     assert page.locator(".req").count() == len(plan["requirements"])
     tasks = {t["id"]: t for t in plan["tasks"]}
@@ -202,7 +209,10 @@ def inspect_page(browser, name, plan, diagram, fingerprint):
             assert task["title"] in card["body"] and task["acceptance"] in card["body"]
             for route, text in zip(task["variants"], card["variants"], strict=True):
                 assert task["id"] + "-" + route["id"] in text and route["tool"] in text
-                assert route["reason"] in text and (" → ".join(route["checks"]) or "按实际阶段记录") in text
+                assert (
+                    route["reason"] in text
+                    and (" → ".join(route["checks"]) or "Track progress by stage") in text
+                )
         cols = max(c["cols"] for c in view["cards"])
         if width == WIDTHS[0]:
             assert cols == max(len(task["variants"]) for task in tasks.values())

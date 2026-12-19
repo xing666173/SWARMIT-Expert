@@ -51,7 +51,7 @@ class Transitions(unittest.TestCase):
         self.cmd("stop", key, "--reason", "local work finished without submission")
         draft = self.revision("replacement")
         self.assertFalse(draft["confirmed"])
-        with self.assertRaisesRegex(SwarmError, "临时配置"):
+        with self.assertRaisesRegex(SwarmError, "temporary settings"):
             self.cmd("cancel", "--reason", "withdrawn")
         self.cmd("config", "threads", "--restore", "--evidence", "fixture restored")
         self.cmd("cancel", "--reason", "withdrawn")
@@ -115,11 +115,11 @@ class Transitions(unittest.TestCase):
         self.assertNotIn("previous_phase", state)
         self.assertEqual(model.lookup(state, failed["key"])["review"], "incorrect count")
         self.assertEqual(model.lookup(state, passed["key"])["status"], "passed")
-        self.assertTrue(all("取消" in row["next"] for row in model.current(state)))
-        current = self.progress.read_text("utf8").split("## 事件历史")[0]
-        self.assertNotRegex(current, "改派|比较候选")
+        self.assertTrue(all("cancel" in row["next"] for row in model.current(state)))
+        current = self.progress.read_text("utf8").split("## event history")[0]
+        self.assertNotRegex(current, "reassign|Compare candidates")
         (Path(passed["directory"]) / "a.txt").write_bytes(b"later change")
         watch = self.cmd("watch")
         self.assertFalse(watch["ready"])
         self.assertEqual([p["key"] for p in watch["checks"]], [passed["key"]])
-        self.assertNotRegex(watch["checks"][0]["action"], "修正|返工|改派")
+        self.assertNotRegex(watch["checks"][0]["action"], "fix|rework|reassign")

@@ -1,6 +1,7 @@
 """Exercise the read-only verifier against disposable copies of the archived run."""
 
 from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
 import http.client
 from io import StringIO
 import json
@@ -65,6 +66,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual((result["work_files"], result["release_files"]), (13, 4))
         self.assertEqual(result["overlap_ms"], 16680)
         self.assertEqual(result["browser_polls"], 386)
+        self.assertEqual(result["browser_samples"], 25)
         args = [
             sys.executable,
             "-I",
@@ -84,6 +86,20 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotEqual(output.returncode, 0)
         self.assertFalse(json.loads(output.stdout)["ok"])
 
+    def test_english_checkpoint_and_review_notes_match_sources(self):
+        work = self.field / "work"
+        sources = ("P01-C-1/summary.json", "P02-A-1/reference.md")
+        hashes = {name: sha256((work / name).read_bytes()).hexdigest() for name in sources}
+        checkpoint = (work / "P03-A-1/checkpoint.txt").read_text(encoding="utf-8")
+        self.assertEqual(checkpoint.splitlines(), [f"{value}  {name}" for name, value in hashes.items()])
+        for key in ("P03-A-2", "P03-A-3"):
+            notes = (work / key / "verification.md").read_text(encoding="utf-8")
+            for name, value in hashes.items():
+                with self.subTest(key=key, source=name):
+                    self.assertTrue(any(name in line and value in line for line in notes.splitlines()))
+        field = json.loads((self.root / "field.json").read_bytes())
+        self.assertEqual(field["versions"][0]["hash"], field["fingerprint"])
+
     def test_view_requires_verified_default_and_exclusive_mode(self):
         with patch.object(evidence, "_view") as viewer, redirect_stderr(StringIO()):
             for other in (["--root", str(self.root)], ["--json"]):
@@ -98,7 +114,7 @@ class EvidenceTests(unittest.TestCase):
     def test_view_real_http_only_checked_snapshot_until_interrupt(self):
         raw = (evidence.DEFAULT / "field.json").read_bytes()
         expected = json.loads(raw)
-        label = "归档快照 · 2026-12-17 · 历史联测，非当前派工"
+        label = "Archived snapshot · 2026-12-17 · Historical field test only"
         expected["gates"]["issues"].insert(0, label)
         # The legacy archive predates receipt-linked corrections. Preserve uncertainty.
         expected["coordination"] = dict(
@@ -120,7 +136,7 @@ class EvidenceTests(unittest.TestCase):
             match = board.ADDRESS.fullmatch(server.url)
             self.assertIsNotNone(match)
             prefix = match[2]
-            self.assertTrue(server.url in output.getvalue(), "缺少本机查看地址")
+            self.assertTrue(server.url in output.getvalue(), "Missing local viewer URL")
 
             def get(path, status, **headers):
                 client = http.client.HTTPConnection(*server.server_address, timeout=3)
@@ -155,7 +171,7 @@ class EvidenceTests(unittest.TestCase):
         ):
             self.assertEqual(evidence.main(["--view"]), 0)
         project.assert_called_once()
-        self.assertTrue(label in output.getvalue(), "缺少归档标记")
+        self.assertTrue(label in output.getvalue(), "Missing archive label")
         self.assertEqual((evidence.DEFAULT / "field.json").read_bytes(), raw)
 
     def test_missing_and_modified_artifacts_in_all_groups(self):
@@ -173,28 +189,29 @@ class EvidenceTests(unittest.TestCase):
                 path.write_bytes(raw)
 
     def test_unlisted_file_and_unsafe_manifest_path(self):
-        self.mutate("field", lambda d: d["rows"][0].update(directory="../outside"), "目录")
-        self.mutate("field", lambda d: d["integration"]["artifacts"][0].update(path="C:/x"), "清单")
-        self.mutate("field", lambda d: d["rows"][0]["artifacts"].pop(), "清单")
+        self.mutate("field", lambda d: d["rows"][0].update(directory="../outside"), "directory")
+        self.mutate("field", lambda d: d["integration"]["artifacts"][0].update(path="C:/x"), "manifest")
+        self.mutate("field", lambda d: d["rows"][0]["artifacts"].pop(), "manifest")
         alias = self.root / "outside.txt"
         alias.hardlink_to(self.field / "work/P01-B-1/parse_failure.txt")
-        with self.assertRaisesRegex(evidence.EvidenceError, "归档文件异常"):
+        with self.assertRaisesRegex(evidence.EvidenceError, "Invalid archive file"):
             evidence.verify(self.root)
         alias.unlink()
         (self.field / "unexpected").write_bytes(b"not part of the archive")
-        with self.assertRaisesRegex(evidence.EvidenceError, "归档"):
+        with self.assertRaisesRegex(evidence.EvidenceError, "archive"):
             evidence.verify(self.root)
 
     def test_reassignment_drift_and_gate_boundary(self):
-        self.mutate("field", lambda d: d["selected"].update(P01="P01-A-1"), "采用")
-        self.mutate("field", lambda d: d["gates"].update(hooks="verified"), "门禁")
-        self.mutate("field-failure", lambda d: d.update(after=d["before"]), "漂移")
-        self.mutate("field-failure", lambda d: d.update(code=0), "漂移")
+        self.mutate("field", lambda d: d["selected"].update(P01="P01-A-1"), "selected")
+        self.mutate("field", lambda d: d["gates"].update(hooks="verified"), "gates")
+        self.mutate("field-failure", lambda d: d.update(after=d["before"]), "drift")
+        self.mutate("field-failure", lambda d: d.update(code=0), "drift")
+        self.mutate("field-failure", lambda d: d.update(error="Unrelated failure"), "drift")
 
     def test_browser_skipped_state_or_second_navigation(self):
-        self.mutate("field-browser", lambda d: d["samples"][3].update(status="修正中"), "看板")
-        self.mutate("field-browser", lambda d: d.update(navigations=2), "看板")
-        self.mutate("field-browser", lambda d: d["samples"][5].update(detail_open=False), "看板")
+        self.mutate("field-browser", lambda d: d["samples"][3].update(status="Correcting"), "dashboard")
+        self.mutate("field-browser", lambda d: d.update(navigations=2), "dashboard")
+        self.mutate("field-browser", lambda d: d["samples"][5].update(detail_open=False), "dashboard")
 
     def test_parallelism_and_target_of_interaction(self):
         def wrong_target(log):
@@ -202,7 +219,7 @@ class EvidenceTests(unittest.TestCase):
                 "child"
             ] = "wrong-agent"
 
-        self.mutate("trace-steer", wrong_target, "交互")
+        self.mutate("trace-steer", wrong_target, "interaction")
 
         def no_overlap(log):
             # Collapse the simultaneous intervals to a single instant, retaining sorted timestamps.
@@ -212,34 +229,34 @@ class EvidenceTests(unittest.TestCase):
                 if start <= e["at"] < end["at"]:
                     e["at"] = end["at"]
 
-        self.mutate("trace-compare", no_overlap, "重叠")
+        self.mutate("trace-compare", no_overlap, "overlap")
 
     def test_followup_compaction_and_recall(self):
         def remove(log, item):
             log.remove(next(e for e in log if e.get("item") == item and e["name"] == "item/completed"))
 
-        self.mutate("trace-resume", lambda log: remove(log, "contextCompaction"), "压缩")
-        self.mutate("trace-resume", lambda log: log[-1].update(has_marker=False), "压缩")
+        self.mutate("trace-resume", lambda log: remove(log, "contextCompaction"), "Context compaction")
+        self.mutate("trace-resume", lambda log: log[-1].update(has_marker=False), "Context compaction")
         self.mutate(
             "trace-resume",
             lambda log: log.remove([e for e in log if e["name"] == "turn/started"][2]),
-            "轮次|续派",
+            "turns|follow-up",
         )
 
     def test_interruption_and_cold_resume(self):
         self.mutate(
             "native-interrupt",
             lambda log: next(e for e in log if e.get("status") == "interrupted").update(status="completed"),
-            "中断",
+            "Interruption",
         )
         self.mutate(
             "native-restart",
             lambda log: next(e for e in log if e["name"] == "resumed").update(thread="wrong"),
-            "冷恢复",
+            "Cold resume",
         )
 
     def test_duplicate_keys_and_unexamined_metadata(self):
-        self.mutate("field", lambda d: d.update(unrelated=True), "摘要")
+        self.mutate("field", lambda d: d.update(unrelated=True), "digest")
         for name in evidence.LOGS:
             with self.subTest(log=name):
                 path = self.root / (name + ".json")
@@ -249,7 +266,7 @@ class EvidenceTests(unittest.TestCase):
                     evidence.verify(self.root)
                 path.write_bytes(raw)
         (self.root / "field.json").write_bytes(b'{"id":"x","id":"x"}')
-        with self.assertRaisesRegex(evidence.EvidenceError, "重复"):
+        with self.assertRaisesRegex(evidence.EvidenceError, "Duplicate"):
             evidence.verify(self.root)
 
 

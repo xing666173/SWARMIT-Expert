@@ -46,7 +46,7 @@ class ViewerConsistency(unittest.TestCase):
         self.cmd("board", "stop")
         self.assertFalse(self.cmd("status")["gates"]["board"])
         offline = self.cmd("watch")
-        self.assertIn("看板", str(offline["gate_issues"]))
+        self.assertIn("board", str(offline["gate_issues"]))
         self.assertEqual(offline["seq"], online["seq"])
         self.marker.write_text(self.flow.server.url, encoding="ascii")
         self.assertEqual(self.cmd("watch"), online)
@@ -63,7 +63,7 @@ class ViewerConsistency(unittest.TestCase):
             return response
 
         with patch.object(connection, "getresponse", interleave):
-            with self.assertRaisesRegex(SwarmError, "看板未运行"):
+            with self.assertRaisesRegex(SwarmError, "The board is not running"):
                 self.cmd("board", "url")
         self.assertFalse(self.marker.exists())
 
@@ -77,7 +77,7 @@ class ViewerConsistency(unittest.TestCase):
             return result
 
         with patch.object(runtime, "registration", interleave):
-            with self.assertRaisesRegex(SwarmError, "看板"):
+            with self.assertRaisesRegex(SwarmError, "board"):
                 self.cmd("reserve", "--slots", 1)
         self.assertFalse(self.cmd("status")["gates"]["board"])
         self.assertTrue(all(r["status"] == "pending" for r in self.cmd("status")["rows"]))
@@ -106,7 +106,7 @@ class ViewerConsistency(unittest.TestCase):
             return result
 
         with patch.object(runtime, "registration", switch_viewer):
-            with self.assertRaisesRegex(SwarmError, "看板"):
+            with self.assertRaisesRegex(SwarmError, "board"):
                 self.cmd("reserve", "--slots", 1)
         self.assertEqual(self.cmd("board", "url")["url"], new.url)
         self.assertEqual(self.cmd("preflight")["url"], new.url)
@@ -122,7 +122,7 @@ class ViewerConsistency(unittest.TestCase):
             return url
 
         with patch.object(board, "live_url", interleave):
-            with self.assertRaisesRegex(SwarmError, "绑定主会话"):
+            with self.assertRaisesRegex(SwarmError, "bound main session"):
                 self.cmd("board", "start")
         self.assertEqual(self.cmd("board", "start")["url"], self.flow.server.url)
         self.assertEqual(self.viewer()["phase"], "paused")
@@ -143,12 +143,12 @@ class ViewerConsistency(unittest.TestCase):
         watch = self.cmd("watch")
         self.assertEqual(watch["seq"], snapshot["seq"])
         checks = {item["key"]: item["action"] for item in watch["checks"]}
-        self.assertNotIn("提交", checks[key])
-        self.assertNotIn("登记或", checks[slot["key"]])
+        self.assertNotIn("submit", checks[key])
+        self.assertNotIn("register the agent or", checks[slot["key"]])
         with patch.object(runtime, "is_stale", lambda _, r: r["key"] in {key, slot["key"]}):
             stale = self.cmd("watch")["checks"]
-        self.assertIn("待核实", str(stale))
-        self.assertNotIn("追问", str(stale))
+        self.assertIn("Needs verification", str(stale))
+        self.assertNotIn("follow up", str(stale))
         self.flow.fire("SubagentStop", child="unregistered")
         for task in (key, slot["key"]):
             self.assertIn("stop", checks[task])
@@ -171,5 +171,5 @@ class ViewerConsistency(unittest.TestCase):
         self.assertEqual(watch["phase"], "cancelled")
         self.assertEqual(watch["seq"], seq)
         self.assertEqual(watch["gate_issues"], [])
-        self.assertIn("指纹变化", str(watch["checks"]))
-        self.assertNotIn("修正", str(watch["checks"]))
+        self.assertIn("hash changed", str(watch["checks"]))
+        self.assertNotIn("fix", str(watch["checks"]))

@@ -6,12 +6,12 @@ const renderTree = (() => {
   const id = key => document.getElementById("net-" + key);
   const panel = document.getElementById("network");
   const plot = id("plot"), root = id("root"), nodes = id("nodes"), svg = id("links");
-  const tabs = {all: "全部", peer: "横向", down: "下行", up: "上行", correct: "纠偏"};
+  const tabs = {all: "All", peer: "Peers", down: "From lead", up: "To lead", correct: "Corrections"};
   const symbols = {peer: "⇄", down: "↓", up: "↑", correct: "↺"};
   let selected = "", kind = "all", version, frame, entries, actions, links = [], traffic;
   let cache = "";
   const buttons = new Map();
-  const actor = key => key === "main" ? "主代理" : key;
+  const actor = key => key === "main" ? "Lead agent" : key;
   const bounds = node => node.getBoundingClientRect();
   function draw(name, attrs) {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -105,7 +105,7 @@ const renderTree = (() => {
   id("fold").addEventListener("click", () => {
     const body = id("body");
     body.hidden = !body.hidden;
-    id("fold").textContent = body.hidden ? "展开关系图" : "收起关系图";
+    id("fold").textContent = body.hidden ? "Show diagram" : "Hide diagram";
     id("fold").setAttribute("aria-expanded", String(!body.hidden));
     if (!body.hidden) schedule();
   });
@@ -126,7 +126,7 @@ const renderTree = (() => {
       put(button.lastElementChild, String(n));
       button.setAttribute("aria-pressed", String(key === kind));
     }
-    put(id("picked"), selected ? "聚焦 " + selected + " · 再选取消" : "全部分工");
+    put(id("picked"), selected ? "Viewing " + selected + " · Select again to clear" : "All assignments");
     const messageIds = new Set(items.filter(e => e.item.direction !== "correct").map(e => e.item.entry.id));
     const tasks = actions.filter(a => !selected || selected === a.actor || selected === a.key ||
       (typeof a.id === "string" && /^M[0-9]+$/.test(a.id) && messageIds.has(a.id)));
@@ -137,7 +137,7 @@ const renderTree = (() => {
     cache = signature;
     id("actions").replaceChildren(...tasks.map(a => {
       const todo = element("p", a.priority === "urgent" ? "net-urgent" : "");
-      todo.append(element("b", "", ["待 " + actor(a.actor),
+      todo.append(element("b", "", ["Waiting for " + actor(a.actor),
         [a.key !== a.actor ? a.key : "", a.id !== a.key ? a.id : ""].filter(Boolean).join(" / ")].filter(Boolean).join(" · ")),
         document.createTextNode(" " + show(a.action)));
       return todo;
@@ -153,7 +153,7 @@ const renderTree = (() => {
       detail.dataset.key = key;
       detail.dataset.direction = direction;
       const head = element("summary");
-      const [label, tone] = states.get(item.status) || ["待核实", "amber"];
+      const [label, tone] = states.get(item.status) || ["Needs verification", "amber"];
       const route = actor(from) + " → " + actor(to);
       const text = entry.instruction || entry.text;
       const content = element("span", "net-preview", text);
@@ -175,7 +175,7 @@ const renderTree = (() => {
       fill();
       return detail;
     });
-    log.replaceChildren(...(lines.length ? lines : [element("p", "net-none", "当前范围暂无协作记录")]));
+    log.replaceChildren(...(lines.length ? lines : [element("p", "net-none", "No messages for this selection")]));
     log.scrollTop = focus || open.size ? oldScroll : 0;
     if (focus) (next || root).focus({preventScroll: true});
   }
@@ -184,10 +184,10 @@ const renderTree = (() => {
     const top = element("span", "net-id");
     top.append(element("b", "mono", row.key),
       element("span", "tag " + (tone || ""), label));
-    if (row.stale && label !== "待核实") top.append(element("span", "tag amber", "待核实"));
+    if (row.stale && label !== "Needs verification") top.append(element("span", "tag amber", "Needs verification"));
     const line = element("strong", "net-task", title);
-    const person = row.agent || (row.local ? "本地执行" : "尚未登记");
-    const who = element("span", "net-person", (competitive ? "同题 · " : "") + person);
+    const person = row.agent || (row.local ? "Local run" : "Unregistered");
+    const who = element("span", "net-person", (competitive ? "Variant · " : "") + person);
     who.title = show(person);
     const totals = element("span", "net-stats");
     for (const key of ["down", "up", "peer", "correct"]) {
@@ -253,8 +253,10 @@ const renderTree = (() => {
       const before = nodes.children[i];
       if (before !== button) nodes.insertBefore(button, before || null);
     });
-    put(id("scope"), [v, "本版账本", entries.length + " 条", actions.length + " 项待办"].filter(Boolean).join(" · "));
-    put(id("size"), rows.length + " 个分工");
+    const entryCount = entries.length + (entries.length === 1 ? " entry" : " entries");
+    const actionCount = actions.length + (actions.length === 1 ? " open action" : " open actions");
+    put(id("scope"), [v, "Message log", entryCount, actionCount].filter(Boolean).join(" · "));
+    put(id("size"), rows.length + (rows.length === 1 ? " assignment" : " assignments"));
     plot.classList.toggle("net-traffic", links.length > 0);
     const choice = selected;
     selected = "";

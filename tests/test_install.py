@@ -41,7 +41,7 @@ class InstallTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
-        self.root = self.base / "中文 测试 & $HOME"
+        self.root = self.base / "café test & $HOME"
         self.root.mkdir()
         self.skill = self.root / install.PACKAGE
         self.config = self.root / install.CONFIG
@@ -218,7 +218,7 @@ class InstallTests(unittest.TestCase):
 class InstalledPackageTest(unittest.TestCase):
     def test_real_installed_cli_and_guarded_command(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve() / "试验 项目"
+            root = Path(tmp).resolve() / "trial project"
             root.mkdir()
 
             def cli(*args):
@@ -233,9 +233,9 @@ class InstalledPackageTest(unittest.TestCase):
                 return result.stdout.decode("utf-8")
 
             installer = bootstrap.ROOT / "install.py"
-            self.assertIn("未写入", cli(installer, "--root", root))
+            self.assertIn("No changes written", cli(installer, "--root", root))
             self.assertFalse(any(root.iterdir()))
-            self.assertIn("安装完成", cli(installer, "--root", root, "--apply"))
+            self.assertIn("installation complete", cli(installer, "--root", root, "--apply"))
             self.assertTrue(cli(install.hooks.entrypoint(root), "--version").strip())
             config = json.loads((root / install.CONFIG).read_bytes())
             command = config["hooks"]["SessionStart"][0]["hooks"][0]["command"]
@@ -261,7 +261,7 @@ class InstalledPackageTest(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout), {})
-            self.assertIn("已卸载", cli(installer, "--root", root, "--uninstall", "--apply"))
+            self.assertIn("Uninstalled", cli(installer, "--root", root, "--uninstall", "--apply"))
             self.assertFalse(any(root.iterdir()))
 
     @unittest.skipUnless(os.environ.get("SWARM_IT_TEST_HOOK_REPLAY") == "1", "opt in to 12-event replay")
@@ -269,7 +269,7 @@ class InstalledPackageTest(unittest.TestCase):
         """Real package/shell/ledger. All event inputs are synthetic, outside Codex."""
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
-            root = base / "hook 回放"
+            root = base / "hook replay"
             root.mkdir()
             home = base / "empty-cli-home"
             home.mkdir()
@@ -313,7 +313,7 @@ class InstalledPackageTest(unittest.TestCase):
                 else ["/bin/sh", "-c"]
             )
             cold = verify_host.local(root, "case-1")
-            self.assertTrue(all(r["evidence"] == "未观察" for r in cold["events"].values()))
+            self.assertTrue(all(r["evidence"] == "Not observed" for r in cold["events"].values()))
             schedule = [
                 ("SessionStart", {"source": "startup"}),
                 ("UserPromptSubmit", {"prompt": "PRIVATE_PROMPT"}),
@@ -398,7 +398,7 @@ class InstalledPackageTest(unittest.TestCase):
             run(cli + ["bind", "--takeover", "--evidence", "synthetic takeover"])
             old = verify_host.local(root, "case-1")
             self.assertEqual(old["events"]["SubagentStop"]["child"], 1)
-            self.assertEqual(old["events"]["SubagentStart"]["evidence"], "未观察")
+            self.assertEqual(old["events"]["SubagentStart"]["evidence"], "Not observed")
             start = groups["SubagentStart"][0]["hooks"][0]["command"]
             run(
                 shell + [start],
@@ -411,7 +411,7 @@ class InstalledPackageTest(unittest.TestCase):
             )
             before = snapshot(root)
             fresh = verify_host.local(root, "case-1")
-            self.assertTrue(any("尚无对应的停止回执" in note for note in fresh["pending"]))
+            self.assertTrue(any("missing matching stop receipts" in note for note in fresh["pending"]))
             self.assertFalse(fresh["errors"])
             self.assertEqual(snapshot(root), before)
             text = root / ".swarm-it/runs/case-1/subExcel.md"

@@ -77,9 +77,9 @@ def _issue(msg, rows, messages, positions, fixes, selected, peers):
     sender, recipient = msg["sender"], msg["recipient"]
     route = (sender, recipient)
     if sender == recipient or not ({sender, recipient} - {"main"} <= rows.keys()):
-        return "核实消息两端的版本与轮次"
+        return "Check the version and round for both sender and recipient"
     if "main" not in route and frozenset(route) not in peers:
-        return "横向双方未处于同一协作关系，核实确认图"
+        return "These tasks are not peers. Check the confirmed diagram"
     if source := msg.get("source"):
         producer = rows.get(source)
         if not (
@@ -92,7 +92,7 @@ def _issue(msg, rows, messages, positions, fixes, selected, peers):
             and msg.get("files")
             and producer.get("artifacts") == msg["files"]
         ):
-            return "核实已选版、下游输入和交接清单，暂勿签收"
+            return "Verify the selected version, downstream inputs and handoff manifest before accepting"
     for attr, opposite in (("replacement", "replaces"), ("replaces", "replacement")):
         if ref := msg.get(attr):
             other = messages.get(ref)
@@ -106,32 +106,54 @@ def _issue(msg, rows, messages, positions, fixes, selected, peers):
                 and route == (other["sender"], other["recipient"])
                 and other.get("kind") == msg.get("kind")
             ):
-                return "核实原稿与换版记录，不沿用旧签收"
+                return "Check the original and replacement records. Do not reuse the previous receipt"
     if cid := msg.get("correction"):
         if fixes.get((sender, cid), {}).get("message") != msg["id"]:
-            return "核实被拒消息与本轮纠偏编号"
+            return "Check the rejected message and the correction ID for this round"
     return ""
 
 
 def _message_step(msg, rows, fixes):
     sender, recipient = msg["sender"], msg["recipient"]
     if any(not _working(rows[key]) for key in {sender, recipient} - {"main"}):
-        return "main", "stop", "先核实两端在途状态与来源，不能代签"
+        return (
+            "main",
+            "stop",
+            "Verify both parties' active assignments and sources. "
+            "Only the recipient can acknowledge receipt",
+        )
     if msg["status"] == "pending":
-        text = "逐份实算指纹并核实内容后签收或拒收" if msg.get("files") else "核实内容后签收或拒收"
+        text = (
+            "Compute each file hash and check the content before accepting or rejecting"
+            if msg.get("files")
+            else "Check the content before accepting or rejecting"
+        )
         return recipient, "receipt", text
     if msg.get("replacement"):
         return None
     if msg.get("source"):
-        return "main", "source", "排查消费环境和已选来源，核实受影响分工后再决定改派或返工"
+        return (
+            "main",
+            "source",
+            "Check the downstream environment and selected source. "
+            "Identify affected assignments before deciding on reassignment or rework",
+        )
     if sender == "main":
-        return "main", "replace", "修订主代理原消息并换版重发"
+        return "main", "replace", "Revise the main agent's message and send a replacement"
     if not msg.get("correction"):
-        return "main", "correct", "核对被拒原件和需求，向发送方下发关联纠偏"
+        return (
+            "main",
+            "correct",
+            "Check the rejected original against the requirements and send the sender a linked correction",
+        )
     fix = fixes[sender, msg["correction"]]
     if not fix.get("ack"):
         return None  # Ordered acknowledgements belong to the correction queue.
-    return sender, "replace", "按要求修正并实测，关联被拒消息换版重发"
+    return (
+        sender,
+        "replace",
+        "Make and test the requested changes, then send a replacement linked to the rejected message",
+    )
 
 
 def _correction_status(row, fix, messages, verified):
@@ -207,7 +229,14 @@ def analyze(s):
             continue
         key = msg["sender"] if msg["sender"] != "main" else msg["recipient"]
         if msg.get("needs_check"):
-            add(mid, key, "main", "disposition", "核实停工影响，必要时重新交接并记录处置", item=edge)
+            add(
+                mid,
+                key,
+                "main",
+                "disposition",
+                "Verify the impact of the stop, repeat the handoff if needed and record the outcome",
+                item=edge,
+            )
         elif issue := _issue(msg, rows, messages, positions, fixes, s.get("selected", {}), pairs):
             add(mid, key, "main", "conflict", issue, item=edge)
         elif step := _message_step(msg, rows, fixes):
@@ -238,13 +267,28 @@ def analyze(s):
         if not active or not row:
             continue
         if status == "conflict":
-            add(cid, key, "main", "conflict", "对照轮次、原件与复验依据核实纠偏记录", item=item)
+            add(
+                cid,
+                key,
+                "main",
+                "conflict",
+                "Verify the correction record against the round, originals and review evidence",
+                item=item,
+            )
         elif status == "review":
-            item.update(actor="main", action="独立复验本轮提交的修订稿")
+            item.update(actor="main", action="Independently review this round's revised submission")
         elif _working(row):
             if status == "ack":
                 if key not in next_ack:
-                    add(cid, key, key, "ack", "按指令顺序本人回执，保留修正前证据", item=item)
+                    add(
+                        cid,
+                        key,
+                        key,
+                        "ack",
+                        "Acknowledge each instruction yourself in order and keep the evidence from "
+                        "before the correction",
+                        item=item,
+                    )
                     next_ack.add(key)
                     if mid := item["message"]:
                         edge = edges[positions[mid]]
@@ -268,25 +312,62 @@ def analyze(s):
             continue
         if status in model.LIVE:
             if row.get("host_stopped") or row.get("invalid_source"):
-                add(key, key, "main", "stop", "核实停工与受影响范围，保留现场和证据")
+                add(
+                    key,
+                    key,
+                    "main",
+                    "stop",
+                    "Verify the stop and its impact. Preserve the workspace and evidence",
+                )
             elif paused:
                 if status == "reserved":
-                    add(key, key, "main", "stop", "核实未登记代理已停止，再登记停工")
+                    add(
+                        key,
+                        key,
+                        "main",
+                        "stop",
+                        "Verify the unregistered agent has stopped, then record the stop",
+                    )
                 elif status != "paused":
-                    add(key, key, key, "hold", "在安全检查点暂停并回报")
+                    add(key, key, key, "hold", "Pause at a safe checkpoint and report progress")
             elif row.get("stale"):
-                add(key, key, "main", "stale", "回报待核实，检查实际产物和原生状态后追问")
+                add(
+                    key,
+                    key,
+                    "main",
+                    "stale",
+                    "Needs verification. Check the artifacts and native status before following up",
+                )
             elif row.get("blocker"):
-                add(key, key, "main", "blocker", "核对阻塞原因与影响范围，解除依赖或核实改派条件")
+                add(
+                    key,
+                    key,
+                    "main",
+                    "blocker",
+                    "Check the blocker and its impact. Resolve the dependency or verify whether "
+                    "reassignment is possible",
+                )
             elif key in reworking and key not in next_ack:
-                text = "修正后复测并提交新文件指纹与证据"
+                text = "Retest the correction and submit new file hashes and evidence"
                 for item in reworking[key]:
                     item.update(actor=key, action=text)
                 add(key, key, key, "rework", text)
         elif active and status == "submitted":
-            add(key, key, "main", "review", "核对本轮提交文件、纠偏记录和测试证据，独立复验")
+            add(
+                key,
+                key,
+                "main",
+                "review",
+                "Check this round's files, correction records and test evidence. Review independently",
+            )
         elif active and status in {"failed", "stopped"} and row["task"] not in s["selected"]:
-            add(key, key, "main", "retry", "核查停止或失败依据，比较其余方案或改派")
+            add(
+                key,
+                key,
+                "main",
+                "retry",
+                "Check the stop or failure evidence, then compare remaining candidates or reassign",
+            )
 
     actions.sort(key=lambda a: a["priority"] != "urgent")
     return dict(

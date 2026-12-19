@@ -1,99 +1,111 @@
-# 项目级安装、验收与撤销
+# Project installation, verification, and removal
 
-跨项目或未选项目的桌面端对话请改读[用户级指南](user-scope.md)。两种安装器分别维护自己的安装记录。
+For desktop conversations across projects or with no project selected, see the [user installation guide](user-scope.md). The two installers maintain separate installation records.
 
-适用于本地 Codex 项目，要求 Python 3.11 及以上版本，只使用标准库。本机核对版本为 Windows、PowerShell 7、Python 3.11.8 / 3.13.11 / 3.14.9、Codex CLI 0.178.0-alpha.5。Windows 命令按 PowerShell 生成，POSIX 按兼容 sh 的 shell 生成。其他组合需另行验证。
+Project installation requires a local Codex project and Python 3.11+ with the standard library. The original local checks covered Windows, PowerShell 7, Python 3.11.8 / 3.13.11 / 3.14.9, and Codex CLI 0.178.0-alpha.5. The installer generates PowerShell commands on Windows and commands compatible with `sh` on POSIX. Verify other combinations separately.
 
-## 预览
+## Preview the installation
 
-预览及实际安装按 `install.py` 中的 `SKILL_CONTENTS` 核对安装源。普通 `__pycache__` 目录会跳过，其他清单外目录、额外文件或缺件会在写入目标前报错。先单独保存草稿并核对来源。卸载时同时核对原始安装记录和安装器内置的文件及目录清单。旧记录包含清单外文件时会停止，即使其摘要相符也不会自动删除。请保留本地文件，核对原发行版。
+Both preview and installation check the source against `SKILL_CONTENTS` in `install.py`. Regular `__pycache__` directories are skipped. Other unlisted directories, extra files, and missing items cause an error before the installer writes to the target. Save drafts separately and verify the source first. Removal checks the original installation record against the installer's built-in file and directory lists. An older record containing unlisted files stops removal even if the digests match. Preserve the local files and check the original release.
 
-发布工具只收录 `tools/package.py` 中 `REQUIRED` 列出的文件。新增安装文件时维护两份清单，新增发行文档和测试时维护发布清单。重复打包时跳过内容相同的输出。发布写入或终检失败时，工具会尝试恢复本次改写的 ZIP 和摘要文件，保留检测到的后续本地编辑。恢复后请用 `python -B tools/package.py --verify` 对照相应版本的源文件检查。
+The packaging tool includes only files listed in `REQUIRED` in `tools/package.py`. Update both lists for new files that will be installed. Update the release list for new documentation and tests. Rebuilding skips identical outputs. If writing or final verification fails, the tool attempts to restore the ZIP and digest files it changed while preserving any subsequent local edits it detects. After recovery, use `python -B tools/package.py --verify` to compare the package with the corresponding source version.
 
-构建期间独占 `dist/.swarm-it-package.lock`。遇到发布锁请等另一进程结束后重试。`--verify` 只读，若另一进程正在替换文件，可等其完成后重查。Windows 上系统会在句柄关闭时移除构建锁。其他平台强退后若锁仍存在，先核实已无打包进程、文件为空且属于本工具，再处理残留锁。
+The builder holds an exclusive lock at `dist/.swarm-it-package.lock`. If the lock is busy, wait for the other process to finish and retry. The `--verify` option is read-only. If another process is replacing files, repeat the check when it finishes. On Windows the system removes the lock when the handle closes. On other platforms a forced exit can leave the lock behind. Before removing a stale lock, verify that no build is running and that the file is empty and belongs to this tool.
 
-先解压完整发布包，进入同时包含 `install.py` 与 `skills/` 的目录。保留这份发行版及安装时的解释器，以备原样卸载。在 PowerShell 中把 `$Project` 换成一个已有的、允许修改的本机项目目录。
+Extract the entire release and enter the directory containing both `install.py` and `skills/`. Keep this release and the interpreter used for installation so you can uninstall with the same tools. In PowerShell, set `$Project` to an existing local project directory you have permission to change.
 
 ```powershell
 python --version
 codex --version
 python install.py --help
-$Project = 'D:\Projects\我的项目'
+$Project = 'D:\Projects\MyProject'
 python install.py --root $Project
 ```
 
-默认仅检查文件和冲突。不要选用户主目录、`CODEX_HOME`、`.codex`、`.agents`、系统目录、驱动器根或符号链接目录。Windows 路径应避开 `%`、`!` 和双引号类字符。生成的命令含绝对路径，移动项目或更换 Python 时先卸载。
+By default, the installer only checks files and conflicts. Avoid your home directory, `CODEX_HOME`, `.codex`, `.agents`, system directories, drive roots, and symbolic link directories. On Windows, avoid `%`, `!`, and double quotation marks or their variants in paths. The generated commands use absolute paths. Uninstall before moving the project or changing interpreters.
 
-## 安装
+## Install
 
-项目尚无 `.codex/hooks.json` 时执行以下命令。
+If the project has no `.codex/hooks.json`, run the following command.
 
 ```powershell
 python install.py --root $Project --apply
 ```
 
-如已有项目级 `hooks.json`，先核查文件及同层 `config.toml` 内的其他 hooks。确认保留所有原处理器并追加 12 项新定义后，分别预览、执行。
+If a project-level `hooks.json` already exists, check it and any other hooks in the adjacent `config.toml` first. The merge retains all existing handlers and appends 12 definitions. Preview the merge and review it before applying.
 
 ```powershell
 python install.py --root $Project --merge-hooks
 python install.py --root $Project --merge-hooks --apply
 ```
 
-| 目标位置 | 变更 |
+| Target | Changes |
 | --- | --- |
-| `.agents/skills/swarm-it/` | 安装独立 Skill 及脚本。已有同名未登记目录时停止。 |
-| `.codex/hooks.json` | 追加定义并保留原分组顺序。序列化会改变排版，原文件的完整字节存于备份。 |
-| `.swarm-it/install/` | 保存安装清单和必要的 `hooks.before.json`。备份可能含其他命令中的敏感信息，只留在本机。 |
+| `.agents/skills/swarm-it/` | Installs a separate skill and its scripts. An unregistered directory with the same name blocks installation. |
+| `.codex/hooks.json` | Appends definitions in the original group order. Serialization changes formatting. The backup preserves the original bytes. |
+| `.swarm-it/install/` | Stores the installation manifest and, when needed, `hooks.before.json`. Keep the backup local because it may contain sensitive information from other commands. |
 
-不写全局配置，不追加信任，不替换 `config.toml`。已经安装且内容相同的项目可重复运行。项目安装路径、备份、数据库、任务产物和授权看板地址不宜公开提交。安装器不改目标项目的 Git 设置。
+The installer leaves global settings, trust decisions, `config.toml`, and the project's Git configuration unchanged. Repeating installation with identical content is safe. Keep local installation paths, backups, databases, task artifacts, and board URLs that grant access out of public commits.
 
-## 必需的用户审阅
+## Required user review
 
-1. 用户自行核查项目来源、解释器、`SKILL.md`、`scripts/` 及生成命令。仅在确认安全后信任项目，并通过 CLI `/hooks` 或桌面 Hooks 设置逐项审阅。组织策略限制时联系管理员。
-2. 重新启动 Codex，进入该项目的新会话。使用与安装相同的 Python，从项目根运行以下命令。
+1. Review the project source, interpreter, `SKILL.md`, `scripts/`, and generated commands yourself. Trust the project only after checking its safety. Review each hook through `/hooks` in the CLI or the desktop Hooks settings. Contact your administrator if organization policy limits these choices.
+2. Restart Codex and open a new session in the project. Use the same Python interpreter as before and run these commands from the project root.
 
-```powershell
-Set-Location -LiteralPath $Project
-$Swarm = '.agents/skills/swarm-it/scripts/swarm.py'
-python $Swarm --version
-python $Swarm --root . doctor
-```
+   ```powershell
+   Set-Location -LiteralPath $Project
+   $Swarm = '.agents/skills/swarm-it/scripts/swarm.py'
+   python $Swarm --version
+   python $Swarm --root . doctor
+   ```
 
-3. `doctor` 通过只表明独立的本机 App Server 发现相符且可信的配置。若缺少 CLI、`count=0`、`modified` 或 `untrusted`，先按 [hook 核验手册](../skills/swarm-it/references/hooks.md) 排查。
-4. 在 Codex 输入 `$swarm-it` 和真实任务。初次验收可要求“先确认输入、验收标准和两种候选方案，展示任务图，等我确认后再派工”。核查模型实际采用了该 Skill，并在任务绑定后观察 `receipts` 与 `preflight`。未验证前不得声称全部 hooks 已工作。
+3. A passing `doctor` result establishes only that a separate local App Server discovered a matching, trusted configuration. If the CLI is missing or you see `count=0`, `modified`, or `untrusted`, follow the [hook verification guide](../skills/swarm-it/references/hooks.md).
+4. In Codex, enter `$swarm-it` followed by a real task. For the first acceptance run you can ask, "Check the inputs, acceptance criteria, and two candidate approaches first. Show me the task diagram and wait for my confirmation before dispatch." Check that the model actually uses the skill. After binding the run, inspect `receipts` and `preflight`. Verify each hook before claiming complete coverage.
 
-## 只读复查
+## Read-only verification
 
-在发行包目录运行以下命令，将 `case-1` 替换为实际任务编号。可加 `--json`。如从绑定的 Codex 主线程调用，可省略 `--run`。
+Run this from the release directory. Replace `case-1` with the actual run ID. You may add `--json`. When calling from the bound Codex lead thread, you may omit `--run`.
 
 ```powershell
 python tools/verify_host.py --root $Project --run case-1
 ```
 
-此工具使用与 `doctor` 相同的宿主发现接口，以只读连接核查任务状态、已有回执和四文件内容。不会发起模型轮次、传入模拟事件、重新投影或自动授权。在 Codex 内调用时，宿主本身可能记录这次工具调用。脚本只核对文件可读性与内容，不测试写入权限。多个版本并存时请使用与安装包一致的工具。
+This tool uses the same host discovery interface as `doctor`. It opens a read-only connection to check run status, existing receipts, and the four files. It starts no model turns, sends no synthetic events, regenerates no files, and grants no approvals. Codex may record the tool invocation itself when run inside a session. The script checks readability and content only. Write access needs a separate check. If several versions coexist, use the tool matching the installed package.
 
-“未观察”表示缺少适用回执，事件可能还未发生。“历史回读”指事件读取时序号早于当前任务序号，部分事件本身也会推动序号变化。退出码 `0` 表示观察到所需事件类别及一致的当前回读，`3` 表示仍有待观察项，`2` 表示存在阻塞或数据异常。即使退出码为 `0`，仍应在客户端核实真实事件来源、压缩及恢复顺序、模型收到的上下文与交付条件。
+An unobserved event lacks an applicable receipt and may still be in the future. A historical readback used a sequence number earlier than the current run sequence. Some events advance the sequence themselves.
 
-## 卸载与升级
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Required event categories were observed and current readbacks agree. |
+| `3` | Some events remain unobserved. |
+| `2` | A blocker or data inconsistency was detected. |
 
-停止派工，等待所有在途工作到达安全点，备份项目数据并用 `board stop` 停止看板，关闭仍在使用这些 hooks 的项目会话。回到原发行包目录，先运行 `python -B install.py --root $Project`。正常已安装的项目应提示“已按当前版本安装”。原版与第一轮都显示 `0.1.0`，请核对原 ZIP 摘要和预览结果。若提示版本不符，请停止操作并找回匹配包。已知中断的安装按下方恢复步骤处理。
+Even with code `0`, use the client to verify actual event sources, the order of compaction and recovery, the context received by the model, and delivery conditions.
 
-确认版本匹配后，先预览再执行。
+## Uninstall or upgrade
+
+The English edition retains the version label `0.4.0-rc1`. Its files and example plan fingerprints differ from those of the first build. Keep the previous installer for removal and compare the ZIP checksums before switching builds.
+
+**Existing runs.** The English headings change the four generated Markdown files. Run `verify` on the selected run after upgrading. If it reports conflicts, review the files against your backup. When the differences come from generated wording, use `recover --preserve` on that run and then repeat `verify`. This saves the previous files and rebuilds the views from the stored state. It leaves user content in its original language.
+
+Stop dispatch, let all active work reach a safe point, back up project data, run `board stop`, and close project sessions still using these hooks. Return to the original release directory and run `python -B install.py --root $Project` first. A healthy installation should report that the current version is already installed. The original release and the first review round both display `0.1.0`. Check the original ZIP digest and preview output. If the versions differ, stop and locate the matching release. For a known interruption, use the recovery procedure below.
+
+Once the versions match, preview removal and then apply it.
 
 ```powershell
 python install.py --root $Project --uninstall
 python install.py --root $Project --uninstall --apply
 ```
 
-卸载前校验清单、备份、包内容和现有 hooks。若无冲突，恢复备份的原始字节，或删除此次新建的 hooks 文件，仅移除清单内的安装包和安装记录。保留任务数据库、历史、用户原有目录及其他配置。卸载后重启项目会话。全局信任记录由 Codex 管理。升级应先用旧发行版卸载，再安装新版并复核定义。
+Removal validates the manifest, backup, package contents, and existing hooks. If they agree, it restores the original hook file byte for byte or removes the file created during installation. It removes only the listed package files and installation records. The task database, history, existing user directories, and other settings remain in place. Restart the project session after removal. Codex manages global trust records. For upgrades, uninstall with the old release first, install the new one, and review the definitions again.
 
-`0.1.0+review.2` 使用 `swarm-it/2` 安装清单并记录发行版本。它会拒绝旧清单，原版和第一轮也会拒绝新版清单。旧工具可能显示“安装记录不属于本项目”。请勿手工转换清单。本变更仅限安装记录，任务数据库沿用原格式。卸载旧版并安装新版后，重开项目、重新核验 hooks，使用新看板地址。旧任务缺少新派工序号时不可补造证据，先核实旧轮次再用新预留。
+Version `0.1.0+review.2` introduced the `swarm-it/2` manifest with a recorded release version. It rejects older manifests. The original and first-round installers also reject the newer manifest. Older tools may report that the installation record belongs to another project. Never convert a manifest by hand. Only the installation record format changed. The task database retained its existing format. Once the old version has been removed and the new one installed, reopen the project, recheck hooks, and use the new board URL. For older tasks that lack newer dispatch sequence numbers, verify the old rounds before making fresh reservations. Never fabricate evidence.
 
-先用新版 `status`、`verify` 和 `watch` 核查已同步的旧任务。若旧记录含单独的回车符，新版会核对数据库中同一代全部四份摘要，精确匹配时保留原始字节。下次正常写入按新格式生成。不要手动转换换行或混用新旧投影。非终态任务须经主会话恢复或核实后接管。已绑定的终态任务可查阅，修复冲突仍需原主会话，无法重新绑定。
+For previously synchronized runs, first check `status`, `verify`, and `watch` with the newer release. For records with lone carriage returns, it checks all four digests from the same database generation and preserves the original bytes on an exact match. The next normal write uses the new format. Avoid manual line-ending conversions and mixing old and new projections. The lead session must resume unfinished runs, or a new lead must verify ownership before taking over. Bound terminal runs remain readable. Repairing conflicts still requires the original lead session because completed bindings cannot be reassigned.
 
-## 发生冲突或中断时
+## Resolve conflicts and interruptions
 
-- 目录、原备份、脚本、定义或已安装目录中的额外文件变化会阻止自动覆盖。把当前内容和备份分别保存到安全位置，先人工比对，确认恢复到安装时的内容后再撤销。不要将旧备份直接覆盖后续新增的用户定义。 使用文本编辑器时先保存并暂停自动保存。程序在临时文件刷盘和重试后重新核对原件，发现变化就停止。原件核对与操作系统实际替换之间仍有短暂间隙。
-- 复制时发生普通错误会尝试回滚。异常退出若留下 `installing` 或 `removing` 清单，可按上述卸载命令核查并继续恢复。若清理目录时文件仍被占用，解除占用后重新预览和执行卸载。若缺少有效清单或磁盘状态无法与清单对应，保留现场手工检查。
-- 强制终止进程可能留下 `.swarm-it/install.lock`。先检查其中的进程号，确认当前项目没有安装或卸载操作，核实它确为本工具遗留的普通锁文件后再移走。清单和备份不可随锁删除。
-- 安装器使用项目内排他锁、路径检查和写入前复核。它无法阻止另一个进程同时改名或恶意篡改项目。只在已核实来源、没有其他写入者的项目内操作。
+- Changes to directories, original backups, scripts, or definitions, as well as extra files in the installed directory, block automatic replacement. Save the current content and backups separately in a safe place and compare them manually. Restore the installation-time state before removal. Protect any user definitions added since the backup. Save open editor buffers and pause autosave. The installer rechecks originals after flushing temporary files and after retries, then stops on changes. A short interval still separates the final check from the operating system's actual replacement.
+- The installer attempts rollback after ordinary copy errors. If an unexpected exit leaves an `installing` or `removing` manifest, use the uninstall commands above to check and continue recovery. If cleanup encounters open files, release them and repeat the uninstall preview and removal. If there is no valid manifest or the disk state differs from it, preserve the state for manual inspection.
+- A forced exit may leave `.swarm-it/install.lock`. Check the process ID inside it. Confirm that no installer or uninstaller is active in this project and that the file is an ordinary stale lock from this tool before moving it aside. Keep the manifest and backups intact.
+- The installer uses an exclusive project lock, path checks, and a final check before writing. Another process can still rename files concurrently or tamper with the project. Use a project with a verified source and no other active writers.

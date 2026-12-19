@@ -5,30 +5,30 @@
     {
       "seq": 1,
       "at": "2026-12-17T10:11:09.531+00:00",
-      "observed": "执行中"
+      "observed": "Running"
     },
     {
       "seq": 2,
       "at": "2026-12-17T10:11:10.876+00:00",
-      "observed": "受阻",
+      "observed": "Blocked",
       "elapsed_ms": 1334
     },
     {
       "seq": 3,
       "at": "2026-12-17T10:11:11.704+00:00",
-      "observed": "修正中",
+      "observed": "Correcting",
       "elapsed_ms": 826
     },
     {
       "seq": 4,
       "at": "2026-12-17T10:11:12.551+00:00",
-      "observed": "待复验",
+      "observed": "Awaiting review",
       "elapsed_ms": 812
     },
     {
       "seq": 5,
       "at": "2026-12-17T10:11:14.874+00:00",
-      "observed": "已通过",
+      "observed": "Passed",
       "elapsed_ms": 1331
     }
   ],

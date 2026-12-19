@@ -8,178 +8,178 @@
   "samples": [
     {
       "utc": "2026-12-17T09:06:32.774873+00:00",
-      "label": "快照 #2　更新于 2026/12/17 17:06:06",
-      "status": "待启动",
+      "label": "Snapshot #2 updated 2026/12/17 17:06:06",
+      "status": "Reserved",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:04.885666+00:00",
-      "label": "快照 #5　更新于 2026/12/17 17:07:04",
-      "status": "执行中",
+      "label": "Snapshot #5 updated 2026/12/17 17:07:04",
+      "status": "Running",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:05.872205+00:00",
-      "label": "快照 #6　更新于 2026/12/17 17:07:04",
-      "status": "执行中",
+      "label": "Snapshot #6 updated 2026/12/17 17:07:04",
+      "status": "Running",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:13.781662+00:00",
-      "label": "快照 #7　更新于 2026/12/17 17:07:13",
-      "status": "受阻",
+      "label": "Snapshot #7 updated 2026/12/17 17:07:13",
+      "status": "Blocked",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:22.191490+00:00",
-      "label": "快照 #8　更新于 2026/12/17 17:07:20",
-      "status": "修正中",
+      "label": "Snapshot #8 updated 2026/12/17 17:07:20",
+      "status": "Correcting",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:38.945873+00:00",
-      "label": "快照 #9　更新于 2026/12/17 17:07:38",
-      "status": "修正中",
+      "label": "Snapshot #9 updated 2026/12/17 17:07:38",
+      "status": "Correcting",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:55.216667+00:00",
-      "label": "快照 #12　更新于 2026/12/17 17:07:54",
-      "status": "修正中",
+      "label": "Snapshot #12 updated 2026/12/17 17:07:54",
+      "status": "Correcting",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:07:56.215763+00:00",
-      "label": "快照 #14　更新于 2026/12/17 17:07:55",
-      "status": "修正中",
+      "label": "Snapshot #14 updated 2026/12/17 17:07:55",
+      "status": "Correcting",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:08:07.408045+00:00",
-      "label": "快照 #15　更新于 2026/12/17 17:08:06",
-      "status": "待复验",
+      "label": "Snapshot #15 updated 2026/12/17 17:08:06",
+      "status": "Awaiting review",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:08:16.306613+00:00",
-      "label": "快照 #18　更新于 2026/12/17 17:08:15",
-      "status": "已通过",
+      "label": "Snapshot #18 updated 2026/12/17 17:08:15",
+      "status": "Passed",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:08:41.387520+00:00",
-      "label": "快照 #20　更新于 2026/12/17 17:08:41",
-      "status": "已通过",
+      "label": "Snapshot #20 updated 2026/12/17 17:08:41",
+      "status": "Passed",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:09:28.671048+00:00",
-      "label": "快照 #22　更新于 2026/12/17 17:09:28",
-      "status": "已通过",
+      "label": "Snapshot #22 updated 2026/12/17 17:09:28",
+      "status": "Passed",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:09:29.688605+00:00",
-      "label": "快照 #24　更新于 2026/12/17 17:09:28",
-      "status": "未采用",
+      "label": "Snapshot #24 updated 2026/12/17 17:09:28",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:09:49.710864+00:00",
-      "label": "快照 #25　更新于 2026/12/17 17:09:48",
-      "status": "未采用",
+      "label": "Snapshot #25 updated 2026/12/17 17:09:48",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:10:07.871904+00:00",
-      "label": "快照 #28　更新于 2026/12/17 17:10:07",
-      "status": "未采用",
+      "label": "Snapshot #28 updated 2026/12/17 17:10:07",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:10:08.894312+00:00",
-      "label": "快照 #29　更新于 2026/12/17 17:10:07",
-      "status": "未采用",
+      "label": "Snapshot #29 updated 2026/12/17 17:10:07",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:10:36.309714+00:00",
-      "label": "快照 #30　更新于 2026/12/17 17:10:35",
-      "status": "未采用",
+      "label": "Snapshot #30 updated 2026/12/17 17:10:35",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:10:55.392712+00:00",
-      "label": "快照 #31　更新于 2026/12/17 17:10:54",
-      "status": "未采用",
+      "label": "Snapshot #31 updated 2026/12/17 17:10:54",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:10:56.411886+00:00",
-      "label": "快照 #34　更新于 2026/12/17 17:10:55",
-      "status": "未采用",
+      "label": "Snapshot #34 updated 2026/12/17 17:10:55",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "集成中"
+      "phase": "Integrating"
     },
     {
       "utc": "2026-12-17T09:11:09.490527+00:00",
-      "label": "快照 #35　更新于 2026/12/17 17:11:09",
-      "status": "未采用",
+      "label": "Snapshot #35 updated 2026/12/17 17:11:09",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "集成中"
+      "phase": "Integrating"
     },
     {
       "utc": "2026-12-17T09:11:10.505644+00:00",
-      "label": "快照 #37　更新于 2026/12/17 17:11:09",
-      "status": "未采用",
+      "label": "Snapshot #37 updated 2026/12/17 17:11:09",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:11:26.783027+00:00",
-      "label": "快照 #38　更新于 2026/12/17 17:11:25",
-      "status": "未采用",
+      "label": "Snapshot #38 updated 2026/12/17 17:11:25",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:12:42.847571+00:00",
-      "label": "快照 #39　更新于 2026/12/17 17:12:42",
-      "status": "未采用",
+      "label": "Snapshot #39 updated 2026/12/17 17:12:42",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "协作中"
+      "phase": "In progress"
     },
     {
       "utc": "2026-12-17T09:12:59.178055+00:00",
-      "label": "快照 #42　更新于 2026/12/17 17:12:58",
-      "status": "未采用",
+      "label": "Snapshot #42 updated 2026/12/17 17:12:58",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "集成中"
+      "phase": "Integrating"
     },
     {
       "utc": "2026-12-17T09:13:00.210342+00:00",
-      "label": "快照 #45　更新于 2026/12/17 17:12:59",
-      "status": "未采用",
+      "label": "Snapshot #45 updated 2026/12/17 17:12:59",
+      "status": "Not selected",
       "detail_open": true,
-      "phase": "已交付"
+      "phase": "Delivered"
     }
   ]
 }

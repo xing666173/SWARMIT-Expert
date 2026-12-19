@@ -14,35 +14,44 @@ def sample():
             "title": title,
             "depends": depends,
             "requirements": ["R1"],
-            "acceptance": "核对尺寸、文案及层次",
+            "acceptance": "Check dimensions, copy and hierarchy",
             "variants": [
                 {"id": label, "tool": tool, "reason": reason, "checks": checks}
                 for label, tool, reason, checks in [
-                    ("A", "SVG", "矢量图形便于印刷放大", ["草稿", "导出"]),
-                    ("B", "Pillow", "栅格图形便于像素级检查", []),
+                    ("A", "SVG", "Vector graphics scale for print", ["Draft", "Export"]),
+                    ("B", "Pillow", "Raster graphics allow pixel-level checks", []),
                 ][:count]
             ],
         }
 
     return {
         "version": "V1",
-        "goal": "为展会制作活动物料",
-        "clarifications": ["面向线下展会"],
-        "planner": "独立规划与需求澄清",
-        "requirements": [{"id": "R1", "text": "可印刷海报", "acceptance": "A4，300 dpi"}],
+        "goal": "Create trade show materials",
+        "clarifications": ["For an in-person trade show"],
+        "planner": "Independent planning and clarification",
+        "requirements": [{"id": "R1", "text": "Print-ready poster", "acceptance": "A4, 300 dpi"}],
         "tasks": [
-            task("P04", "复核交付文件", ["P01", "P03"]),
-            task("P01", "准备产品视觉", []),
-            task("P02", "撰写活动文案", []),
-            task("P03", "制作活动海报", ["P01", "P02"], 2),
+            task("P04", "Review deliverables", ["P01", "P03"]),
+            task("P01", "Prepare product visuals", []),
+            task("P02", "Write event copy", []),
+            task("P03", "Design the event poster", ["P01", "P02"], 2),
         ],
     }
 
 
 class DiagramTests(unittest.TestCase):
+    def test_short_english_titles_and_variant_counts_fit_the_compact_graph(self):
+        plan = sample()
+        plan["tasks"][1]["title"] = "Compute stats"
+        output = render(plan)
+        self.assertIn('lang="en-GB"', output)
+        self.assertIn(">Compute stats</text>", output)
+        self.assertIn(">P01 · 1 variant</text>", output)
+        self.assertIn(">P03 · 2 variants</text>", output)
+
     def test_separate_lanes_and_full_titles_for_wide_graphs(self):
         plan = sample()
-        title = "W" * 24 + " 宽字符排版检查"
+        title = "W" * 24 + " Wide glyph test"
         plan["tasks"].append(dict(copy.deepcopy(plan["tasks"][1]), id="P05", title=title))
         plan["tasks"][0]["depends"].extend(["P02", "P05"])
         output = render(plan)
@@ -70,21 +79,21 @@ class DiagramTests(unittest.TestCase):
         output = render(plan)
         self.assertEqual(plan, original)
         self.assertEqual(output, render(plan))
-        self.assertLess(output.index("第 1 层　·　2 项任务"), output.index("P03-A"))
+        self.assertLess(output.index("Level 1 · 2 tasks"), output.index("P03-A"))
         self.assertLess(output.index("P03-B"), output.index("P04-A"))
         self.assertEqual(output.count('marker-end="url(#tip)"'), 4)
         for item in (
             "V1",
             "R1",
-            "A4，300 dpi",
-            "线下展会",
-            "独立规划",
-            "同题并行",
+            "A4, 300 dpi",
+            "in-person trade show",
+            "Independent planning",
+            "Parallel variants",
             "P03-B · Pillow",
-            "草稿 → 导出",
-            "实际阶段",
-            "P01、P03",
-            "核对尺寸",
+            "Draft → Export",
+            "by stage",
+            "P01, P03",
+            "Check dimensions",
             "@media print",
         ):
             self.assertIn(item, output)
@@ -98,8 +107,8 @@ class DiagramTests(unittest.TestCase):
         output = render(plan)
         self.assertIn("&lt;script&gt;", output)
         self.assertIn("default-src 'none'", output)
-        self.assertNotIn("已确认", output)
-        self.assertIn("用户已确认", render(plan, confirmed=True))
+        self.assertNotIn("confirmed", output)
+        self.assertIn("The user confirmed", render(plan, confirmed=True))
         self.assertIn(plan_hash(plan), render(plan, confirmed=True))
         tags = []
         reader = HTMLParser()

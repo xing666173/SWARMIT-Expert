@@ -67,7 +67,7 @@ class CompletionTests(MergeWave):
             self.fire("SubagentStart", child=worker)
         self.invalidate()
         checks = {p.get("key"): p["action"] for p in self.cmd("watch")["checks"]}
-        self.assertIn("同批有效线程", checks[self.merged])
+        self.assertIn("valid threads in the batch", checks[self.merged])
         before = self.flow.store.read("alpha")
         with self.assertRaises(common.SwarmError):
             self.start(self.merged, self.merged)

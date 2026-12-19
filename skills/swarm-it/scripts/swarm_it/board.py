@@ -47,14 +47,14 @@ def _path(directory, name):
     require(
         stat.S_ISDIR(parent.st_mode)
         and not getattr(parent, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
-        "看板目录异常",
+        "Invalid board directory",
     )
     path = safe(directory, name)
     try:
         info = path.lstat()
     except FileNotFoundError:
         return path
-    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, f"看板文件异常 {name}")
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, f"Invalid board file {name}")
     return path
 
 
@@ -68,7 +68,7 @@ def _append(directory, name):
             stat.S_ISREG(info.st_mode)
             and info.st_nlink == 1
             and os.path.samestat(info, _path(directory, name).lstat()),
-            "看板文件已替换",
+            "The board file was replaced",
         )
         yield f
 
@@ -77,7 +77,7 @@ def _append(directory, name):
 def _lock(directory, name, wait):
     """Keep the inode stable. Closing the fd releases the lock, even after a crash."""
     with _append(directory, name) as f:
-        require(os.fstat(f.fileno()).st_size == 0, f"请先检查已有文件 {name}")
+        require(os.fstat(f.fileno()).st_size == 0, f"Check the existing file {name} first")
         deadline = time.monotonic() + wait
         while True:
             try:
@@ -93,7 +93,7 @@ def _lock(directory, name, wait):
                 break
             except OSError as exc:
                 if time.monotonic() >= deadline:
-                    raise SwarmError("看板已启动或正在切换状态") from exc
+                    raise SwarmError("The board is already running or changing state") from exc
                 time.sleep(0.05)
         yield
 
@@ -167,7 +167,7 @@ def make_server(snapshot, port=0, *, directory=None):
 
         do_HEAD = do_GET
 
-    require(type(port) is int and 0 <= port <= 65535, "端口错误")
+    require(type(port) is int and 0 <= port <= 65535, "Invalid port")
     httpd = _LoopbackServer(("127.0.0.1", port), Requests)
     httpd.url = f"http://127.0.0.1:{httpd.server_port}{prefix}"
     return httpd
@@ -184,7 +184,7 @@ def _marker(directory):
     match = ADDRESS.fullmatch(url)
     require(
         len(value) < 100 and match and int(match[1]) <= 65535,
-        "board.url 内容异常，已保留原文件，请手动核查",
+        "The contents of board.url are invalid. The original file is intact. Check it manually",
     )
     return url
 
@@ -227,13 +227,13 @@ def live_url(directory, name):
 def _remove_marker(directory, expected, *, archive=False):
     """A concurrent Windows reader may briefly deny delete sharing on board.url."""
     backup = _path(directory, "board.stale-" + secrets.token_hex(12))
-    require(not backup.exists(), "看板备份文件已存在")
+    require(not backup.exists(), "A board backup already exists")
     for delay in (0.01, 0.02, 0.05, 0.1, 0.2, None):
         try:
             value = _marker(directory)
             if value is None:
                 return
-            require(value == expected, "看板地址已经变化，未修改新地址")
+            require(value == expected, "The board URL changed. The new URL is intact")
             path = _path(directory, "board.url")
             if archive:
                 path.rename(backup)
@@ -252,7 +252,7 @@ def serve(directory, name, snapshot, port=0, *, guard=nullcontext):
     # The lifetime lock also protects a healthy server during transient snapshot failures.
     with _lock(directory, "board.lock", 0):
         path = _path(directory, "board.url")
-        require(not live_url(directory, name), "看板已经启动")
+        require(not live_url(directory, name), "The board is already running")
         with make_server(snapshot, port, directory=directory) as httpd:
             with guard():
                 if existing := _marker(directory):
@@ -279,7 +279,7 @@ def command(store, name, action, port, snapshot, *, guard=nullcontext, expect=No
         return serve(directory, name, snapshot, port, guard=guard)
     if action not in ("start", "stop"):
         url = live_url(directory, name)
-        require(url, "看板未运行")
+        require(url, "The board is not running")
         return {"url": url}
     # Serialize launch/stop commands separately from the child server's lifetime lock.
     with _lock(directory, "board.command.lock", 8):
@@ -291,13 +291,13 @@ def command(store, name, action, port, snapshot, *, guard=nullcontext, expect=No
                 if existing:
                     _remove_marker(directory, existing, archive=not live)
                 else:
-                    require(not _marker(directory), "看板地址已经变化，未修改新地址")
+                    require(not _marker(directory), "The board URL changed. The new URL is intact")
             with _lock(directory, "board.lock", 5):
                 return {"stopped": True}
         url = live_url(directory, name)
         if url:
             with guard():
-                require(same_viewer(directory, url), "看板地址已经变化，请重新核实")
+                require(same_viewer(directory, url), "The board URL changed. Check it again")
                 return {"url": url}
         _marker(directory)  # fail closed on an unrelated file before spawning
         return _start(store, directory, name, port, expect)
@@ -330,7 +330,10 @@ def _start(store, directory, name, port, expect=None):
     with _append(directory, "board.log") as log:
         log.seek(0)
         first = log.read(len(LOG_HEADER))
-        require(not first or first == LOG_HEADER, "已有 board.log 不属于看板，请检查原文件")
+        require(
+            not first or first == LOG_HEADER,
+            "The existing board.log lacks the board log header. Check the file before proceeding",
+        )
         if not first:
             log.write(LOG_HEADER)
             log.flush()
@@ -345,4 +348,6 @@ def _start(store, directory, name, port, expect=None):
             return {"url": url}
         if proc.poll() is not None:
             break
-    raise SwarmError("后台看板未就绪，请检查任务目录 board.log 或改用 board serve")
+    raise SwarmError(
+        "The background board is not ready. Check board.log in the run directory or use board serve"
+    )

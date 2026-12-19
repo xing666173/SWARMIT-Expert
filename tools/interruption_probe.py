@@ -18,9 +18,9 @@ def run(folder):
         c.start()
         marker = "RUN-" + secrets.token_hex(8)
         replies = c.ask(
-            "这是离线中断恢复试验，禁止使用工具或派工。请记下任务检查点标识 "
+            "Offline interruption and recovery test. Do not use tools or delegate. Remember the checkpoint ID "
             + marker
-            + "，原样回复标识即可。"
+            + ". Reply with that ID alone, exactly as given."
         )
         c.note("checkpoint", exact=any(r.strip() == marker for r in replies))
         turn = c.request(
@@ -30,7 +30,7 @@ def run(folder):
                 "input": [
                     {
                         "type": "text",
-                        "text": "禁止使用工具或派工。给出 14 条如何验证多文件一致性的测试建议，每条至少 30 字。",
+                        "text": "Do not use tools or delegate. Suggest 14 tests for consistency across files, each at least 30 characters long.",
                     }
                 ],
             },
@@ -54,7 +54,9 @@ def run(folder):
             c.note("resume-response", same_thread=reply["thread"]["id"] == c.tid)
         except RuntimeError:
             c.note("resume-unavailable")
-        after = c.ask("不要运行工具。忽略刚才中断的工作，只原样回复第一次约定的检查点标识。")
+        after = c.ask(
+            "Do not use tools. Ignore the interrupted work and reply only with the original checkpoint ID, exactly as given."
+        )
         success = any(r.strip() == marker for r in after)
         c.note("recall", same_thread=tag(c.tid), exact=success)
         if not success:

@@ -1,45 +1,47 @@
-# 协作分析与待办分配
+# Coordination and follow-up
 
-主代理用 `watch` 判断现在该找谁。先按 `coordination.version` 和 `seq` 核对当前任务，再按 `actions` 追踪未结事项。状态有变化就重读，实际操作仍须通过身份、确认、持久模式及派工条件检查。详见[消息登记与回执](interaction.md)。
+The main agent uses `watch` to decide whom to contact next. Check `coordination.version` and `seq` against the current run, then follow `actions` to resolve open items. Read the snapshot again whenever state changes. Identity, confirmation, persistent mode, and dispatch checks still apply to each operation. See [messages and receipts](interaction.md).
 
-## 三类关系
+## Three kinds of relationship
 
-| 关系 | 看什么 | 可以怎样行动 |
+| Relationship | What to check | How to respond |
 | --- | --- | --- |
-| 纵向 | 主管分工树显示主代理负责的任务和各轮次。`up` 为子代理发给主代理的消息，`down` 为反向消息 | 向上报告阻塞、证据，向下澄清、纠偏。纠偏指令单独编号，避免把一次纠偏再算作一次普通消息 |
-| 横向 | `peers` 说明双方在图中允许协作。`active` 只表示此刻双方都在执行且未发现停工或来源失效。`peer` 才计实际登记的横向消息 | 接口两端就字段、单位和样本互查。收到对向消息就先验算并回执，双方无需等自己的消息被签收 |
-| 来源与竞争 | `source` 是下行交接中采用的上游轮次，已包含在 `down` 中。`competitions` 列出同题独立候选，合并稿另看来源 | 竞争稿保持独立。下游对照已选版、输入轮次和文件清单，实测后签收。上游遭拒时按 `affected` 核对生产任务及直接、间接消费者，区分消费环境问题和来源错误，保留无关任务 |
+| Supervision | The assignment tree shows the tasks and rounds the main agent oversees. `up` counts messages from subagents to the main agent, and `down` counts messages in the other direction. | Report blockers and evidence to the main agent. Send clarifications and corrections to workers. Corrections have their own IDs so one correction does not also count as an ordinary message. |
+| Peers | `peers` records permission to collaborate in the plan. `active` means both parties are working and neither has a detected stop or invalid source. `peer` counts actual peer messages in the ledger. | Have both sides of an interface check fields, units, and samples. Verify incoming messages and acknowledge them without waiting for a receipt for your own message. |
+| Sources and competing candidates | `source` identifies the selected upstream round in a downstream handoff. These handoffs already count toward `down`. `competitions` lists independent candidates for the same task. Check the sources of merged candidates separately. | Keep competing drafts independent. Downstream workers check the selected version, input round, and manifest, then test before accepting. For a rejected upstream result, use `affected` to check the producer and all direct and indirect consumers. Distinguish a consumer environment issue from a source error. Preserve unrelated tasks. |
 
-树表达责任归属。这里没有采集 Codex 内部线程树。上述计数只覆盖本版账本，包含本版历史轮次。原生通知、进度回报和普通账本消息分别核对。消息登记不能证明原生送达，签收也无法证明理解或采用。
+The tree describes responsibility. The analyzer does not collect Codex's internal thread tree. Counts cover the ledger for this plan version, including its earlier rounds. Check native notifications, progress reports, and ordinary ledger messages separately. A ledger entry cannot prove native delivery. A receipt cannot prove understanding or adoption.
 
-## 跟踪一次拒收
+## Following a rejection
 
-以[八人示例](../skills/swarm-it/assets/plan.eight.json)为例。P02 发给 P01 的样本 M3 含负时间差，P01 验算后拒收。
+In the [eight-agent example](../skills/swarm-it/assets/plan.eight.json), P02 sends P01 a sample in M3 with a negative time difference. P01 recalculates the difference and rejects the sample.
 
-1. **主代理核实**　按 M3 调取原件和依据。若确有偏差，关联 M3 向 P02-A-1 下发 C1，明确保留项和复验方法。
-2. **发送者修订**　P02-A-1 本人按序回执，再修改、实测并关联原消息重发 M4。各轮次均可有 C1，检索纠偏时必须同时使用轮次键和指令号。
-3. **接收者复核**　待 P01 核对 M4 期间，`counts.open` 包含被拒原稿、待签换稿两条消息，待办只提示最新版本。再被拒就处理最新消息。签收换稿后整条替换链关闭。
-4. **主代理复验**　此前只确认了交接。P02 提交新证据后，主代理独立复验提交稿。复验通过才显示 `passed`。若失败，保留失败证据、比较其他候选或另开轮次。
+1. **The main agent verifies the discrepancy.** Retrieve the original and supporting evidence for M3. If the discrepancy is real, issue correction C1 to P02-A-1, link it to M3, and specify what to preserve and how to retest.
+2. **The sender revises the sample.** P02-A-1 acknowledges instructions in order, makes the change, tests it, and sends M4 as a replacement linked to M3. Each round can have its own C1. Always look up a correction by both round key and instruction ID.
+3. **The recipient checks the replacement.** While P01 checks M4, `counts.open` includes both the rejected original and the pending replacement. The action list points only to the latest version. If P01 rejects it again, address the latest message. Acceptance closes the full replacement chain.
+4. **The main agent verifies the submission.** So far, P01 has confirmed only the handoff. When P02 submits new evidence, the main agent independently checks the submission. Only a successful review yields `passed`. On failure, retain the evidence and compare other candidates or start a new round.
 
-主代理自己的说明被拒时，由主代理换版。选定来源自动交接被拒时，禁止用普通换版取代正式依赖。
+The main agent revises its own rejected explanations. A rejected automatic handoff of a selected source must go through the formal dependency process. An ordinary replacement message cannot substitute for it.
 
-## 快照与恢复
+## Snapshots and recovery
 
-- `edges` 按消息编号记录方向、收发双方、来源、回复、换版和纠偏关联。`historical` 标明端点或来源轮次已停止或被替代。旧签收不能转移。若一方仍在执行，核实失效消息的影响后再登记处置。
-- `actions` 中 `actor` 是应当行动的主代理或轮次，`key` 是关联轮次，`id` 可指消息、纠偏或分工。优先处理 `urgent`。多条纠偏只提示最早待回执的一条，复验按提交稿合并。空待办不能用作交付许可。
-- 回报是否过期沿用快照的 `stale` 标记。检查原件、原生状态和最近回报后再追问。暂停中保留未结计数，优先收齐安全暂停回执并核实停工。终态仅供核对。
-- [分析器](../skills/swarm-it/scripts/swarm_it/coordination.py)只读取单次快照，输出固定提示和结构化关联，未复制消息正文、文件和线程身份。主代理与本地看板可见全队分析，工作者用个人 `inbox`。共享目录仍须按本机权限保护。
+- `edges` records direction, sender, recipient, source, replies, replacements, and correction links by message ID. `historical` marks a stopped or superseded endpoint or source round. Receipts cannot transfer to a new round. If one party is still active, assess the effect of the invalid message before recording how you handled it.
+- In `actions`, `actor` identifies who should act, either the main agent or a worker round. `key` is the related round and `id` can identify a message, correction, or assignment. Handle `urgent` items first. For multiple corrections, only the first outstanding acknowledgement appears. One review covers the corrections in a submission. An empty list does not authorize delivery.
+- Use the snapshot's `stale` flag to assess report freshness. Check original files, native state, and recent reports before following up. During a pause, open counts remain visible. Collect acknowledgements that workers reached safe checkpoints and verify stops first. Terminal states are for inspection only.
+- The [analyzer](../skills/swarm-it/scripts/swarm_it/coordination.py) reads a single snapshot and emits predefined prompts and structured links. It omits message bodies, files, and thread identities. The main agent and local dashboard can see team analysis. Workers use their own `inbox`. Protect shared directories with local permissions.
 
-## 在监控台核对
+## Using the dashboard
 
-分工树以主代理为根，每张卡代表当前版本的一项分工及轮次，包括待派和落选稿，不能据此推算宿主线程数。点击节点聚焦，点击主代理恢复。蓝色箭头标示上报或下发，青绿色弧线表示两个分工之间实际登记的消息，橙色下箭头表示有纠偏记录。收发方向和处理结果都可在下方逐条展开。多条同向合并为一条线，双向均有记录时两端均有箭头。历史版本和被替代的轮次通过下方完整协作记录追踪。
+The main agent sits at the root of the assignment tree. Each card shows an assignment and round in this plan version, including pending assignments and unselected candidates. Card counts cannot establish how many threads the host is running. Select a node to focus on it, then select the main agent to restore the full view.
 
-工作者的 `watch`、`report` 和 `submit` 返回个人待办和概览，派工列表为空。用 `inbox` 阅读消息，`status` 核对本人、必要上游和共享计划。主代理在 `watch` 核对关联消息的双方及待办，发现失效时先确认影响。同题候选不得交换稿件。任务内筛选不改变本机的文件读取权限。
+Blue arrows show reports or instructions. Teal arcs represent messages recorded between assignments. Orange downward arrows indicate corrections. Expand individual records below the tree to see the direction and outcome. Several messages in one direction share a line. If both directions have messages, both ends have arrows. The full coordination log below the tree includes earlier plan versions and superseded rounds.
 
-运行 `python -B tests/browser_tree.py` 可使用合成身份检查浏览器自动刷新、键盘焦点、筛选、版本切换和窄屏布局。
+For workers, `watch`, `report`, and `submit` return a personal action list and overview with an empty dispatch list. Read messages with `inbox`. Use `status` to check your own round, required upstream inputs, and the shared plan. The main agent uses `watch` to check both parties and their outstanding actions, assessing the impact of any invalid item first. Competing candidates cannot exchange drafts. Filtering within a run leaves local file permissions unchanged.
 
-## 设计依据与验证
+Run `python -B tests/browser_tree.py` to check automatic refresh, keyboard focus, filtering, version changes, and narrow layouts in a browser with synthetic identities.
 
-采用 [OpenTelemetry 的父子关系与额外链接](https://opentelemetry.io/docs/specs/otel/trace/data-model/)来区分分工树和多来源关联。参考 [A2A 的任务上下文与后续修改](https://a2a-protocol.org/v0.2.4/topics/life-of-a-task/)保留轮次和原稿引用。借鉴 [Lamport 对事件偏序的分析](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)，用显式编号与替换链确定关联，避免凭相近的时间戳推测因果。实现沿用本地账本，无需部署外部追踪服务或代理协议。
+## Design references and verification
 
-从源码根目录运行 `python -I -S -B -X utf8 -m unittest discover -s tests -p test_coordination.py -v`。[专项测试](../tests/test_coordination.py)用临时文件、控制器和合成身份检查收发、拒收、纠偏、改派、冲突和视图边界。真实宿主授权和推送需分别验证。
+The distinction between the assignment tree and links to multiple sources follows [OpenTelemetry's parent relationships and links](https://opentelemetry.io/docs/specs/otel/trace/data-model/). Retaining rounds and original references follows [A2A's task context and follow-up changes](https://a2a-protocol.org/v0.2.4/topics/life-of-a-task/). Following [Lamport's analysis of partial event order](https://lamport.azurewebsites.net/pubs/time-clocks.pdf), the analyzer uses explicit IDs and replacement chains to establish relationships. Nearby timestamps alone do not establish causality. The implementation uses the local ledger and requires no external tracing service or agent protocol.
+
+From the source root, run `python -I -S -B -X utf8 -m unittest discover -s tests -p test_coordination.py -v`. The [coordination tests](../tests/test_coordination.py) use temporary files, the controller, and synthetic identities to check sending, receiving, rejection, corrections, reassignment, conflicts, and visibility. Verify live host authorization and native notifications separately.

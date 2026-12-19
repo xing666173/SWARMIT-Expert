@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>SWARM_IT · 协作看板</title>
+  <title>SWARM_IT · Agent dashboard</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tree.css">
   <script src="tree.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#task-list">跳至任务与方案</a>
+  <a class="skip" href="#task-list">Skip to tasks and variants</a>
   <header class="top">
     <div class="wrap bar">
       <div class="brand">
@@ -22,32 +22,32 @@
         </svg>
         SWARM_IT
       </div>
-      <span class="product">多代理协作看板</span>
+      <span class="product">Agent dashboard</span>
       <div class="sync">
-        <span id="connection" role="status">连接中</span>
-        <time id="sync-time" title="浏览器上次成功读取快照的本地时间"></time>
+        <span id="connection" role="status">Connecting</span>
+        <time id="sync-time" title="Last successful refresh in local time"></time>
       </div>
       <button id="open-events" class="button" aria-haspopup="dialog">
         <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M1 10h4l3-7 4 14 3-7h4"/>
-        </svg>动态记录
+        </svg>Activity
       </button>
     </div>
   </header>
   <main class="wrap">
-    <noscript>需要启用 JavaScript 才能自动读取看板状态。</noscript>
+    <noscript>Enable JavaScript to load and refresh the dashboard.</noscript>
     <p id="offline" role="alert" hidden></p>
     <section class="summary" aria-labelledby="goal">
       <div class="run">
         <div class="metadata">
-          <span id="phase" class="tag">连接中</span>
+          <span id="phase" class="tag">Connecting</span>
           <span id="run-id" class="mono"></span>
           <span id="version"></span>
         </div>
-        <h1 id="goal">正在读取任务</h1>
-        <button id="goal-toggle" aria-expanded="false" aria-controls="goal" hidden>展开完整目标</button>
+        <h1 id="goal">Loading tasks</h1>
+        <button id="goal-toggle" aria-expanded="false" aria-controls="goal" hidden>Show full goal</button>
       </div>
-      <dl id="gates" aria-label="运行条件"></dl>
+      <dl id="gates" aria-label="Run prerequisites"></dl>
       <div class="run-meta">
         <p id="participation" hidden></p>
         <p id="snapshot"></p>
@@ -64,30 +64,30 @@
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" class="section-icon">
             <rect x="7" y="2" width="6" height="5" rx="1"/><path d="M10 7v3M4 13v-3h12v3"/>
             <rect x="1" y="13" width="6" height="5" rx="1"/><rect x="13" y="13" width="6" height="5" rx="1"/>
-          </svg>协作关系
+          </svg>Agent network
         </h2>
         <span class="net-scope" id="net-scope"></span>
-        <button type="button" id="net-fold" aria-controls="net-body" aria-expanded="true">收起关系图</button>
+        <button type="button" id="net-fold" aria-controls="net-body" aria-expanded="true">Hide diagram</button>
       </div>
       <div id="net-body">
-        <div class="net-stage" tabindex="0" aria-label="本版分工树，选择节点查看关联记录">
+        <div class="net-stage" tabindex="0" aria-label="Assignments for this version. Select a node to view its messages.">
           <div id="net-plot">
             <svg id="net-links" aria-hidden="true"></svg>
             <button type="button" id="net-root" aria-pressed="true">
               <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="section-icon">
                 <path d="M2 5l8-4 8 4-8 4zM2 10l8 4 8-4M2 15l8 4 8-4"/>
-              </svg>主代理 <span id="net-size"></span>
+              </svg>Lead agent <span id="net-size"></span>
             </button>
-            <div id="net-nodes" role="group" aria-label="本版任务轮次"></div>
+            <div id="net-nodes" role="group" aria-label="Task rounds for this version"></div>
           </div>
         </div>
         <div class="net-bottom">
-          <div class="net-switch" id="net-switch" role="group" aria-label="筛选关系图消息"></div>
+          <div class="net-switch" id="net-switch" role="group" aria-label="Filter network messages"></div>
           <span id="net-picked"></span>
         </div>
         <div id="net-actions"></div>
         <div id="net-log"></div>
-        <p class="net-note">树枝表示分工，蓝色箭头表示上报或下发，青绿色表示横向消息，橙色表示纠偏。选择节点或方向查看本版账本，回执随原消息展示。原生通知另计。</p>
+        <p class="net-note">Branches show assignments. Blue arrows link agents to the lead, teal links peers, and orange marks corrections. Select a node or direction for messages and replies. Native notifications are separate.</p>
       </div>
     </section>
     <details id="exchange" class="panel" hidden>
@@ -95,33 +95,33 @@
         <span class="exchange-title">
           <svg class="section-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M3 6h14l-4-4M17 14H3l4 4"/>
-          </svg>协作记录
+          </svg>Message history
         </span>
         <span id="exchange-counts"></span>
         <span id="exchange-alert" role="status"></span>
       </summary>
       <div class="exchange-controls">
-        <div id="channels" role="group" aria-label="按通信方向筛选"></div>
-        <select id="receipt-filter" aria-label="按处理进度筛选">
-          <option value="all">全部进度</option>
-          <option value="open">未解决</option>
-          <option value="pending">待回执</option>
-          <option value="rejected">拒收待核查</option>
-          <option value="impact">停工影响待核查</option>
-          <option value="done">已处理</option>
-          <option value="void">已失效</option>
+        <div id="channels" role="group" aria-label="Filter by direction"></div>
+        <select id="receipt-filter" aria-label="Filter by resolution status">
+          <option value="all">All statuses</option>
+          <option value="open">Open</option>
+          <option value="pending">Awaiting reply</option>
+          <option value="rejected">Rejected, review needed</option>
+          <option value="impact">Stop impact pending review</option>
+          <option value="done">Resolved</option>
+          <option value="void">Voided</option>
         </select>
         <label class="search">
           <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/>
           </svg>
-          <input type="search" id="exchange-query" aria-label="搜索协作记录"
-                 placeholder="搜索编号、代理、正文或证据" autocomplete="off" spellcheck="false">
+          <input type="search" id="exchange-query" aria-label="Search message history"
+                 placeholder="Search IDs, agents, messages or evidence" autocomplete="off" spellcheck="false">
         </label>
       </div>
-      <p class="muted">按最近更新排序，含历史轮次。登记的收发、回执和复验无法证明原生通知已读。</p>
-      <ol id="exchange-list" aria-label="协作时间线" tabindex="0"></ol>
-      <p id="exchange-empty" class="muted" hidden>没有符合筛选条件的记录</p>
+      <p class="muted">Latest updates first, including earlier rounds. Messages, replies and reviews do not confirm that anyone read a native notification.</p>
+      <ol id="exchange-list" aria-label="Message timeline" tabindex="0"></ol>
+      <p id="exchange-empty" class="muted" hidden>No messages match your filters</p>
     </details>
     <section id="task-list" class="panel" aria-labelledby="tasks-title" tabindex="-1">
       <div class="toolbar">
@@ -129,44 +129,44 @@
           <svg class="section-icon" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
             <rect x="2" y="3" width="16" height="14" rx="2"/>
             <path d="M2 8h16M2 12.5h16M8 8v9"/>
-          </svg>任务与方案
+          </svg>Tasks and variants
         </h2>
-        <div id="filters" role="group" aria-label="筛选方案"></div>
+        <div id="filters" role="group" aria-label="Filter variants"></div>
         <label class="search">
           <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/>
           </svg>
-          <input type="search" id="search" aria-label="搜索任务、代理或证据" aria-keyshortcuts="/"
-                 placeholder="搜索任务、代理或证据" autocomplete="off" spellcheck="false">
+          <input type="search" id="search" aria-label="Search tasks, agents or evidence" aria-keyshortcuts="/"
+                 placeholder="Search tasks, agents or evidence" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
       </div>
-      <table id="tasks" aria-label="方案列表，按任务展开详情">
+      <table id="tasks" aria-label="Variants. Expand a task for details.">
         <thead>
           <tr>
-            <th scope="col">任务 / 方案</th>
-            <th scope="col">子代理 / 工具</th>
-            <th scope="col">状态</th>
-            <th scope="col">检查点</th>
-            <th scope="col">当前工作</th>
-            <th scope="col">下一步</th>
-            <th scope="col">最近回报</th>
+            <th scope="col">Task / variant</th>
+            <th scope="col">Agent / tool</th>
+            <th scope="col">Status</th>
+            <th scope="col">Checkpoints</th>
+            <th scope="col">Current work</th>
+            <th scope="col">Next step</th>
+            <th scope="col">Last report</th>
           </tr>
         </thead>
       </table>
-      <div id="empty" role="status">等待读取方案</div>
+      <div id="empty" role="status">Loading variants</div>
       <div class="foot">
         <span id="count" role="status"></span>
-        <span>每秒读取 · 本地时间</span>
+        <span>Refreshes every second · Local time</span>
       </div>
     </section>
   </main>
   <dialog id="events" aria-labelledby="events-title">
     <header class="event-header">
-      <h2 id="events-title">动态记录</h2>
-      <button id="close-events" class="button" autofocus>关闭</button>
+      <h2 id="events-title">Activity</h2>
+      <button id="close-events" class="button" autofocus>Close</button>
     </header>
-    <p class="muted">最新事件在前，完整过程见各方案详情。</p>
+    <p class="muted">Latest events first. Expand a variant for its full history.</p>
     <ol class="timeline" id="event-list"></ol>
   </dialog>
 </body>

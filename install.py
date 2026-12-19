@@ -47,11 +47,11 @@ SKILL_DIRS = SKILL_CONTENTS.keys() - {""}
 
 def project_root(value) -> Path:
     raw = Path(value).expanduser().absolute()
-    require(not str(raw).startswith(("\\\\", "//")), "请选择本机项目目录")
+    require(not str(raw).startswith(("\\\\", "//")), "Choose a local project directory")
     root = raw.resolve(strict=True)
     require(
         raw == root and root.is_dir() and root.parent != root,
-        "请指定真实项目目录，不能使用链接或磁盘根目录",
+        "Specify an existing project directory. Links and drive roots are not allowed",
     )
     home = Path.home().resolve()
     protected = {home / ".agents", home / ".codex", home / ".config" / "codex"}
@@ -63,18 +63,21 @@ def project_root(value) -> Path:
                 protected.add(Path(os.environ[name]).resolve())
     else:
         protected |= {Path(p) for p in ("/etc", "/usr", "/bin", "/sbin", "/var/lib")}
-    require(root != home and root not in home.parents, "禁止安装到用户主目录或其父目录")
+    require(
+        root != home and root not in home.parents,
+        "Cannot install in the home directory or any of its parents",
+    )
     require(
         not any(p.casefold() in {".codex", ".agents", ".swarm-it"} for p in root.parts),
-        "禁止在配置目录内嵌套安装",
+        "Cannot nest an installation inside a configuration directory",
     )
     for directory in protected:
         require(
             not root.is_relative_to(directory)
             and not any(directory.is_relative_to(root / p) for p in (".agents", ".codex", ".swarm-it")),
-            "目标与全局配置或系统目录重叠",
+            "Target overlaps a system directory or global configuration",
         )
-    require(not root.is_relative_to(SOURCE), "不能安装到发布包的源 Skill 内")
+    require(not root.is_relative_to(SOURCE), "Cannot install inside the source skill in this release")
     return root
 
 
@@ -87,7 +90,7 @@ def read_file(path: Path) -> bytes | None:
         stat.S_ISREG(info.st_mode)
         and info.st_nlink == 1
         and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
-        f"拒绝非普通文件或硬链接 {path.name}",
+        f"Refusing a non-regular file or hard link at {path.name}",
     )
     return path.read_bytes()
 
@@ -105,23 +108,24 @@ def package_files(directory: Path, *, source=False) -> dict[str, bytes | None]:
                 if is_dir and child.name == "__pycache__":
                     continue
                 require(
-                    rel in (SKILL_CONTENTS if is_dir else SKILL_FILES), f"发布包含清单外文件或目录 {rel}"
+                    rel in (SKILL_CONTENTS if is_dir else SKILL_FILES),
+                    f"Release contains an unlisted file or directory at {rel}",
                 )
             if is_dir:
                 entries[rel] = None
                 scan(child)
             else:
                 data = read_file(child)
-                require(data is not None, "扫描时安装文件发生变化")
+                require(data is not None, "An installation file changed during the scan")
                 entries[rel] = data
 
     require(
         directory.is_dir() and directory.resolve() == directory and not directory.is_symlink(),
-        "找不到独立的 Skill 目录",
+        "Could not find a standalone skill directory",
     )
     scan(directory)
     if source and (missing := SKILL_FILES - entries.keys()):
-        raise ValueError(f"发布包缺少 {min(missing)}")
+        raise ValueError(f"Release is missing {min(missing)}")
     return entries
 
 
@@ -132,11 +136,11 @@ def hashes(entries):
 def decode(raw):
     def unique(pairs):
         obj = dict(pairs)
-        require(len(obj) == len(pairs), "JSON 存在重复键，禁止自动改写")
+        require(len(obj) == len(pairs), "Refusing to rewrite JSON with duplicate keys")
         return obj
 
     result = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
-    require(isinstance(result, dict), "配置或安装记录必须是 JSON 对象")
+    require(isinstance(result, dict), "The configuration or installation record must be a JSON object")
     return result
 
 
@@ -147,7 +151,7 @@ def merged(root, before, *, source=None, factory=hooks.config):
     for name in hooks.EVENTS:
         require(
             len(data["hooks"][name]) == len(original.get("hooks", {}).get(name, [])) + 1,
-            "检测到不属于本次安装的同名 hook，已停止",
+            "Stopped because an unrelated hook already uses this name",
         )
     return (json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode()
 
@@ -162,7 +166,9 @@ def lock(root):
     try:
         handle = path.open("xb")
     except FileExistsError as exc:
-        raise ValueError("存在安装锁，请检查并发进程或按安装说明排查残留锁") from exc
+        raise ValueError(
+            "An installation lock exists. Check for another installer or see the installation guide for stale locks"
+        ) from exc
     opened = None
     ready = False
     try:
@@ -191,7 +197,7 @@ class Installer:
     control = CONTROL
     parents = PARENTS
     record_format = INSTALL_FORMAT
-    scope = "项目"
+    scope = "project"
     root_of = staticmethod(project_root)
     hook_factory = staticmethod(hooks.config)
 
@@ -210,23 +216,26 @@ class Installer:
 
     def validate(self, record: dict):
         """Check the entire package and configuration before changing anything."""
-        require(record.get("root") == digest(str(self.root)), "安装记录不属于当前目录")
+        require(
+            record.get("root") == digest(str(self.root)),
+            "The installation record belongs to a different directory",
+        )
         # Older installers also check the format, but not the exact inventory.
         # A new generation stops them from removing this release by mistake.
         require(
             record.get("format") == self.record_format and record.get("version") == __version__,
-            "安装记录格式或发行版本不符，请核对安装包，用原版本预览卸载",
+            "The installation record format or release version does not match. Check the package and use the original version to preview the uninstall",
         )
         require(
             isinstance(record.get("created"), list)
             and set(record["created"]) <= set(self.parents) | {".swarm-it"},
-            "安装目录记录无效",
+            "Invalid installation directory record",
         )
         phase = record.get("phase")
-        require(phase in ("installing", "installed", "removing"), "安装阶段未知")
+        require(phase in ("installing", "installed", "removing"), "Unknown installation phase")
         require(
             {p.name for p in self.meta.iterdir()} <= {"manifest.json", "hooks.before.json", "package"},
-            "安装记录目录存在未知文件",
+            "The installation record directory contains unknown files",
         )
         # A historical inventory may include unrelated local drafts. Only
         # this release's known files and directories are eligible for removal.
@@ -239,7 +248,7 @@ class Installer:
                 isinstance(files[name], str) and re.fullmatch("[0-9a-f]{64}", files[name])
                 for name in SKILL_FILES
             ),
-            "安装文件记录与发行清单不符，请先保存并核对本地文件，用原版本预览卸载",
+            "Installed files differ from the release manifest. Save and review local files, then use the original version to preview the uninstall",
         )
         current = read_file(self.config)
         prior = read_file(self.backup)
@@ -247,44 +256,68 @@ class Installer:
         current_hash = digest(current) if current is not None else None
         require(
             current_hash == record["after"] or (phase != "installed" and current_hash == before),
-            "hooks.json 有外部改动，请先人工核对，已停止",
+            "Stopped because hooks.json changed externally. Review it manually",
         )
         if prior is None and phase != "installed" and current_hash == before:
             prior = current  # Interrupted before backup, or after restoration.
-        require((digest(prior) if prior is not None else None) == before, "原 hooks 备份丢失或已变化")
-        require(not (self.staged.exists() and self.skill.exists()), "存在冲突的暂存目录")
+        require(
+            (digest(prior) if prior is not None else None) == before,
+            "The original hooks backup is missing or has changed",
+        )
+        require(
+            not (self.staged.exists() and self.skill.exists()),
+            "The staging directory conflicts with the installed skill",
+        )
         location = self.staged if self.staged.exists() else self.skill
         entries = hashes(package_files(location)) if location.exists() else {}
-        require(entries.items() <= record["files"].items(), "安装包存在改动、链接或新增文件，已停止")
+        require(
+            entries.items() <= record["files"].items(),
+            "Stopped because the package contains changes, links or extra files",
+        )
         if phase == "installed" or current_hash == record["after"]:
-            require(location == self.skill and entries == record["files"], "安装包不完整，已停止")
-            require(self.merged(prior) == current, "当前解释器、命令或备份与安装时不一致")
+            require(
+                location == self.skill and entries == record["files"],
+                "Stopped because the package is incomplete",
+            )
+            require(
+                self.merged(prior) == current,
+                "The interpreter, command or backup differs from the installation",
+            )
         return prior
 
     def restore(self, record, *, expected):
-        require(read_file(self.manifest) == expected, "安装记录发生变化，保留原件")
+        require(
+            read_file(self.manifest) == expected, "The installation record changed. Keeping the original"
+        )
         before = self.validate(record)
         record = {**record, "phase": "removing"}
         removing = dumps(record).encode("utf-8")
         atomic(self.manifest, removing, expected=expected)
         current = read_file(safe(self.root, self.config_name))
         if current != before:
-            require(current is not None and digest(current) == record["after"], "hooks.json 已变化")
+            require(current is not None and digest(current) == record["after"], "hooks.json changed")
             if before is None:
                 self.config.unlink()
             else:
                 atomic(self.config, before, expected=current)
-        require(read_file(self.config) == before, "原 hooks 未正确恢复，保留备份")
+        require(
+            read_file(self.config) == before, "Could not restore the original hooks. Keeping the backup"
+        )
         for directory in (safe(self.root, self.package), safe(self.root, self.control + "/package")):
             if directory.exists():
                 entries = hashes(package_files(directory))
-                require(entries.items() <= record["files"].items(), "清理前检测到外部改动")
+                require(
+                    entries.items() <= record["files"].items(), "Detected external changes before cleanup"
+                )
                 for rel in sorted(entries, key=lambda p: p.count("/"), reverse=True):
                     path = safe(directory, rel)
                     if entries[rel] is None:
                         path.rmdir()
                     else:
-                        require(digest(read_file(path)) == entries[rel], "清理时检测到外部改动")
+                        require(
+                            digest(read_file(path)) == entries[rel],
+                            "Detected external changes during cleanup",
+                        )
                         path.unlink()
                 directory.rmdir()
         self.cleanup_base = ".swarm-it" in record["created"]
@@ -294,12 +327,13 @@ class Installer:
                 directory.rmdir()
         # Package cleanup can take time. Recheck before discarding recovery data.
         require(
-            read_file(safe(self.root, self.config_name)) == before, "清理时 hooks.json 发生变化，保留备份"
+            read_file(safe(self.root, self.config_name)) == before,
+            "hooks.json changed during cleanup. Keeping the backup",
         )
         if self.backup.exists():
-            require(read_file(self.backup) == before, "清理时备份发生变化")
+            require(read_file(self.backup) == before, "The backup changed during cleanup")
             self.backup.unlink()
-        require(read_file(self.manifest) == removing, "安装记录发生变化")
+        require(read_file(self.manifest) == removing, "The installation record changed")
         try:
             self.manifest.unlink()
             self.meta.rmdir()
@@ -327,7 +361,7 @@ class Installer:
             atomic(self.manifest, installing, expected=None)
             if before is not None:
                 atomic(self.backup, before, expected=None)
-                require(read_file(self.backup) == before, "原 hooks 备份校验失败")
+                require(read_file(self.backup) == before, "Failed to verify the original hooks backup")
             self.staged.mkdir()
             for name, data in files.items():
                 path = safe(self.staged, name)
@@ -337,11 +371,13 @@ class Installer:
                     atomic(path, data, expected=None)
             for name in self.parents:
                 safe(self.root, name).mkdir(exist_ok=True)
-            require(not safe(self.root, self.package).exists(), "目标 Skill 已存在")
+            require(not safe(self.root, self.package).exists(), "The target skill already exists")
             self.staged.rename(self.skill)
-            require(hashes(package_files(self.skill)) == record["files"], "安装包校验失败")
-            require(self.merged(before) == after, "安装来源发生变化")
-            require(read_file(safe(self.root, self.config_name)) == before, "hooks 在安装期间发生变化")
+            require(hashes(package_files(self.skill)) == record["files"], "Package verification failed")
+            require(self.merged(before) == after, "The installation source changed")
+            require(
+                read_file(safe(self.root, self.config_name)) == before, "Hooks changed during installation"
+            )
             atomic(self.config, after, expected=before)
             self.validate(record)
             atomic(
@@ -359,39 +395,48 @@ class Installer:
             raise
 
     def run(self, *, apply, uninstall, merge_hooks):
-        require(not (uninstall and merge_hooks), "卸载不接受 --merge-hooks")
+        require(not (uninstall and merge_hooks), "Cannot use --merge-hooks with --uninstall")
         if self.meta.exists():
             raw = read_file(self.manifest)
-            require(raw is not None, "安装目录已存在，未找到有效清单")
+            require(raw is not None, "The installation directory exists but lacks a valid manifest")
             record = decode(raw)
             prior = self.validate(record)
             if uninstall:
                 if apply:
                     self.restore(record, expected=raw)
-                    return f"已卸载本{self.scope} SWARM_IT 并恢复原 hooks。任务记录保留。"
-                return "将移除本次安装并恢复原 hooks，保留所有任务记录。"
-            require(record["phase"] == "installed", "上次操作中断，先用 --uninstall 预览恢复")
+                    return f"Uninstalled SWARM_IT at {self.scope} scope and restored the original hooks. Task records retained."
+                return "This will remove the installation, restore the original hooks and keep all task records."
+            require(
+                record["phase"] == "installed",
+                "The previous operation was interrupted. Preview recovery with --uninstall first",
+            )
             require(
                 hashes(package_files(SOURCE, source=True)) == record["files"]
                 and digest(self.merged(prior, source=SOURCE / "scripts/swarm.py")) == record["after"],
-                "发布包已变化。请先按原版本卸载，再重新安装",
+                "The release package changed. Use the original version to uninstall before reinstalling",
             )
-            return f"本{self.scope}已按当前版本安装，无需写入。仍需单独核实信任和运行回执。"
-        require(not self.skill.exists(), "已有同名 Skill，拒绝接管或覆盖")
+            return f"The current version is already installed at {self.scope} scope. No changes needed. Verify trust and execution receipts separately."
+        require(
+            not self.skill.exists(),
+            "Refusing to take over or overwrite an existing skill with the same name",
+        )
         if uninstall:
-            return "没有本工具的安装记录，无需卸载。"
+            return "No SWARM_IT installation record found. Nothing to uninstall."
         before = read_file(self.config)
-        require(before is None or merge_hooks, "已有 hooks.json，合并须显式指定 --merge-hooks")
+        require(
+            before is None or merge_hooks, "hooks.json already exists. Specify --merge-hooks to merge it"
+        )
         files = package_files(SOURCE, source=True)
-        require(files.get("SKILL.md") and files.get("scripts/swarm.py"), "发布包缺少 SKILL.md 或 swarm.py")
+        require(
+            files.get("SKILL.md") and files.get("scripts/swarm.py"),
+            "The release is missing SKILL.md or swarm.py",
+        )
         after = self.merged(before, source=SOURCE / "scripts/swarm.py")
         if apply:
             self.install(files, before, after)
-            return f"{self.scope}安装完成。重启 Codex，在 Hooks 设置或 /hooks 逐项审阅，再验证实际触发。"
-        action = "备份并追加" if before is not None else "创建"
-        return (
-            f"将复制 {self.package}，{action} {self.config_name} 中的 {len(hooks.EVENTS)} 项命令。未写入。"
-        )
+            return f"SWARM_IT {self.scope} installation complete. Restart Codex, review each hook in Hooks settings or /hooks, then verify that it fires."
+        action = "back up and extend" if before is not None else "create"
+        return f"This will copy {self.package} and {action} {self.config_name} with {len(hooks.EVENTS)} hook commands. No changes written."
 
 
 def transact(factory, root, *, apply, uninstall, merge_hooks):
@@ -423,15 +468,25 @@ def run(root, *, apply=False, uninstall=False, merge_hooks=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SWARM_IT 项目级安装器。默认只预览，绝不授权 hooks。")
-    parser.add_argument("--root", required=True, help="现有本机项目目录")
-    parser.add_argument("--apply", action="store_true", help="执行已检查的变更")
-    parser.add_argument("--merge-hooks", action="store_true", help="备份既有项目 hooks.json 后追加")
-    parser.add_argument("--uninstall", action="store_true", help="校验安装清单后卸载或恢复中断操作")
+    parser = argparse.ArgumentParser(
+        description="Install SWARM_IT for a project. Defaults to a preview and never grants hook trust."
+    )
+    parser.add_argument("--root", required=True, help="Existing local project directory")
+    parser.add_argument("--apply", action="store_true", help="Apply the validated changes")
+    parser.add_argument(
+        "--merge-hooks",
+        action="store_true",
+        help="Back up the project's existing hooks.json and append the new hooks",
+    )
+    parser.add_argument(
+        "--uninstall",
+        action="store_true",
+        help="Verify the manifest, then uninstall or recover an interrupted operation",
+    )
     try:
         print(run(**vars(parser.parse_args())))
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
-        parser.exit(1, f"SWARM_IT 安装检查未通过。{exc}\n")
+        parser.exit(1, f"SWARM_IT installation check failed. {exc}\n")
 
 
 if __name__ == "__main__":

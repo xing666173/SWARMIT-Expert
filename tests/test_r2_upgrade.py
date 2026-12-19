@@ -36,7 +36,10 @@ class UpgradeTests(unittest.TestCase):
         }
         with patch.object(install, "SKILL_FILES", names | {added}, create=True):
             for apply in (False, True):
-                with self.subTest(apply=apply), self.assertRaisesRegex(ValueError, "原版本.*卸载"):
+                with (
+                    self.subTest(apply=apply),
+                    self.assertRaisesRegex(ValueError, "original version.*uninstall"),
+                ):
                     install.run(self.root, apply=apply, uninstall=True)
                 self.assertEqual(snapshot(self.root), installed)
         install.run(self.root, uninstall=True)
@@ -90,7 +93,7 @@ class UpgradeTests(unittest.TestCase):
                 original = self.manifest.read_bytes()
                 self.manifest.write_bytes(saved)
 
-        with patch.object(Path, "unlink", edit), self.assertRaisesRegex(ValueError, "安装记录"):
+        with patch.object(Path, "unlink", edit), self.assertRaisesRegex(ValueError, "installation record"):
             self.remove()
         self.assertEqual(self.manifest.read_bytes(), saved)
         self.manifest.write_bytes(original)

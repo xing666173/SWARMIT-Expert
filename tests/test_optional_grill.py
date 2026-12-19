@@ -46,17 +46,19 @@ class OptionalGrill(unittest.TestCase):
         self.assertEqual(
             [
                 r["name"]
-                for r in self.invoke("discover", "排期", "--phase", "plan", "--search-root", self.root)
+                for r in self.invoke("discover", "schedule", "--phase", "plan", "--search-root", self.root)
             ],
             ["swarm-plan"],
         )
         self.invoke("intake", "--goal", self.plan["goal"])
-        draft = self.invoke("revise", self.source, "--reason", "按原始输入和验收标准出图")
+        draft = self.invoke(
+            "revise", self.source, "--reason", "Draw from requirements and acceptance criteria"
+        )
         self.assertFalse(draft["confirmed"])
         self.assertEqual(draft["phase"], "draft")
         page = Path(draft["diagram"])
-        self.assertNotIn("澄清结果", page.read_text(encoding="utf8"))
-        self.assertIn("明确确认", page.read_text(encoding="utf8"))
+        self.assertNotIn("<h2>Clarifications</h2>", page.read_text(encoding="utf8"))
+        self.assertIn("explicit user confirmation", page.read_text(encoding="utf8"))
         self.assertEqual(self.invoke("plans")[-1], self.plan)
         self.assertEqual(len(self.invoke("verify")["verified"]), 4)
         page.unlink()
@@ -66,7 +68,7 @@ class OptionalGrill(unittest.TestCase):
             self.invoke("confirm", fp, "--evidence", " ")
         result = self.invoke("confirm", fp, "--evidence", "synthetic approval for test")
         self.assertTrue(result["confirmed"])
-        self.assertIn("持久模式", page.read_text(encoding="utf8"))
+        self.assertIn("persistent mode", page.read_text(encoding="utf8"))
         self.assertEqual(self.invoke("status")["gates"]["persistent"], "unknown")
 
     def test_empty_list_stays_empty_and_new_information_needs_a_new_confirmation(self):
@@ -76,14 +78,17 @@ class OptionalGrill(unittest.TestCase):
         page = Path(draft["diagram"])
         self.assertEqual(draft["fingerprint"], plan_hash(self.plan))
         self.assertEqual(self.invoke("plans")[-1], self.plan)
-        self.assertNotIn("澄清结果", page.read_text(encoding="utf8"))
+        self.assertNotIn("<h2>Clarifications</h2>", page.read_text(encoding="utf8"))
         self.invoke("confirm", draft["fingerprint"], "--evidence", "fixture v1")
-        self.plan.update(version="V2", clarifications=["改用 UTC 毫秒 <ms>"])
+        self.plan.update(version="V2", clarifications=["switch to UTC milliseconds <ms>"])
         self.save()
-        revised = self.invoke("revise", self.source, "--reason", "用户补充单位")
+        revised = self.invoke("revise", self.source, "--reason", "User specified the unit")
         self.assertFalse(revised["confirmed"])
-        self.assertIn("改用 UTC 毫秒 &lt;ms&gt;", page.read_text(encoding="utf8"))
-        self.assertIn("改用 UTC 毫秒 &lt;ms&gt;", (page.parent / "task_plan.md").read_text(encoding="utf8"))
+        self.assertIn("switch to UTC milliseconds &lt;ms&gt;", page.read_text(encoding="utf8"))
+        self.assertIn(
+            "switch to UTC milliseconds &lt;ms&gt;",
+            (page.parent / "task_plan.md").read_text(encoding="utf8"),
+        )
         with self.assertRaisesRegex(SwarmError, "SHA-256"):
             self.invoke("confirm", draft["fingerprint"], "--evidence", "stale")
 
@@ -95,8 +100,8 @@ class OptionalGrill(unittest.TestCase):
     def test_minimum_and_user_approval_remain_mandatory_without_interviews(self):
         self.plan["tasks"][2]["variants"].pop()
         self.save()
-        with self.assertRaisesRegex(SwarmError, "至少"):
+        with self.assertRaisesRegex(SwarmError, "At least 8 distinct native subagents"):
             self.invoke("validate", self.source)
         draft = self.invoke("init", self.source, "--capacity", "3")
-        with self.assertRaisesRegex(SwarmError, "至少"):
+        with self.assertRaisesRegex(SwarmError, "At least 8 distinct native subagents"):
             self.invoke("confirm", draft["fingerprint"], "--evidence", "intentional shortfall")

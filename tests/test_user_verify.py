@@ -20,9 +20,9 @@ from swarm_it.store import Store, principal
 class UserVerification(unittest.TestCase):
     def setUp(self):
         base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        self.root = base / "新对话 工作目录"
+        self.root = base / "new chat working directory"
         self.root.mkdir()
-        self.home = base / "临时 Codex"
+        self.home = base / "temp Codex"
         self.home.mkdir()
         self.enterContext(
             patch.dict(os.environ, CODEX_HOME=str(self.home), CODEX_THREAD_ID="fixture-user-owner")
@@ -55,8 +55,8 @@ class UserVerification(unittest.TestCase):
         report = json.loads(output)
         self.assertEqual(code, 3)
         self.assertEqual(report["scope"], "user")
-        self.assertEqual(report["ledger"]["events"]["PreToolUse"]["evidence"], "本版回读")
-        self.assertEqual(report["ledger"]["events"]["PostToolUse"]["evidence"], "未观察")
+        self.assertEqual(report["ledger"]["events"]["PreToolUse"]["evidence"], "Current readback")
+        self.assertEqual(report["ledger"]["events"]["PostToolUse"]["evidence"], "Not observed")
         self.assertNotIn("fixture-user-owner", output)
         self.assertNotIn("private fixture goal", output)
         self.assertEqual(before, store.db.read_bytes())
@@ -75,13 +75,13 @@ class UserVerification(unittest.TestCase):
 
     def test_user_receipts_are_not_evidence_for_a_different_home(self):
         store = self.fixture()
-        other = self.home.parent / "新的 Codex"
+        other = self.home.parent / "new Codex"
         other.mkdir()
         before = store.db.read_bytes()
         with patch.dict(os.environ, CODEX_HOME=str(other)):
             report = verify_host.check(self.root, "example", user=True)
         self.assertEqual(report["code"], 2)
-        self.assertIn("索引", str(report["errors"]))
+        self.assertIn("index", str(report["errors"]))
         self.assertFalse(list(other.iterdir()))
         self.assertEqual(before, store.db.read_bytes())
         self.assertEqual(verify_host.check(self.root, "example", user=True)["code"], 3)
@@ -99,7 +99,7 @@ class UserVerification(unittest.TestCase):
         store.repair("example", principal())
         report = verify_host.check(self.root, "example", user=True)
         self.assertEqual(report["code"], 3)
-        self.assertEqual(report["ledger"]["events"]["PostToolUse"]["evidence"], "未观察")
+        self.assertEqual(report["ledger"]["events"]["PostToolUse"]["evidence"], "Not observed")
 
     def test_nested_workspaces_reject_duplicate_binding_but_allow_released_parent(self):
         self.fixture()
@@ -109,7 +109,7 @@ class UserVerification(unittest.TestCase):
         with patch.object(Store, "connect", side_effect=AssertionError("unexpected writable connection")):
             conflict = verify_host.check(self.root, "example", user=True)
         self.assertEqual(conflict["code"], 2)
-        self.assertIn("冲突", str(conflict["errors"]))
+        self.assertIn("conflict", str(conflict["errors"]))
         self.assertEqual(original, parent.db.read_bytes())
         with parent.connect() as db:
             parent.bind(db, "parent", None)
@@ -124,7 +124,7 @@ class UserVerification(unittest.TestCase):
         marker.unlink()
         report = verify_host.check(self.root, "example", user=True)
         self.assertEqual(report["code"], 2)
-        self.assertIn("损坏", str(report["errors"]))
+        self.assertIn("corrupt", str(report["errors"]))
         self.assertFalse(marker.exists())
 
     def test_untrusted_user_registration_is_blocking(self):
@@ -137,9 +137,9 @@ class UserVerification(unittest.TestCase):
         )
         code, output = self.cli("--run", "example")
         self.assertEqual(code, 2)
-        self.assertIn("用户", output)
-        self.assertIn("Stop | 未信任", output)
-        self.assertIn("阻塞", output)
+        self.assertIn("user", output)
+        self.assertIn("Stop | untrusted", output)
+        self.assertIn("Blocked", output)
 
     def test_discovery_checks_user_code_without_executing_it(self):
         self.fixture()
@@ -185,7 +185,7 @@ class UserVerification(unittest.TestCase):
         self.fixture()
         result = verify_host.check(self.root, "example", user=True)
         self.assertEqual(result["code"], 2)
-        self.assertIn("同时绑定", str(result["errors"]))
+        self.assertIn("also bound", str(result["errors"]))
 
     def test_sidecars_checked_only_for_the_selected_ledger(self):
         with patch.dict(os.environ, CODEX_THREAD_ID="other-project-owner"):
@@ -199,7 +199,7 @@ class UserVerification(unittest.TestCase):
                 report = verify_host.check(self.root, "example", user=True)
                 self.assertEqual(report["code"], 2)
                 self.assertIsNone(report["ledger"])
-                self.assertIn("日志", str(report["errors"]))
+                self.assertIn("journal", str(report["errors"]))
                 self.assertEqual(sidecar.read_bytes(), b"preserve")
                 sidecar.unlink()
                 self.assertEqual(verify_host.check(self.root, "example", user=True)["code"], 3)
@@ -215,4 +215,4 @@ class UserVerification(unittest.TestCase):
                 self.assertEqual(before, set(store.base.iterdir()))
                 self.assertEqual(report["code"], 2)
                 self.assertIsNone(report["ledger"])
-                self.assertIn("日志", str(report["errors"]))
+                self.assertIn("journal", str(report["errors"]))

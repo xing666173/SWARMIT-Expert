@@ -28,7 +28,7 @@ class WatchProjection(unittest.TestCase):
         self.assertEqual((action["kind"], action["actor"]), ("replace", "main"))
         (item,) = result["checks"]
         self.assertIn(action["action"], item["action"])
-        self.assertNotIn("纠偏", item["action"])
+        self.assertNotIn("correct", item["action"].lower())
         self.call("main", "send", "main", A, "use cents", "--replace", "M1")
         (item,) = self.call("main", "watch")["checks"]
         self.assertEqual(item["key"], A)
@@ -67,10 +67,10 @@ class WatchProjection(unittest.TestCase):
         self.call("main", "send", "main", B, "check")
         self.call("main", "pause", "--reason", "internal management note")
         owner = self.call("main", "watch")
-        self.assertNotRegex(str(owner["checks"]), "签收|换版|纠偏回执|M1|M2")
+        self.assertNotRegex(str(owner["checks"]), "(?i)receipt|replac|acknowledge|M1|M2")
         worker = self.call(A, "watch")
         self.assertNotIn("internal management note", str(worker))
-        self.assertIn("暂停", str(worker["checks"]))
+        self.assertIn("pause", str(worker["checks"]).lower())
         self.call(A, "report", A, "--current", "saved", "--next", "waiting", "--hold")
         self.assertFalse(self.call(A, "watch")["checks"])
 
@@ -91,7 +91,7 @@ class WatchProjection(unittest.TestCase):
         (action,) = result["coordination"]["actions"]
         self.assertEqual(action["kind"], "source")
         self.assertIn(action["action"], str(result["checks"]))
-        self.assertNotRegex(str(result["checks"]), "换版|纠偏")
+        self.assertNotRegex(str(result["checks"]), "(?i)replac|correct")
         self.assertFalse(self.call(E, "watch")["checks"])
 
     def test_worker_cannot_observe_competitor_or_other_branches(self):

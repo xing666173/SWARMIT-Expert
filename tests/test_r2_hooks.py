@@ -40,9 +40,9 @@ class HookBoundaries(unittest.TestCase):
     def assert_incomplete(self):
         gate = self.cmd("preflight")
         self.assertFalse(gate["ok"])
-        self.assertIn("压缩", str(gate["issues"]))
-        self.assertIn("压缩", str(self.host()["errors"]))
-        with self.assertRaisesRegex(common.SwarmError, "压缩"):
+        self.assertIn("compaction", str(gate["issues"]))
+        self.assertIn("compaction", str(self.host()["errors"]))
+        with self.assertRaisesRegex(common.SwarmError, "compaction"):
             self.cmd("resume", "--evidence", "late callback")
         self.assertEqual(self.cmd("status")["phase"], "paused")
 
@@ -56,16 +56,16 @@ class HookBoundaries(unittest.TestCase):
                 self.compact(manual, manual)
                 self.cmd("resume", "--evidence", "complete new checkpoint")
                 self.assertEqual(self.cmd("status")["phase"], "active")
-                self.assertNotIn("trigger", str(self.host()["pending"]))
+                self.assertNotIn("Missing matching triggers", str(self.host()["pending"]))
 
     def test_legacy_compaction_without_trigger_records_weaker_evidence(self):
         self.compact({}, {})
         self.assertTrue(self.cmd("preflight")["ok"])
         self.cmd("resume", "--evidence", "checked full sequence")
         self.assertIn("trigger", (self.flow.home / "progress.md").read_text("utf-8"))
-        self.assertIn("trigger", str(self.host()["pending"]))
+        self.assertIn("Missing matching triggers", str(self.host()["pending"]))
         self.compact({"trigger": "auto"}, {"trigger": "auto"})
-        self.assertNotIn("trigger", str(self.host()["pending"]))
+        self.assertNotIn("Missing matching triggers", str(self.host()["pending"]))
 
     def test_unrecognized_compaction_trigger_neither_matches_nor_leaks(self):
         unsupported = {"trigger": "fixture-extension"}
@@ -86,7 +86,7 @@ class HookBoundaries(unittest.TestCase):
         self.fire("SessionStart", source="startup")
         gate = self.cmd("preflight")
         self.assertFalse(gate["ok"])
-        for missing in ("PreToolUse", "PostToolUse", "持久模式"):
+        for missing in ("PreToolUse", "PostToolUse", "persistent mode"):
             self.assertIn(missing, str(gate["issues"]))
         self.flow.credentials()
         self.cmd("resume", "--evidence", "restart verified")
@@ -113,9 +113,9 @@ class HookBoundaries(unittest.TestCase):
         stop = observations["events"]["SubagentStop"]
         self.assertEqual(start["at"], stop["at"])
         self.assertGreater(start["seq"], stop["seq"])
-        self.assertIn("尚无对应的停止回执", str(observations["pending"]))
+        self.assertIn("missing matching stop receipts", str(observations["pending"]))
         self.fire("SubagentStop", child="worker")
-        self.assertNotIn("尚无对应的停止回执", str(self.host()["pending"]))
+        self.assertNotIn("missing matching stop receipts", str(self.host()["pending"]))
 
     def test_expired_persistence_pauses_on_first_worker_callback(self):
         (order,) = self.flow.dispatch()

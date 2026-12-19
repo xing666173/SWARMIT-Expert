@@ -46,7 +46,7 @@ class RuntimeReview(unittest.TestCase):
         self.assertEqual(self.rows()[key]["status"], "running")
         self.assertTrue(self.rows()[key].get("host_stopped"))
         checks = self.cmd("watch")["checks"]
-        self.assertTrue(any(c["key"] == key and "已停止" in c["action"] for c in checks))
+        self.assertTrue(any(c["key"] == key and "stopped" in c["action"] for c in checks))
 
     def test_reused_worker_stops_on_latest_assignment_even_when_earlier_in_plan(self):
         _, old = self.flow.dispatch(2)
@@ -151,7 +151,7 @@ class RuntimeReview(unittest.TestCase):
         self.assertEqual(self.pre(), "deny")
         self.assertIsNone(self.pre("send_message"))
         self.assertFalse(any(r.get("permitted") for r in self.rows().values()))
-        self.assertIn("目录", str(self.cmd("watch")["checks"]))
+        self.assertIn("Directory", str(self.cmd("watch")["checks"]))
         self.assertEqual(note.read_bytes(), b"keep")
 
     def test_local_start_requires_empty_directory_but_can_report_after_start(self):
@@ -163,7 +163,7 @@ class RuntimeReview(unittest.TestCase):
         key = job["key"]
         note = Path(job["directory"]) / "partial.txt"
         note.write_bytes(b"unconfirmed")
-        with self.assertRaisesRegex(common.SwarmError, "目录"):
+        with self.assertRaisesRegex(common.SwarmError, "Directory"):
             self.cmd("start", key, "main", "--local")
         self.assertEqual(note.read_bytes(), b"unconfirmed")
         self.cmd("stop", key, "--reason", "confirmed no launch, protected old files")

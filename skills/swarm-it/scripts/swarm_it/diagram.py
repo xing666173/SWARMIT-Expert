@@ -11,7 +11,7 @@ from .records import plan_hash
 
 _CSS = """
 *{box-sizing:border-box}body{margin:0;background:#f3f7f9;color:#1a3649;
-font:16px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;overflow-wrap:anywhere}
+font:16px/1.6 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
 main{width:min(1120px,94%);margin:28px auto}header{background:#143344;color:white;
 padding:30px 34px;border-radius:16px;border-top:6px solid #38bfa6}
 header p{color:#d8e8ed;margin:0}h1,h2,h3,h4{line-height:1.35;margin:0}
@@ -25,7 +25,7 @@ section,article,figure{margin:0;background:white;border:1px solid #d8e0e0;border
 section,article{padding:18px 22px}ul{margin:5px 0 0;padding-left:22px}
 p{margin:7px 0}small,figcaption,.muted{color:#4a656e;font-size:14px}
 .req{display:grid;grid-template-columns:minmax(3em,12%) 1fr 1fr;gap:14px;padding:10px 0}
-.req+.req{border-top:1px solid #d8e0e0}.req span:before{content:"验收 · ";color:#526b77}
+.req+.req{border-top:1px solid #d8e0e0}.req span:before{content:"Acceptance · ";color:#526b77}
 figure{padding:14px;container-type:inline-size}.scroll{overflow:auto;overscroll-behavior-inline:contain}
 .scroll:focus-visible{outline:2px solid #087d70;outline-offset:2px}
 svg{display:block;margin:auto;max-width:none}svg.compact{max-width:100%}
@@ -57,13 +57,22 @@ def _e(value):
     return escape(str(value), quote=True)
 
 
+def _count(n, noun):
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+
+
 def _short(value, limit):
     """Budget half-em units, including the ellipsis and broad Latin capitals."""
     text = " ".join(str(value).split())
     remaining = limit
     cut = 0
     for i, char in enumerate(text):
-        remaining -= 2 if east_asian_width(char) in "WFA" or char.isupper() else 1.25
+        if char in " ijlt":
+            remaining -= 0.8
+        elif east_asian_width(char) in "WFA" or char.isupper() or char in "mw":
+            remaining -= 2
+        else:
+            remaining -= 1.25
         if remaining < 0:
             return _e(text[:cut] + "…")
         if remaining >= 2:
@@ -123,7 +132,7 @@ def _overview(tasks, levels):
     display_width = round(width * 1.15) if narrow else width
     parts = [
         f'<svg class="{style}" viewBox="0 0 {width} {height}" width="{display_width}" role="img" '
-        'aria-label="任务依赖图，箭头指向下游，同层可并行">'
+        'aria-label="Dependencies. Arrows point downstream. Tasks on the same level can run in parallel.">'
         '<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">'
         '<path d="M0 0 L6 3 L0 6Z" fill="#3f7c7a"/></marker></defs>'
     ]
@@ -153,7 +162,7 @@ def _overview(tasks, levels):
             f'<g data-id="{_e(task)}" transform="translate({x} {y})" text-anchor="middle">'
             f"<title>{_e(task)} · {_e(title)}</title>"
             f'<rect x="{-box // 2}" width="{box}" height="64" rx="10" fill="#edf7f4" stroke="#75aea3"/>'
-            f'<text y="23" fill="#09685d" font-size="14">{_short(task, 10 if narrow else 15)} · {n} 案</text>'
+            f'<text y="23" fill="#09685d" font-size="14">{_short(task, 8 if narrow else 13)} · {_count(n, "variant")}</text>'
             f'<text y="47" fill="#143344" font-weight="bold" font-size="15">'
             f"{_short(title, 16 if narrow else 21)}</text></g>"
         )
@@ -162,24 +171,26 @@ def _overview(tasks, levels):
 
 def _card(task):
     variants = task["variants"]
-    reqs = "、".join(map(_e, task["requirements"]))
-    deps = "、".join(map(_e, task.get("depends", ()))) or "无"
+    reqs = ", ".join(map(_e, task["requirements"]))
+    deps = ", ".join(map(_e, task.get("depends", ()))) or "None"
     layout = ' class="many"' if len(variants) >= 3 else ""
     parts = [
         f'<article{layout}><h3><span class="code">{_e(task["id"])}</span>{_e(task["title"])}</h3>',
-        f'<p class="muted">关联需求　{reqs}　／　依赖　{deps}</p>',
-        f"<p><b>任务验收</b>　{_e(task['acceptance'])}</p>",
+        f'<p class="muted">Requirements · {reqs} / Dependencies · {deps}</p>',
+        f"<p><b>Acceptance</b> · {_e(task['acceptance'])}</p>",
     ]
     if task.get("peers"):
-        parts.append("<p><b>横向协作</b>　" + "、".join(map(_e, task["peers"])) + "</p>")
+        parts.append("<p><b>Peers</b> · " + ", ".join(map(_e, task["peers"])) + "</p>")
     if len(variants) > 1:
-        parts.append('<div class="alt">同题并行 · 独立交稿，按同一标准择优或合并复验</div>')
+        parts.append(
+            '<div class="alt">Parallel variants · Submit independently. Apply the same criteria to select a winner or review a merge.</div>'
+        )
     parts.append('<div class="routes">')
     for item in variants:
-        checks = " → ".join(map(_e, item.get("checks", ()))) or "按实际阶段记录"
+        checks = " → ".join(map(_e, item.get("checks", ()))) or "Track progress by stage"
         parts.append(
             f'<div class="route"><h4>{_e(task["id"])}-{_e(item["id"])} · {_e(item["tool"])}</h4>'
-            f"<p>{_e(item['reason'])}</p><p><small>检查点　{checks}</small></p></div>"
+            f"<p>{_e(item['reason'])}</p><p><small>Checkpoints · {checks}</small></p></div>"
         )
     return "".join(parts) + "</div></article>"
 
@@ -190,53 +201,62 @@ def render(plan: dict, *, confirmed: bool = False) -> str:
     tasks = {task["id"]: task for task in plan["tasks"]}
     version = _e(plan["version"])
     notice = (
-        f"用户已确认 {version}。派工前仍需核对持久模式、记录、hooks 和可用名额。"
+        f"The user confirmed {version}. Before dispatch, check persistent mode, records, hooks and available slots."
         if confirmed is True
-        else f"请核对 {version} 的目标、分工、工具和验收标准。仅以用户明确确认的版本为准，生成此图不会授权派工。"
+        else f"Review the goal, assignments, tools and acceptance criteria for {version}. "
+        "Dispatch requires explicit user confirmation."
     )
     if not confirmed and not plan.get("clarifications"):
-        notice = "本版无补充澄清记录。" + notice
+        notice = "No clarifications recorded for this version. " + notice
     count = sum(len(task["variants"]) for task in tasks.values())
     graph, wide = _overview(tasks, levels)
     pan_css = f"@media screen{{@container (width < {wide}px){{.pan{{display:block}}}}}}" if wide else ""
     parts = [
-        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">',
+        '<!doctype html><html lang="en-GB"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
         "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">",
-        f"<title>SWARM_IT · 任务架构图 · {version}</title><style>{_CSS}{pan_css}</style></head><body><main>",
-        '<header><div class="stamp"><span>SWARM_IT　/　任务架构图</span>'
-        f'<span class="version">方案版本 {version}</span></div><h1>{_e(plan["goal"])}</h1>',
-        f'<p class="meta"><span>{len(plan["requirements"])} 项需求　·　{len(tasks)} 项任务　·　{count} 条路线'
-        f"</span><span>规划方法　{_e(plan['planner'])}</span></p></header>",
+        f"<title>SWARM_IT · Task plan · {version}</title><style>{_CSS}{pan_css}</style></head><body><main>",
+        '<header><div class="stamp"><span>SWARM_IT / Task plan</span>'
+        f'<span class="version">Version {version}</span></div><h1>{_e(plan["goal"])}</h1>',
+        f'<p class="meta"><span>{_count(len(plan["requirements"]), "requirement")} · {_count(len(tasks), "task")} · {_count(count, "variant")}'
+        f"</span><span>Planning method · {_e(plan['planner'])}</span></p></header>",
         f"<aside>{notice}</aside>",
     ]
     if plan.get("clarifications"):
-        parts.append("<h2>澄清结果</h2><section><ul>")
+        parts.append("<h2>Clarifications</h2><section><ul>")
         parts.extend(f"<li>{_e(s)}</li>" for s in plan["clarifications"])
         parts.append("</ul></section>")
-    parts.append("<h2>需求与验收</h2><section>")
+    parts.append("<h2>Requirements and acceptance criteria</h2><section>")
     for req in plan["requirements"]:
         parts.append(
             f'<div class="req"><b>{_e(req["id"])}</b><div>{_e(req["text"])}</div>'
             f"<span>{_e(req['acceptance'])}</span></div>"
         )
-    navigation = ' role="region" aria-label="可横向浏览的依赖图" tabindex="0"' if wide else ""
-    hint = '<span class="pan">可横向滑动，或聚焦图后按左右方向键。</span>' if wide else ""
+    navigation = (
+        ' role="region" aria-label="Horizontally scrollable dependency diagram" tabindex="0"'
+        if wide
+        else ""
+    )
+    hint = (
+        '<span class="pan">Scroll sideways or focus the diagram and use the left and right arrow keys.</span>'
+        if wide
+        else ""
+    )
     parts.extend(
         [
-            f'</section><h2>依赖关系</h2><figure>{hint}<div class="scroll"{navigation}>',
+            f'</section><h2>Dependencies</h2><figure>{hint}<div class="scroll"{navigation}>',
             graph,
-            "</div><figcaption>箭头指向下游。同层任务可并行，依赖满足且有空位即可补派，无需等待整层完成。"
-            "</figcaption></figure><h2>分工与方案</h2>",
+            "</div><figcaption>Arrows point downstream. Tasks on the same level can run in parallel. Start each task as soon as its dependencies are met and a slot is free."
+            "</figcaption></figure><h2>Assignments and variants</h2>",
         ]
     )
     for i, level in enumerate(levels, 1):
-        parts.append(f'<div class="stage">第 {i} 层　·　{len(level)} 项任务</div><div class="grid">')
+        parts.append(f'<div class="stage">Level {i} · {_count(len(level), "task")}</div><div class="grid">')
         parts.extend(_card(tasks[key]) for key in level)
         parts.append("</div>")
     parts.append(
-        f"<footer>SWARM_IT · {version}　每项任务仅发布一个复验通过的版本。"
-        "若确认内容发生变化，更新任务图并再次确认。"
-        f"<br><small>方案 SHA-256　<code>{plan_hash(plan)}</code></small></footer></main></body></html>"
+        f"<footer>SWARM_IT · {version} · Release one verified version per task. "
+        "If the agreed plan changes, update this diagram and get confirmation again."
+        f"<br><small>Plan SHA-256 · <code>{plan_hash(plan)}</code></small></footer></main></body></html>"
     )
     return "".join(parts)

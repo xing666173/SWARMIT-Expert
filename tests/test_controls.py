@@ -23,7 +23,7 @@ class Controls(unittest.TestCase):
         bad = self.flow.project / "duplicate.json"
         raw = self.flow.plan.read_text(encoding="utf-8")
         bad.write_text('{"version":"V2",' + raw[1:], encoding="utf-8")
-        with self.assertRaisesRegex(SwarmError, "重复"):
+        with self.assertRaisesRegex(SwarmError, "[Dd]uplicate"):
             controller.read_plan(bad)
 
     def test_intake_records_before_planning_and_remains_non_dispatchable(self):
@@ -50,10 +50,10 @@ class Controls(unittest.TestCase):
         self.assertEqual([r["version"] for r in invoke("plans")], ["intake", "V1"])
         self.assertIn("Calculate a summary first", (home / "task_plan.md").read_text("utf-8"))
         invoke("confirm", draft["fingerprint"], "--evidence", "approved fixture")
-        self.assertTrue(any("容量" in i for i in invoke("preflight")["issues"]))
+        self.assertTrue(any("capacity" in i for i in invoke("preflight")["issues"]))
         self.assertEqual(invoke("status")["capacity"], 0)
         invoke("capacity", "3", "--evidence", "fixture")
-        self.assertFalse(any("容量" in i for i in invoke("preflight")["issues"]))
+        self.assertFalse(any("capacity" in i for i in invoke("preflight")["issues"]))
         self.assertIn("Median of four values", (home / "findings.md").read_text("utf-8"))
 
     def test_cutover_rejects_an_old_child_despite_matching_subject(self):
@@ -61,7 +61,7 @@ class Controls(unittest.TestCase):
         self.flow.actor = "second"
         self.run_cmd("bind", "--takeover", "--evidence", "previous controller closed")
         self.flow.actor = "root"
-        with self.assertRaisesRegex(SwarmError, "旧主会话"):
+        with self.assertRaisesRegex(SwarmError, "old main session"):
             self.run_cmd(
                 "report",
                 order["key"],
@@ -103,7 +103,7 @@ class Controls(unittest.TestCase):
             self.run_cmd("cancel", "--reason", "requested")
         self.run_cmd("config", "test-setting", "--evidence", "before")
         self.run_cmd("stop", order["key"], "--reason", "host verified interrupted")
-        with self.assertRaisesRegex(SwarmError, "临时配置"):
+        with self.assertRaisesRegex(SwarmError, "temporary settings"):
             self.run_cmd("cancel", "--reason", "requested")
         self.run_cmd("config", "test-setting", "--restore", "--evidence", "checked original")
         self.run_cmd("cancel", "--reason", "user withdrew request")
@@ -286,10 +286,10 @@ class Controls(unittest.TestCase):
         self.launch_local_chain(reverse=True)
         (order,) = self.run_cmd("reserve", "--slots", 1)["dispatch"]
         self.flow.fire("PreToolUse", tool_name="spawn_agent")
-        with self.assertRaisesRegex(SwarmError, "原生启动"):
+        with self.assertRaisesRegex(SwarmError, "native launch"):
             self.run_cmd("start", order["key"], "main", "--local")
         self.flow.fire("SubagentStart", child="independent")
-        with self.assertRaisesRegex(SwarmError, "原生启动"):
+        with self.assertRaisesRegex(SwarmError, "native launch"):
             self.run_cmd("start", order["key"], "main", "--local")
         token = self.run_cmd("identify", as_child="independent")["subject"]
         self.run_cmd("start", order["key"], "/root/independent", "--subject", token)
@@ -317,7 +317,7 @@ class Controls(unittest.TestCase):
 
     def test_no_serial_shortcut_for_independent_routes(self):
         (order,) = self.run_cmd("reserve", "--slots", 1)["dispatch"]
-        with self.assertRaisesRegex(SwarmError, "严格串行"):
+        with self.assertRaisesRegex(SwarmError, "strictly sequential"):
             self.run_cmd("start", order["key"], "main", "--local")
 
     def test_serial_shortcut_rejected_for_branch_even_if_only_one_root(self):
@@ -331,12 +331,12 @@ class Controls(unittest.TestCase):
         rev = self.run_cmd("revise", path, "--reason", "branch after start")
         self.run_cmd("confirm", rev["fingerprint"], "--evidence", "fixture approval")
         (order,) = self.run_cmd("reserve", "--slots", 3)["dispatch"]
-        with self.assertRaisesRegex(SwarmError, "严格串行"):
+        with self.assertRaisesRegex(SwarmError, "strictly sequential"):
             self.run_cmd("start", order["key"], "main", "--local")
 
     def test_crlf_plan_confirmation_checks_exact_bytes(self):
         plan = json.loads(self.flow.plan.read_bytes())
-        plan.update(version="multiline", goal="第一行\r\n第二行")
+        plan.update(version="multiline", goal="first line\r\nsecond line")
         path = self.flow.project / "multiline.json"
         path.write_text(json.dumps(plan), encoding="utf-8")
         draft = self.run_cmd("revise", path, "--reason", "Windows multiline request")
@@ -344,7 +344,7 @@ class Controls(unittest.TestCase):
         original = diagram.read_bytes()
         self.assertIn(b"\r\n", original)
         diagram.write_bytes(original.replace(b"\r\n", b"\n"))
-        with self.assertRaisesRegex(SwarmError, "确认图"):
+        with self.assertRaisesRegex(SwarmError, "confirmation diagram"):
             self.run_cmd("confirm", draft["fingerprint"], "--evidence", "altered file")
         diagram.write_bytes(original)
         self.run_cmd("confirm", draft["fingerprint"], "--evidence", "same bytes")

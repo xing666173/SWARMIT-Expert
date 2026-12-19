@@ -19,9 +19,9 @@ function put(node, text) {
 function clock(at, full = false) {
   const d = new Date(at);
   if (!at || Number.isNaN(d.valueOf())) return "—";
-  const hhmmss = d.toLocaleTimeString("zh-CN", {hour12: false});
+  const hhmmss = d.toLocaleTimeString("en-GB", {hour12: false});
   if (!full && d.toDateString() === new Date().toDateString()) return hhmmss;
-  return d.toLocaleDateString("zh-CN") + " " + hhmmss;
+  return d.toLocaleDateString("en-GB") + " " + hhmmss;
 }
 function timestamp(at) {
   const time = element("time", "mono", clock(at));
@@ -32,31 +32,31 @@ function timestamp(at) {
   return time;
 }
 const statuses = new Map([
-  ["pending", ["待派工"]], ["reserved", ["待登记", "blue"]],
-  ["running", ["执行中", "teal"]], ["blocked", ["受阻", "red"]],
-  ["correcting", ["修正中", "amber"]], ["submitted", ["待复验", "blue"]],
-  ["passed", ["已通过", "teal"]], ["failed", ["未通过", "red"]],
-  ["superseded", ["已改派"]], ["selected", ["已采用", "solid"]],
-  ["rejected", ["未采用"]], ["paused", ["已暂停", "amber"]], ["stopped", ["已停止"]]
+  ["pending", ["Pending"]], ["reserved", ["Reserved", "blue"]],
+  ["running", ["Running", "teal"]], ["blocked", ["Blocked", "red"]],
+  ["correcting", ["Correcting", "amber"]], ["submitted", ["Awaiting review", "blue"]],
+  ["passed", ["Passed", "teal"]], ["failed", ["Failed", "red"]],
+  ["superseded", ["Reassigned"]], ["selected", ["Selected", "solid"]],
+  ["rejected", ["Not selected"]], ["paused", ["Paused", "amber"]], ["stopped", ["Stopped"]]
 ]);
 const phases = new Map([
-  ["intake", ["需求分析"]],
-  ["draft", ["规划中"]], ["active", ["协作中", "teal"]], ["paused", ["已暂停", "amber"]],
-  ["integrating", ["集成中", "blue"]], ["delivered", ["已交付", "solid"]], ["cancelled", ["已取消"]]
+  ["intake", ["Intake"]],
+  ["draft", ["Planning"]], ["active", ["In progress", "teal"]], ["paused", ["Paused", "amber"]],
+  ["integrating", ["Integrating", "blue"]], ["delivered", ["Delivered", "solid"]], ["cancelled", ["Cancelled"]]
 ]);
 const persistence = new Map([
-  ["host", ["宿主确认", "good"]], ["user", ["用户确认", "good"]],
-  ["off", ["未开启", "bad"]]
+  ["host", ["Host confirmed", "good"]], ["user", ["User confirmed", "good"]],
+  ["off", ["Off", "bad"]]
 ]);
-const hooks = new Map([["verified", ["已核验", "good"]], ["blocked", ["异常", "bad"]]]);
+const hooks = new Map([["verified", ["Verified", "good"]], ["blocked", ["Blocked", "bad"]]]);
 const actions = new Map(Object.entries({
-  intake: "接收需求", plan: "规划", confirm: "确认", reserve: "预留名额", start: "派工", report: "回报",
-  pause: "暂停", resume: "恢复", correct: "纠偏", submit: "提交", review: "复验",
-  audit: "核查", stop: "停止", retry: "改派", merge: "合并", select: "采用", reject: "未采用",
-  superseded: "已替代", rework: "返工", invalidate: "失效", archive: "归档",
-  integration: "集成", accept: "验收", deliver: "交付", persistent: "持久模式",
-  capacity: "容量", finding: "发现", config: "配置", cancel: "取消",
-  message: "协作消息", receipt: "签收反馈", resolution: "换版核实", void: "交接失效", disposition: "核实影响"
+  intake: "Intake", plan: "Plan", confirm: "Confirmation", reserve: "Reservation", start: "Dispatch", report: "Report",
+  pause: "Pause", resume: "Resume", correct: "Corrections", submit: "Submit", review: "Review",
+  audit: "Audit", stop: "Stop", retry: "Reassign", merge: "Merge", select: "Select", reject: "Not selected",
+  superseded: "Superseded", rework: "Rework", invalidate: "Invalidation", archive: "Archive",
+  integration: "Integration", accept: "Acceptance", deliver: "Delivery", persistent: "Persistent mode",
+  capacity: "Capacity", finding: "Finding", config: "Settings", cancel: "Cancellation",
+  message: "Message", receipt: "Receipt", resolution: "Replacement review", void: "Voided handoff", disposition: "Impact review"
 }));
 const liveStatuses = new Set(["reserved", "running", "blocked", "correcting", "paused"]);
 const needsAttention = r => !r.archived && (r.pendingAcks || r.stale || r.verifyStop || r.invalid_source || r.blocker ||
@@ -64,13 +64,13 @@ const needsAttention = r => !r.archived && (r.pendingAcks || r.stale || r.verify
 const inProgress = r => !r.archived && !r.invalid_source && !r.host_stopped && !r.blocker &&
   ["running", "correcting"].includes(r.status);
 const filters = [
-  ["全部方案", () => true],
-  ["进行中", inProgress, "执行中或修正中，受阻、来源失效或代理已停止的除外"],
-  ["需关注", needsAttention, "尚未解决的待回执、受阻、复验失败、停止、暂停、来源失效或回报待核实"],
-  ["待复验", r => !r.archived && !r.invalid_source && r.status === "submitted"],
-  ["已采用", r => r.status === "selected"]
+  ["All variants", () => true],
+  ["In progress", inProgress, "Running or correcting, excluding blocked work, invalid sources and stopped agents"],
+  ["Needs attention", needsAttention, "Pending replies, blockers, failed reviews, stops, pauses, invalid sources or stale reports"],
+  ["Awaiting review", r => !r.archived && !r.invalid_source && r.status === "submitted"],
+  ["Selected", r => r.status === "selected"]
 ];
-const status = code => statuses.get(code) || [code || "未知"];
+const status = code => statuses.get(code) || [code || "Unknown"];
 const views = new Map();
 let snapshot, selectedFilter = 0, nextId = 1;
 const search = byId("search");
@@ -79,7 +79,7 @@ const goal = byId("goal"), goalToggle = byId("goal-toggle");
 function openGoal(open) {
   goal.classList.toggle("open", open);
   goalToggle.setAttribute("aria-expanded", String(open));
-  put(goalToggle, open ? "收起目标" : "展开完整目标");
+  put(goalToggle, open ? "Collapse goal" : "Show full goal");
 }
 goalToggle.addEventListener("click", () => openGoal(!goal.classList.contains("open")));
 function measureGoal() {
@@ -87,7 +87,7 @@ function measureGoal() {
 }
 new ResizeObserver(measureGoal).observe(goal);
 
-function gate(name, [description, tone = "unknown"] = ["待核实"]) {
+function gate(name, [description, tone = "unknown"] = ["Needs verification"]) {
   const group = element("div");
   group.append(element("dt", "", name), element("dd", tone, description));
   return group;
@@ -95,43 +95,43 @@ function gate(name, [description, tone = "unknown"] = ["待核实"]) {
 function renderSummary(state) {
   const plan = state.plan || {};
   const g = state.gates || {};
-  const [label, color = ""] = phases.get(state.phase) || [state.phase || "未知"];
+  const [label, color = ""] = phases.get(state.phase) || [state.phase || "Unknown"];
   put(byId("phase"), label);
   byId("phase").className = "tag " + color;
   put(byId("run-id"), state.id);
-  put(byId("version"), plan.version ? "计划 " + plan.version : "");
+  put(byId("version"), plan.version ? "Plan " + plan.version : "");
   if (!snapshot || snapshot.plan?.goal !== plan.goal) {
     openGoal(false);
-    put(goal, plan.goal || "尚未记录任务目标");
+    put(goal, plan.goal || "No goal recorded yet");
     measureGoal();
   }
-  put(byId("snapshot"), "快照 #" + state.seq + "　更新于 " + clock(state.updated_at, true));
+  put(byId("snapshot"), "Snapshot #" + state.seq + " · Updated " + clock(state.updated_at, true));
   const participation = byId("participation");
   const counts = state.participation;
   participation.hidden = !counts || ![counts.minimum, counts.distinct, counts.peak].every(Number.isSafeInteger);
   if (!participation.hidden) {
     // Historical runs may have finished under an earlier participation policy.
     const closed = state.phase === "delivered" || state.phase === "cancelled";
-    const minimum = closed ? "" : " · 最低要求 " + counts.minimum + " 名";
+    const minimum = closed ? "" : " · Minimum " + counts.minimum;
     const wave = !closed && state.capacity > 0 && state.capacity < counts.minimum ?
-      " · 单批名额不足，分批累计" : "";
-    const reviewed = Number.isSafeInteger(counts.reviewed) ? " · 已提交并复验 " + counts.reviewed + " 名" : "";
-    const fresh = !closed && counts.fresh_needed > 0 ? " · 至少还需新增 " + counts.fresh_needed + " 名" : "";
-    put(participation, "本版已登记 " + counts.distinct + " 名子代理" + reviewed + minimum +
-      " · 登记在途峰值 " + counts.peak + wave + fresh);
+      " · Multiple batches required" : "";
+    const reviewed = Number.isSafeInteger(counts.reviewed) ? " · Submitted and reviewed " + counts.reviewed : "";
+    const fresh = !closed && counts.fresh_needed > 0 ? " · New agents needed " + counts.fresh_needed : "";
+    put(participation, "Agents registered " + counts.distinct + reviewed + minimum +
+      " · Peak concurrency " + counts.peak + wave + fresh);
   }
   byId("gates").replaceChildren(
-    gate("计划", state.confirmed === true ? ["已确认", "good"] : ["待确认"]),
-    gate("持久模式", persistence.get(g.persistent)),
+    gate("Plan", state.confirmed === true ? ["Confirmed", "good"] : ["Pending"]),
+    gate("Persistent mode", persistence.get(g.persistent)),
     gate("Hooks", hooks.get(g.hooks)),
-    gate("并发上限", [Number.isInteger(state.capacity) && state.capacity > 0 ? String(state.capacity) : "待核实", "plain"])
+    gate("Concurrency limit", [Number.isInteger(state.capacity) && state.capacity > 0 ? String(state.capacity) : "Needs verification", "plain"])
   );
   const issues = [...list(g.issues)];
   if (state.phase === "cancelled") {
-    issues.splice(0, issues.length, "取消依据 · " + show(state.cancel_reason));
+    issues.splice(0, issues.length, "Cancellation reason · " + show(state.cancel_reason));
   }
   if (state.phase === "paused" && state.pause_reason && state.pause_reason !== issues.join(" · ")) {
-    issues.unshift("暂停原因 · " + state.pause_reason);
+    issues.unshift("Pause reason · " + state.pause_reason);
   }
   const warnings = issues.map(issue => element("li", "", issue));
   byId("issues").replaceChildren(...warnings);
@@ -147,15 +147,15 @@ function renderDelivery(state) {
   const criteria = list(state.plan?.requirements);
   const acceptance = state.acceptance || {};
   const verified = criteria.filter(item => Object.hasOwn(acceptance, item.id)).length;
-  put(block.querySelector("summary"), "集成与最终验收　" + verified + " / " + criteria.length + " 项已复验");
-  const files = section("交付物");
-  labeled(files, "集成目录", integration.directory);
-  for (const item of list(integration.artifacts)) labeled(files, "整合产物", item.path);
-  for (const item of list(integration.assembled)) labeled(files, "定制交付", item.path);
-  const checks = section("按需求复验");
+  put(block.querySelector("summary"), "Integration and final acceptance · " + verified + " / " + criteria.length + " reviewed");
+  const files = section("Deliverables");
+  labeled(files, "Integration directory", integration.directory);
+  for (const item of list(integration.artifacts)) labeled(files, "Integrated file", item.path);
+  for (const item of list(integration.assembled)) labeled(files, "Custom deliverable", item.path);
+  const checks = section("Requirement review");
   for (const item of criteria) {
     labeled(checks, item.id, item.text);
-    labeled(checks, "验收证据", Object.hasOwn(acceptance, item.id) ? acceptance[item.id] : "待复验");
+    labeled(checks, "Acceptance evidence", Object.hasOwn(acceptance, item.id) ? acceptance[item.id] : "Awaiting review");
   }
   block.querySelector(".delivery-grid").replaceChildren(files, checks);
   if (snapshot?.phase !== state.phase || snapshot?.id !== state.id) block.open = state.phase === "delivered";
@@ -172,28 +172,28 @@ function displayRow(row, state, sameVersion) {
   const verifyStop = live && Boolean(row.host_stopped || (paused && row.status === "reserved"));
   let {current, next} = row;
   if (!row.reported_at && (archived || verifyStop || row.status === "stopped")) {
-    if (current === "已派工，等待首报") current = "未收到首报";
-    if (current === "等待原生代理启动") current = "未登记代理";
+    if (current === "Dispatched, awaiting first report") current = "No initial report";
+    if (current === "Waiting for native agent to start") current = "No agent registered";
   }
   if (state.phase === "cancelled" && !historical) {
-    next = "任务已取消，保留记录";
-    if (!row.agent && !row.reported_at && current === "等待分派") current = "未派工";
+    next = "Run cancelled. Record retained.";
+    if (!row.agent && !row.reported_at && current === "Awaiting dispatch") current = "Never dispatched";
   } else if (row.invalid_source) {
-    if (archived) next = "保留已失效合并稿";
-    else next = verifyStop ? "核实停工依据并记录停止" : "通知代理在安全点停止";
+    if (archived) next = "Invalid merge retained";
+    else next = verifyStop ? "Verify and record the stop" : "Ask the agent to stop at a safe checkpoint";
   } else if (historical) {
-    next = "保留历史记录";
+    next = "History retained";
   } else if (verifyStop) {
-    next = paused ? "核实停工依据并记录停止" : "核对证据后提交或记录停止";
+    next = paused ? "Verify and record the stop" : "Check the evidence, then submit or record the stop";
   } else if (live && row.status === "reserved") {
-    if (current === "等待原生代理启动") current = "尚未登记代理";
-    next = "核实启动情况后登记或记录停止";
+    if (current === "Waiting for native agent to start") current = "No agent registered yet";
+    next = "Check whether the agent started, then register it or record the stop";
   } else if (paused && !archived && row.status === "stopped") {
-    next = "核实停工依据，恢复后按需改派";
+    next = "Verify the stop. Reassign after resuming if needed.";
   } else if (paused && !archived && ["failed", "submitted"].includes(row.status)) {
-    next = "恢复后" + next;
-  } else if (unused && next === "返工或改派") {
-    next = "已采用 " + chosen + "，保留本稿失败证据";
+    next = "After resuming · " + next;
+  } else if (unused && next === "Rework or reassign") {
+    next = "Selected " + chosen + ". Retain evidence of this failure.";
   }
   return {
     ...row, current, next, unused, archived, verifyStop,
@@ -241,17 +241,17 @@ function section(title) {
 }
 // The exchange is a ledger view. Do not infer native delivery from a send or a progress report.
 const channels = new Map([
-  ["all", "全部"], ["peer", "横向"], ["up", "上行"], ["down", "下行"], ["correct", "纠偏"]
+  ["all", "All"], ["peer", "Peers"], ["up", "To lead"], ["down", "From lead"], ["correct", "Corrections"]
 ]);
-const messageKinds = new Map([["handoff", "交接"], ["feedback", "反馈"], ["note", "消息"]]);
+const messageKinds = new Map([["handoff", "Handoff"], ["feedback", "Feedback"], ["note", "Note"]]);
 const states = new Map([
-  ["pending", ["待回执", "amber"]], ["accepted", ["已签收", "teal"]],
-  ["rejected", ["拒收待主代理核查", "red"]], ["closed", ["已处理", "teal"]],
-  ["linked", ["已关联纠偏", "amber"]],
-  ["replaced", ["已换版 · 待签收", "blue"]], ["impact", ["已失效 · 待核查影响", "red"]],
-  ["void", ["已失效", ""]], ["editing", ["已回执 · 修正中", "blue"]],
-  ["checking", ["已提交 · 待复验", "blue"]], ["failed", ["复验未通过", "red"]],
-  ["passed", ["复验通过", "teal"]], ["reviewed", ["已复验", ""]]
+  ["pending", ["Awaiting reply", "amber"]], ["accepted", ["Accepted", "teal"]],
+  ["rejected", ["Rejected · Lead review needed", "red"]], ["closed", ["Resolved", "teal"]],
+  ["linked", ["Correction linked", "amber"]],
+  ["replaced", ["Replaced · Awaiting receipt", "blue"]], ["impact", ["Voided · Impact review needed", "red"]],
+  ["void", ["Voided", ""]], ["editing", ["Acknowledged · Correcting", "blue"]],
+  ["checking", ["Submitted · Awaiting review", "blue"]], ["failed", ["Review failed", "red"]],
+  ["passed", ["Review passed", "teal"]], ["reviewed", ["Reviewed", ""]]
 ]);
 const isOpen = item => ["pending", "rejected", "linked", "replaced", "impact", "editing", "checking"].includes(item.status);
 const ledger = byId("exchange"), feed = byId("exchange-list");
@@ -265,51 +265,51 @@ function correctionStatus(c, closed) {
 }
 function showFiles(parent, label, files) {
   for (const file of list(files)) {
-    const size = Number.isInteger(file.size) ? " · " + file.size.toLocaleString("zh-CN") + " B" : "";
+    const size = Number.isInteger(file.size) ? " · " + file.size.toLocaleString("en-GB") + " B" : "";
     labeled(parent, label, show(file.path) + size);
     if (file.sha256) parent.append(element("code", "hash", "SHA-256 " + file.sha256));
   }
 }
 function showCorrection(parent, c, closed) {
-  if (c.message) labeled(parent, "关联消息", c.message);
-  showFiles(parent, "指令前", c.before);
-  labeled(parent, "代理回执", c.ack || (closed ? "无回执" : "待回执"));
-  if (c.ack_at) labeled(parent, "回执时间", clock(c.ack_at));
-  if (JSON.stringify(c.before) !== JSON.stringify(c.ack_artifacts)) showFiles(parent, "回执稿", c.ack_artifacts);
-  if (c.submitted_at) labeled(parent, "提交时间", clock(c.submitted_at));
-  if (c.evidence) labeled(parent, "修正证据", c.evidence);
-  showFiles(parent, "修正稿", c.artifacts);
-  labeled(parent, "复验结果", c.retest || (closed ? "未复验" : "待复验"));
-  if (c.retested_at) labeled(parent, "复验时间", clock(c.retested_at));
+  if (c.message) labeled(parent, "Linked message", c.message);
+  showFiles(parent, "Before correction", c.before);
+  labeled(parent, "Agent reply", c.ack || (closed ? "No reply" : "Awaiting reply"));
+  if (c.ack_at) labeled(parent, "Replied at", clock(c.ack_at));
+  if (JSON.stringify(c.before) !== JSON.stringify(c.ack_artifacts)) showFiles(parent, "Files at reply", c.ack_artifacts);
+  if (c.submitted_at) labeled(parent, "Submitted at", clock(c.submitted_at));
+  if (c.evidence) labeled(parent, "Correction evidence", c.evidence);
+  showFiles(parent, "Revised file", c.artifacts);
+  labeled(parent, "Review result", c.retest || (closed ? "Not reviewed" : "Awaiting review"));
+  if (c.retested_at) labeled(parent, "Reviewed at", clock(c.retested_at));
 }
 function exchangeLine(item) {
   const {entry, direction, sender, recipient, status, version} = item;
   const node = element("li");
   node.dataset.direction = direction;
   const top = element("div", "exchange-head");
-  const [state, tone] = states.get(status) || ["待核实", "amber"];
-  const kind = direction === "correct" ? "修正指令" : messageKinds.get(entry.kind) || entry.kind;
+  const [state, tone] = states.get(status) || ["Needs verification", "amber"];
+  const kind = direction === "correct" ? "Correction" : messageKinds.get(entry.kind) || entry.kind;
   top.append(element("span", "tag " + tone, state),
     element("b", "", sender + " → " + recipient),
     element("span", "meta", [version, entry.id, channels.get(direction), kind].filter(Boolean).join(" · ")),
     timestamp(entry.at));
   node.append(top);
   if (direction === "correct") {
-    labeled(node, "指令", entry.instruction);
+    labeled(node, "Instruction", entry.instruction);
     showCorrection(node, entry, status === "void");
   } else {
-    if (entry.reply_to) labeled(node, "回复", entry.reply_to);
-    if (entry.source) labeled(node, "代交来源", entry.source);
-    if (entry.correction) labeled(node, "关联纠偏", entry.sender + " · " + entry.correction);
-    if (entry.replaces) labeled(node, "替换原件", entry.replaces);
-    if (entry.replacement) labeled(node, "换版消息", entry.replacement);
-    labeled(node, "正文", entry.text);
-    if (entry.directory) labeled(node, "来源目录", entry.directory);
-    showFiles(node, "随附文件", entry.files);
-    if (entry.ack) labeled(node, "回执", entry.ack);
-    if (entry.ack_at) labeled(node, "回执时间", clock(entry.ack_at));
-    if (entry.resolution) labeled(node, "处理结果", entry.resolution);
-    if (entry.resolved_at) labeled(node, "处理时间", clock(entry.resolved_at));
+    if (entry.reply_to) labeled(node, "In reply to", entry.reply_to);
+    if (entry.source) labeled(node, "Forwarded from", entry.source);
+    if (entry.correction) labeled(node, "Linked correction", entry.sender + " · " + entry.correction);
+    if (entry.replaces) labeled(node, "Replaces", entry.replaces);
+    if (entry.replacement) labeled(node, "Replaced by", entry.replacement);
+    labeled(node, "Message", entry.text);
+    if (entry.directory) labeled(node, "Source directory", entry.directory);
+    showFiles(node, "Attached file", entry.files);
+    if (entry.ack) labeled(node, "Reply", entry.ack);
+    if (entry.ack_at) labeled(node, "Replied at", clock(entry.ack_at));
+    if (entry.resolution) labeled(node, "Resolution", entry.resolution);
+    if (entry.resolved_at) labeled(node, "Resolved at", clock(entry.resolved_at));
   }
   return node;
 }
@@ -352,7 +352,7 @@ function renderExchange(state) {
   const alerts = new Map();
   const terminal = ["cancelled", "delivered"].includes(state.phase);
   const old = version => terminal || Boolean(version && version !== state.plan?.version);
-  const actor = key => key === "main" ? "主代理" : [key, rows.get(key)?.agent].filter(Boolean).join(" · ");
+  const actor = key => key === "main" ? "Lead agent" : [key, rows.get(key)?.agent].filter(Boolean).join(" · ");
   function messageStatus(entry) {
     if (old(entry.version)) return isOpen(entry) ? "void" : entry.status;
     if (entry.needs_check) return "impact";
@@ -395,9 +395,9 @@ function renderExchange(state) {
     for (const button of byId("channels").children) {
       put(button.lastElementChild, String(totals[button.dataset.channel]));
     }
-    put(byId("exchange-counts"), "横向 " + totals.peer + "　上行 " + totals.up + "　下行 " +
-      totals.down + "　纠偏 " + totals.correct);
-    put(byId("exchange-alert"), unresolved ? "未解决 " + unresolved + " · 待回执 " + pending : "无待处理");
+    put(byId("exchange-counts"), "Peers " + totals.peer + " · To lead " + totals.up + " · From lead " +
+      totals.down + " · Corrections " + totals.correct);
+    put(byId("exchange-alert"), unresolved ? "Open " + unresolved + " · Awaiting reply " + pending : "All resolved");
     byId("exchange-alert").className = unresolved ? "amber" : "teal";
     filterExchange(false);
     lastFeed = signature;
@@ -419,48 +419,48 @@ function timeline(events, recent = false) {
 function details(data) {
   const {row, title, tool, reason, requirements, dependencies, checks, acceptance} = data;
   const root = element("div", "detail-grid");
-  const task = section("任务与依据");
-  labeled(task, "任务", title);
-  labeled(task, "分工", [row.version, row.key, row.agent].filter(Boolean).join(" · "));
-  if (row.replaces) labeled(task, "接替轮次", row.replaces);
+  const task = section("Task and requirements");
+  labeled(task, "Task", title);
+  labeled(task, "Assignment", [row.version, row.key, row.agent].filter(Boolean).join(" · "));
+  if (row.replaces) labeled(task, "Replaces round", row.replaces);
   for (const req of requirements) {
-    labeled(task, show(req.id), req.text || "未记录说明");
-    if (req.acceptance) labeled(task, "验收标准", req.acceptance);
+    labeled(task, show(req.id), req.text || "No description recorded");
+    if (req.acceptance) labeled(task, "Acceptance criteria", req.acceptance);
   }
-  if (acceptance) labeled(task, "任务验收", acceptance);
-  labeled(task, "上游依赖", dependencies.join("、") || "未列出");
-  labeled(task, "执行工具", [tool, reason].filter(Boolean).join(" · "));
-  if (checks.length) labeled(task, "检查点", checks.map(show).join(" → "));
-  if (list(row.sources).length) labeled(task, "合并来源", row.sources.join("、"));
-  if (list(row.previous_sources).length) labeled(task, "原稿来源", row.previous_sources.join("、"));
+  if (acceptance) labeled(task, "Task criteria", acceptance);
+  labeled(task, "Dependencies", dependencies.join(", ") || "None listed");
+  labeled(task, "Tool", [tool, reason].filter(Boolean).join(" · "));
+  if (checks.length) labeled(task, "Checkpoints", checks.map(show).join(" → "));
+  if (list(row.sources).length) labeled(task, "Merge sources", row.sources.join(", "));
+  if (list(row.previous_sources).length) labeled(task, "Original sources", row.previous_sources.join(", "));
 
-  const work = section("执行与纠偏");
-  if (row.invalid_source) labeled(work, "失效来源", row.invalid_source);
-  labeled(work, row.invalid_source ? "上次工作" : "当前工作", row.current);
-  labeled(work, "下一步", row.next);
-  if (row.blocker) labeled(work, "阻塞原因", row.blocker);
+  const work = section("Work and corrections");
+  if (row.invalid_source) labeled(work, "Invalid source", row.invalid_source);
+  labeled(work, row.invalid_source ? "Last activity" : "Current work", row.current);
+  labeled(work, "Next step", row.next);
+  if (row.blocker) labeled(work, "Blocker", row.blocker);
   const closed = row.archived || row.invalid_source || row.status === "stopped";
   for (const correction of list(row.corrections)) {
     const item = element("div", "correction");
     const [state, tone] = states.get(correctionStatus(correction, closed));
     item.append(timestamp(correction.at), element("span", "tag " + tone, state));
-    if (correction.version) labeled(item, "确认版", correction.version);
-    labeled(item, correction.id ? "修正指令 " + correction.id : "修正指令", correction.instruction);
+    if (correction.version) labeled(item, "Confirmed version", correction.version);
+    labeled(item, correction.id ? "Correction " + correction.id : "Correction", correction.instruction);
     showCorrection(item, correction, closed);
     work.append(item);
   }
-  const review = section("产物与验收");
-  labeled(review, "工作目录", row.directory);
-  showFiles(review, "产物", row.artifacts);
-  if (!list(row.artifacts).length) review.append(element("p", "muted", "暂无产物"));
-  for (const proof of list(row.evidence)) labeled(review, "证据", proof);
-  labeled(review, "评审结论", row.review || "尚无结论");
-  if (row.selection_reason) labeled(review, "采用理由", row.selection_reason);
+  const review = section("Artifacts and review");
+  labeled(review, "Working directory", row.directory);
+  showFiles(review, "Artifact", row.artifacts);
+  if (!list(row.artifacts).length) review.append(element("p", "muted", "No artifacts yet"));
+  for (const proof of list(row.evidence)) labeled(review, "Evidence", proof);
+  labeled(review, "Review decision", row.review || "No decision yet");
+  if (row.selection_reason) labeled(review, "Selection rationale", row.selection_reason);
 
-  const history = section("状态历史");
+  const history = section("Status history");
   const items = element("ol", "timeline");
   items.append(...timeline(row.history));
-  history.append(items.childElementCount ? items : element("p", "muted", "暂无状态记录"));
+  history.append(items.childElementCount ? items : element("p", "muted", "No status changes yet"));
   root.append(task, work, review, history);
   return root;
 }
@@ -479,7 +479,7 @@ function renderDetails(view) {
   const updated = view.content.querySelector(".timeline");
   if (updated && updated.scrollHeight > updated.clientHeight) {
     updated.tabIndex = 0;
-    updated.setAttribute("aria-label", "滚动查看状态历史");
+    updated.setAttribute("aria-label", "Scroll through status history");
     if (top) updated.scrollTop = updated.scrollHeight - remaining;
     if (focused) updated.focus({preventScroll: true});
   }
@@ -519,8 +519,8 @@ function createView(key) {
   return view;
 }
 function displayStatus(row) {
-  if (!row.archived && row.invalid_source) return ["来源失效", "red"];
-  return row.verifyStop ? ["待核实", "amber"] : status(row.status);
+  if (!row.archived && row.invalid_source) return ["Invalid source", "red"];
+  return row.verifyStop ? ["Needs verification", "amber"] : status(row.status);
 }
 function renderRow(view, data) {
   view.data = data;
@@ -529,33 +529,33 @@ function renderRow(view, data) {
   const stopping = !row.archived && row.invalid_source;
   const [label, tone = ""] = displayStatus(row);
   const code = [row.task, row.variant].filter(Boolean).join("-");
-  const round = row.round == null ? "" : " · 第 " + row.round + " 轮";
+  const round = row.round == null ? "" : " · Round " + row.round;
   const titleGroup = element("span", "title-group");
   titleGroup.append(line(title, "title"), line(code + round, "meta"));
   view.toggle.replaceChildren(titleGroup);
-  const unassigned = row.status === "reserved" ? "未登记" : "未分配";
+  const unassigned = row.status === "reserved" ? "Unregistered" : "Unassigned";
   agent.replaceChildren(line(row.agent || unassigned, "mono"), line(tool, "meta"));
   state.replaceChildren(element("span", "tag " + tone, label));
-  if (row.unused) state.append(line("未采用", "muted"));
-  if (row.stale && label !== "待核实") state.append(element("span", "stale", "待核实"));
-  if (row.host_stopped) state.append(element("span", "blocker", "代理已停止"));
-  if (row.pendingAcks) state.append(element("span", "awaiting", "待回执 " + row.pendingAcks));
+  if (row.unused) state.append(line("Not selected", "muted"));
+  if (row.stale && label !== "Needs verification") state.append(element("span", "stale", "Needs verification"));
+  if (row.host_stopped) state.append(element("span", "blocker", "Agent stopped"));
+  if (row.pendingAcks) state.append(element("span", "awaiting", "Awaiting reply " + row.pendingAcks));
   if (row.total > 0 && Number.isInteger(row.done) && row.done >= 0 && row.done <= row.total) {
     const bar = element("progress");
     bar.max = row.total;
     bar.value = row.done;
-    bar.setAttribute("aria-label", "已完成检查点");
+    bar.setAttribute("aria-label", "Completed checkpoints");
     checks.replaceChildren(element("span", "mono", row.done + " / " + row.total), bar);
   } else {
-    checks.replaceChildren(element("span", "muted", row.total > 0 ? "待核实" : "按阶段"));
+    checks.replaceChildren(element("span", "muted", row.total > 0 ? "Needs verification" : "By stage"));
   }
-  const work = row.invalid_source ? (stopping ? "待核实停工" : "来源失效") : row.current;
+  const work = row.invalid_source ? (stopping ? "Verify stop" : "Invalid source") : row.current;
   current.replaceChildren(line(work));
   if (row.blocker) current.append(line(row.blocker, "blocker"));
   next.replaceChildren(line(row.next));
-  report.replaceChildren(row.reported_at ? timestamp(row.reported_at) : element("span", "muted", "暂无回报"));
+  report.replaceChildren(row.reported_at ? timestamp(row.reported_at) : element("span", "muted", "No report yet"));
   if (row.stale && !row.reported_at && (row.started_at || row.reserved_at)) {
-    report.append(line(row.started_at ? "启动于" : "预留于", "muted"), timestamp(row.started_at || row.reserved_at));
+    report.append(line(row.started_at ? "Started" : "Reserved", "muted"), timestamp(row.started_at || row.reserved_at));
   }
   const terms = Array.from(state.children, badge => badge.textContent);
   terms.push(work);
@@ -587,8 +587,8 @@ function applyFilter() {
     put(button.lastElementChild, String(counts[i]));
   });
   byId("empty").hidden = displayed > 0;
-  put(byId("empty"), views.size ? "没有符合筛选条件的方案" : "尚无方案，派工记录将自动显示在这里");
-  put(byId("count"), "显示 " + displayed + " / " + views.size + " 条记录，含历史轮次");
+  put(byId("empty"), views.size ? "No variants match your filters" : "Assignments will appear here as agents start work.");
+  put(byId("count"), "Showing " + displayed + " / " + views.size + " records, including earlier rounds");
 }
 function render(state) {
   renderSummary(state);
@@ -617,7 +617,7 @@ function render(state) {
   });
   applyFilter();
   const events = timeline(state.events, true);
-  byId("event-list").replaceChildren(...(events.length ? events : [element("li", "muted", "暂无动态")]));
+  byId("event-list").replaceChildren(...(events.length ? events : [element("li", "muted", "No events yet")]));
   snapshot = state;
 }
 function valid(state) {
@@ -658,12 +658,12 @@ async function sync() {
     }
     warning.hidden = true;
     connection.className = "live";
-    put(connection, "自动同步");
+    put(connection, "Live");
     put(byId("sync-time"), clock(new Date()));
   } catch {
     connection.className = "lost";
-    put(connection, "同步中断");
-    put(warning, snapshot ? "未收到有效更新，保留上次快照。正在自动重试。" : "暂未获取有效数据，正在自动重试。");
+    put(connection, "Disconnected");
+    put(warning, snapshot ? "No valid update. Showing the last snapshot and retrying automatically." : "No valid data yet. Retrying automatically.");
     warning.hidden = false;
   } finally {
     clearTimeout(timeout);

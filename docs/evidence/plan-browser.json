@@ -18,7 +18,8 @@
     "file": "plan.png",
     "fixture": "example",
     "width": 1366,
-    "sha256": "c5bfc5e19af4dbda31e79c3ad2af110f243ce32d6594b76e46660f60f432df6b"
+    "sha256": "c5bfc5e19af4dbda31e79c3ad2af110f243ce32d6594b76e46660f60f432df6b",
+    "publication_note": "The file name and hash identify the original capture from this run. The English edition includes a new illustration at that path."
   },
   "samples": [
     {

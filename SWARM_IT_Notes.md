@@ -1,31 +1,29 @@
-# SWARM_IT V3.1 补充提醒
+# SWARM_IT V3.1 design notes
 
-本页供后续设计与验证时对照，保留原稿编号。主流程图沿用 V3.1。
+Use these notes during design and verification. They retain the original numbering and refer to the [V3.1 workflow diagram](design.png).
 
-## ① 先对照 Codex 实际调用子代理的逻辑
+## ① Check how Codex actually invokes subagents
 
-后续动手前，先把图中假设的工作方式与 Codex 的实际行为逐项对照。若无法直接看清调用过程，就开 **至少 3 个独立对话**，在其中跑真实任务，再结合各自的日志还原可观察到的流程。
+Before implementation, compare each assumption in the diagram with the behavior of Codex. If you cannot observe the invocation process directly, open **at least three independent conversations**, run real tasks in each, and use the individual logs to reconstruct the observable sequence of events.
 
-对照时，区分设计要求、实际观察和仍待确认的部分。尤其要看主代理何时派工、如何收到进展、能否在执行中纠偏，以及如何接手结果和重新派工。日志没有覆盖的行为先标为未知。
+Distinguish design requirements, observations, and open questions. Pay particular attention to when the lead agent dispatches work, how it receives progress reports, whether it can steer work in progress, and how it takes over results and reassigns work. Mark behavior outside the logs as unknown.
 
-## ② 提到的 Skill 仅作参考
+## ② Treat the named skills as examples
 
-根据具体任务挑选更合适的 Skill 或插件，不把示例名称写成固定依赖。优先考虑已有可靠使用证据、适合该任务的方案。
+Choose skills or plugins that suit the task. Avoid making example names fixed dependencies. Give preference to suitable tools with reliable evidence of prior use.
 
-> 第②条末尾字迹不清。关于选用标准的后一句为暂定理解。
+> The handwriting at the end of note ② is unclear. The final sentence about selection criteria is a tentative interpretation.
 
-## ③ 改动必须隔离
+## ③ Isolate changes
 
-借用现有 Skill 时，凡需修改，先另建独立副本并单独命名。所有调整与验证只在副本上进行，保留原版文件和配置，确保原有 Skill 仍能照常使用。
+If an existing skill needs changes, make an independent copy under a separate name first. Make and test all changes in the copy. Preserve the original files and settings so the existing skill remains usable.
 
-## ④ 其他
+## ④ Other
 
-原稿此处留空，保留编号。
+## ⑤ Focus on Codex in this phase
 
-## ⑤ 本阶段只以 Codex 为对象
-
-先围绕 Codex 设计和验证。暂不考虑 OpenCode 等其他平台的适配。
+Design and test for Codex first. Defer support for OpenCode and other platforms.
 
 ---
 
-当前仅整理提醒。第①条的真实任务测试与第③条的副本修改均未开展。
+At the time these notes were compiled, work had not yet begun on the live trials in ① or the changes to a separate copy in ③.

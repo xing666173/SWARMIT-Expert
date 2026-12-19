@@ -1,162 +1,160 @@
-# SWARM_IT 设计稿 V3.1 · 0.3 隔离候选版补充
+# SWARM_IT V3.1 design and 0.3 release candidate addendum
 
-本副本纳入 2026-12-18 的八人下限、可选澄清与通信要求。原图保留作对照，正式任务以本页和[交互规范](docs/interaction.md)为准。
+This edition incorporates the requirements of December 18, 2026 for at least eight subagents, optional clarification, and communication. The [V3.1 diagram](design.png) preserves the earlier design for comparison. Follow this document and the [interaction specification](docs/interaction.md) for formal runs.
 
-**先设计任务，再按子任务匹配本地工具。** 能分头推进的工作尽可能并行。即使只有一个交付物，如果有多条值得比较的路线，也可以安排多个子代理独立完成，最后择优或合并优点。
+**Design the work first, then match local tools to each subtask.** Run independent work in parallel wherever possible. Even a single deliverable can benefit from several independent approaches. Have subagents produce separate drafts, then choose the best or combine their strengths.
 
-## 01　从需求到可执行的分工
+## 01 Turn requirements into assignments
 
-接收或恢复任务时，首先检查四份主记录和必需的 hooks。判断并行价值时同时看两个问题。一是能否拆成相对独立的工作，二是同一工作是否值得探索多种方案。所有正式任务均使用至少八名不同的原生子代理。依赖决定工作顺序。若拆分不足，针对同一任务独立出稿，最后按同一标准择优或合并复验。
+When accepting or resuming a task, first check the four primary records and all required hooks. Look for independent pieces of work and consider whether it is worth exploring several ways to solve the same problem. Every formal run requires at least eight distinct native subagents. Dependencies determine the order of work. If there are too few separate subtasks, commission independent drafts of the same task. Apply the same criteria to all drafts, then choose a winner or merge and recheck the result.
 
-### 两类 Skill 各自解决什么问题
+### Two kinds of skills
 
-| 环节 | 主模型要做的事 | 产物 |
+| Stage | Lead agent's responsibility | Output |
 | --- | --- | --- |
-| 总体任务设计 | 先选用 superpowers / brainstorming 或更适合当前领域的规划技能。明确目标、拆分任务、梳理依赖，区分可并行的工作和可独立尝试的方案。 | 任务清单、依赖关系、交付物与初步验收标准 |
-| 子任务执行工具匹配 | 按每项产物查找本地可用的 Skill、插件或工具组合。核对输入输出、运行依赖、权限与验证方法。 | 每项任务对应的工具、选择理由、输出格式和验证方法 |
+| Plan the overall task | Use Superpowers' brainstorming skill or a planning skill that better fits the domain. Define the goal, break down the work, map dependencies, and identify both independent tasks and alternative approaches. | Tasks, dependencies, deliverables, and initial acceptance criteria |
+| Choose tools for each subtask | Find local skills, plugins, or tool combinations for each deliverable. Check inputs, outputs, runtime dependencies, permissions, and ways to verify the results. | Tools for each task, reasons for choosing them, output format, and verification method |
 
-**例子**　为一款产品制作三维模型、宣传动画、静态海报和展示网页。总体设计先决定四者共用哪些素材，再为各自的交付物选择工具。
+For example, a product launch might need a 3D model, a promotional animation, a poster, and a website. First decide which assets they will share, then choose tools for each deliverable.
 
-| 子任务 | 优先考察的本地能力 | 检查什么 |
+| Subtask | Local tools to consider first | What to check |
 | --- | --- | --- |
-| 三维建模 | Blender 相关 Skill 或插件 | 模型尺寸、材质与导出格式能否用于下游 |
-| 编程动画 | Remotion 相关 Skill 或插件 | 画面比例、时长、关键帧节奏和成片能否正确渲染 |
-| 静态海报 | canvas-design 或其他平面设计工具 | 必要文字、构图、尺寸和导出清晰度 |
-| 网页视觉 | Taste Skill（design-taste-frontend）或同类前端设计工具 | 信息层级、响应式布局和浏览器中的真实效果 |
+| 3D modeling | Blender skills or plugins | Whether downstream tasks can use the dimensions, materials, and export format |
+| Programmatic animation | Remotion skills or plugins | Aspect ratio, duration, keyframe timing, and successful rendering |
+| Poster design | canvas-design or another graphic design tool | Required text, composition, dimensions, and export quality |
+| Web design | Taste Skill (design-taste-frontend) or a similar front-end design tool | Information hierarchy, responsive layout, and appearance in a real browser |
 
-这些是候选搭配。优先使用本地已验证的工具，缺少时找可用替代。若替代方案会影响用户确认的交付格式、质量或安排，需说明差异并重新确认。
+These tools are examples. Prefer tools verified locally and look for alternatives when necessary. If a substitution changes an agreed format, quality level, or schedule, explain the difference and ask the user to confirm the revised arrangement.
 
-### 澄清与确认
+### Clarification and confirmation
 
-1. **按需澄清。** 目标、约束和验收条件明确时直接出图。只有无法自行核实、会改变方案的重要问题才需询问用户。grill-me 可选，缺失时无需安装或补做访谈。新细节影响拆分或工具选择时，先修订对应任务。
-2. **archify 绘制架构图。** 标出最终需求、任务分工、工具、依赖、哪些工作同时做、哪些工作准备多个版本，以及怎样评审和集成。
-3. **用户确认最终安排。** 根据反馈回到受影响的设计步骤并重新出图。确认后，将需求编号、图的版本与确认内容写入 `task_plan.md`。未确认前不派工。
+1. **Clarify only when needed.** If the goal, constraints, and acceptance criteria are clear, proceed directly to the diagram. Ask the user only about consequential questions you cannot resolve independently. The `grill-me` skill is optional. If it is unavailable, skip installation and the interview. Revise affected tasks when new details change the breakdown or tool choices.
+2. **Use archify to draw the architecture.** Show the final requirements, assignments, tools, dependencies, parallel work, planned variants, review process, and integration steps.
+3. **Get the user's confirmation.** Revisit the design steps affected by feedback and redraw the diagram. Once the user confirms the plan, enter the requirement IDs, diagram version, and terms of confirmation in `task_plan.md`. Wait for confirmation before dispatch.
 
-## 02　四份主记录与 hooks
+## 02 Four primary records and hooks
 
-| 文件 | 回答的问题 | 何时更新 |
+| File | What it records | When to update it |
 | --- | --- | --- |
-| `task_plan.md` | 用户确认了什么，分给谁，怎样验收 | 澄清、用户确认、范围变更和阶段切换 |
-| `findings.md` | 有哪些依据、约束和仍待验证的假设 | 出现新证据、方案取舍或冲突时 |
-| `progress.md` | 已经做了什么，如何验证，下一步从哪里继续 | 检查点、纠偏、暂停、恢复和复验时 |
-| `subExcel.md` | 谁在做哪一版、用什么工具、哪版被采用及原因 | 派工、纠偏、比选、合并和复验时 |
+| `task_plan.md` | What the user confirmed, who owns each assignment, and how to check acceptance | Clarification, confirmation, changes of scope, and phase transitions |
+| `findings.md` | Evidence, constraints, and assumptions that still need testing | New evidence, trade-offs, or conflicts |
+| `progress.md` | Completed work, verification steps, and the point from which to resume | Checkpoints, corrections, pauses, resumption, and rechecks |
+| `subExcel.md` | Who owns each variant, tools in use, and which version was chosen and why | Dispatch, correction, comparison, merging, and rechecks |
 
-前三份沿用原版。第四份是 SWARM_IT 新增的 Markdown 表格。子代理在各自的工作目录保留产物与证据，向主模型回报。主模型统一更新四份主记录，按任务编号刷新可视化进度页，防止多个代理同时覆盖同一张表。
+The first three records come from the original workflow. SWARM_IT adds the fourth as a Markdown table. Subagents keep outputs and evidence in their own working directories and report to the lead. The lead alone updates the four records and refreshes the board by task ID to prevent concurrent edits to the same table.
 
-`subExcel.md` 按「任务编号 + 方案编号」逐行记录。每行保留需求编号、确认版、代理、执行工具、依赖、目录、状态、检查点、偏差、指令与回执、轮次、证据和评审结论。改派沿用任务编号。合并稿单列一行并标明来源，历史写入 `progress.md`。
+Each row of `subExcel.md` represents one task ID and variant ID. Record the requirement ID, confirmed version, agent, tools, dependencies, directory, status, checkpoints, deviations, instructions and acknowledgments, round, evidence, and review outcome. Keep the task ID when reassigning work. Give a merged draft its own row, identify its sources, and preserve the history in `progress.md`.
 
-### 消息交接
+### Messages and handoffs
 
-- 横向接口反馈在图中声明双方 `peers`，只关联当前版本的在途轮次。并列候选保持独立。正式下游只接收 `depends` 中的已选稿。
-- 关键消息先登记，再通过可用原生工具通知对方。接收者验证文件和哈希后亲自签收，或记录具体拒收依据。主代理用编号关联拒收、指令、本人回执和复验，修订稿换版签收后才能关闭原拒收。
-- 旧轮次不能替新轮次签收。未结交接暂停相关提交，其余分工可继续。停止时核实受影响范围。
+- For peer feedback on interfaces, declare both sides in `peers` on the diagram. Link only active rounds of the current version. Keep competing variants independent. Downstream tasks receive only the selected versions of their declared `depends` inputs.
+- Register important messages before notifying the recipient through an available native tool. Recipients verify the file and its hash, then personally acknowledge receipt or record a specific reason for rejection. The lead links rejection, correction, the sender's own acknowledgment, and the recheck by ID. Close the original rejection only after the recipient accepts a new revision.
+- Earlier rounds cannot acknowledge messages on behalf of later ones. Hold submissions affected by an open handoff while other work continues. When work stops, verify which tasks are affected.
 
-### 挂载怎样才算合格
+### Verifying hook registration and execution
 
-| 时机 | 设计要求 |
+| Stage | Required checks |
 | --- | --- |
-| 接收或恢复 | 四份文件齐全、可读写，且指向同一个任务。逐项核对需要的 hook 已挂载、已启用、已获信任。缺失时暂停派工，修复后重新检查。 |
-| 触发与回读 | 按事件分别检查触发结果。能获取最新的四文件记录，能识别 `subExcel.md` 的状态变化。未发生的事件标为待验证，不能凭配置存在就判定通过。 |
-| 派工与执行 | 派工前核对确认版与分工。执行过程中读回最新指令和任务状态，触发异常先保存进度，暂停派工和合并。 |
-| 上下文压缩与恢复 | 压缩前保存检查点，恢复后读回需求版本、未完成任务和待纠偏项，避免旧指令重新生效。 |
-| 停止与交付 | 子代理停止只代表提交待检查。主模型核对复验结果、四文件一致性和 hook 有效性，完成验收才交付。 |
+| Intake or resumption | All four files must be present, readable, writable, and associated with the same task. Check that each required hook is registered, enabled, and trusted. Pause dispatch if anything is missing, then repair and recheck. |
+| Event and readback | Check each event separately. Verify access to the latest contents of all four files and detection of state changes in `subExcel.md`. Mark events that have yet to occur as pending. Configuration alone cannot establish success. |
+| Dispatch and execution | Check the confirmed version and assignments before dispatch. Read back the latest instructions and task status as work progresses. If a hook fails, save progress and pause dispatch and merging. |
+| Context compaction and recovery | Save a checkpoint before compaction. After recovery, read back the requirements version, unfinished work, and outstanding corrections to prevent obsolete instructions from taking effect again. |
+| Stop and delivery | When a subagent stops, its work still needs review. The lead checks review results, consistency of the four files, and hook operation before accepting and delivering the result. |
 
-所有必需 hook 的正常挂载和触发属于设计验收条件。首轮派工前用预检结果判断覆盖情况，后续按对应事件核对真实回读。对仅在子代理启动后才发生的事件，先检查其挂载和验证记录，再在首次发生时确认运行结果。
+The design requires every mandatory hook to be registered and to fire correctly. Use preflight results to assess coverage before initial dispatch, then inspect actual readbacks as events occur. For events that occur only after a subagent starts, first check registration and any prior verification records, then verify execution at the first occurrence.
 
-## 03　持久模式与主模型监督
+## 03 Persistent mode and lead agent supervision
 
-**首次派工前，主模型必须处于持久模式，并保持到最终交付。** 未开启时暂停并提醒用户。无法可靠读取状态时，请用户确认当前会话已开启。执行中发现关闭或状态失效时，保存检查点、暂停派工与合并，通知在途代理在安全检查点暂停。恢复后重读四份记录，重新核验再继续。
+**Persistent mode must be on for the lead agent before the first dispatch and remain on through final delivery.** If it is off, pause and notify the user. When its state cannot be read reliably, ask the user to confirm that it is enabled for the current session. If it turns off or the status becomes invalid, save a checkpoint, pause dispatch and merging, and ask active agents to pause at safe checkpoints. After resuming, reread all four records and repeat the checks before proceeding.
 
-### 并行要求 · 必须尽可能多地启动子代理
+### Launch as many subagents as possible
 
-**进入多代理流程后，主代理必须尽可能多地启动子代理，并在整个执行阶段持续补派。** 八人是下限，超过八人仍须充分使用可用名额。容量不足时分批补派，人数和并发峰值分开记录。只要有可用名额，且存在已就绪、能独立推进的工作，就必须立即派工。不得仅因节省调用次数或等待其他任务完成而让可用名额闲置。
+**Once the multi-agent workflow starts, the lead must launch as many subagents as possible and keep assigning work throughout execution.** Eight is the minimum. Use additional slots whenever suitable work is ready. If capacity is limited, dispatch in batches and record the distinct participant count separately from peak concurrency. Assign ready, independent work immediately whenever a slot is free. Saving calls or waiting for unrelated tasks to finish does not justify keeping slots idle.
 
-- **首次派工。** 同时启动所有可并行任务，直至可用名额用完或就绪工作全部派出。多个代理也可以针对同一任务，按相同标准独立探索不同方案。
-- **持续补派。** 当任务完成、依赖解除或名额释放时，立即重新检查待办工作。若所有独立任务都已分派，继续检查是否还有值得比较的不同路线。
-- **核对是否充分并行。** 若仍有可用名额和未派出的工作，主代理必须能说明具体原因，例如缺少必要输入、存在写入冲突或需要等待用户确认。原因解除后立即派工。
+- **Initial dispatch.** Launch all parallel work together until either the available slots or the ready tasks run out. Several agents may independently explore approaches to the same task under identical criteria.
+- **Ongoing dispatch.** Check the queue immediately whenever work finishes, a dependency clears, or a slot opens. Once all independent tasks have owners, look for alternative approaches worth comparing.
+- **Check utilization.** If free slots and unassigned work remain, the lead must identify the particular obstacle, such as a missing input, a write conflict, or pending user confirmation. Dispatch immediately when the obstacle clears.
 
-如果临时调整过并发配置，先记录原值，交付或取消后恢复。必要的探索、验证和返工优先于节省调用次数。
+Record original values before making any temporary changes to concurrency settings. Restore the settings after delivery or cancellation. Necessary exploration, verification, and rework take priority over saving calls.
 
-| 并行方式 | 适用情形 | 如何派工 |
+| Parallel strategy | When to use it | How to assign work |
 | --- | --- | --- |
-| 不同子任务并行 | 成果可以独立产出 | 各代理负责一项工作。例如建模同时准备动画时间轴和海报排版，最终渲染再等待模型就绪。 |
-| 同一任务多方案并行 | 有多条可行路线，值得比较质量、风格或效果 | 例如由 A、B 两个代理独立出稿。两者共享需求、输入与验收标准，采用不同思路，分开目录，独立提交。 |
-| 两种方式组合 | 同一项目内，部分任务需要多案比选 | 其他工作继续推进，海报可以同时出两版。只在选定版本后向依赖它的下游发布。 |
+| Separate subtasks | Outputs can be produced independently | Give each agent a task. While one builds the model, others can plan the animation timeline and poster layout. Only the final render needs to wait for the model. |
+| Multiple variants of one task | Several viable approaches differ in quality, style, or effect | For example, give A and B the same requirements, inputs, and acceptance criteria. Have them work independently in separate directories, use different approaches, and submit separately. |
+| Both strategies | Only some tasks in the project merit competing drafts | Have two agents prepare posters while the rest of the project proceeds. Release a poster to dependent tasks once a version has been selected. |
 
-**同一个任务允许分配多个代理。** 两个代理只是例子。主模型根据有意义的方案差异增减代理，避免多个代理改写同一个文件。首次派工、补派和返工均需核对持久模式与任务确认版。
+**One task may have several agents.** Two is just an example. Adjust the number to reflect meaningful differences between proposals and prevent agents from editing the same file. Check persistent mode and the confirmed plan version before initial assignments, subsequent assignments, and rework.
 
-### 主代理的四项职责
+### Four responsibilities of the lead agent
 
-四项职责沿用原稿编号。① 和 ② 从首次派工开始并行持续，③ 随成果提交逐项接手，④ 在执行或验收发现偏差时随时触发。
+These responsibilities retain their original numbering. Duties ① and ② run together from the first dispatch onward. Duty ③ starts as each result arrives. Duty ④ applies whenever execution or review reveals a deviation.
 
-#### ① 向用户提供实时刷新的可视化页面
+#### ① Show the user a live board
 
-**首批派工时，主代理必须主动向用户展示一个可以持续查看的实时任务看板。** 每个子代理都要列出，分别显示其负责的子任务和方案。看板在同一页面自动刷新，用户无需追问进度、手动刷新或打开 Markdown 文件。
+**When dispatching the first assignments, the lead must show the user a live board that remains available throughout the run.** List every subagent, its subtask, and its variant. Update the same page automatically so the user can follow progress without asking for updates, refreshing manually, or opening Markdown files.
 
-| 页面位置 | 必须展示的内容 |
+| Board area | Required information |
 | --- | --- |
-| 每个子代理一行 | 代理编号、任务名称、方案编号、当前状态、已完成和总检查点、最近回报时间、下一步 |
-| 展开任务详情 | 对应需求、依赖、当前产物与验证证据、阻塞原因、修正指令、子代理回执和复验结论 |
-| 状态发生变化时 | 新增、补派、阻塞、纠偏、改派、提交、集成、返工和最终验收结果都要自动更新。已完成或被改派的记录仍可追溯。 |
+| One row per subagent | Agent ID, task name, variant ID, current status, completed and total checkpoints, time of last report, and next step |
+| Expanded task details | Requirements, dependencies, current outputs and evidence, reasons for blocking, corrective instructions, worker acknowledgments, and recheck results |
+| Changes over time | Automatically reflect new assignments, additional dispatches, blocks, corrections, reassignments, submissions, integration, rework, and final acceptance. Keep completed and reassigned work traceable. |
 
-主代理收到回报后统一更新 `subExcel.md`，看板自动同步。未设量化检查点的任务显示实际阶段。回报过期时显示最后更新时间并标记“待核实”，不能虚构进度。直到最终交付，用户都能查看各代理的最新状态。
+The lead updates `subExcel.md` after each report, and the board synchronizes automatically. If a task has no measurable checkpoints, show its actual stage. When a report goes stale, show its last update time and flag it for verification. Never invent progress. Keep the latest status of every agent visible through final delivery.
 
-**看板验收。** 保持页面打开，让一个子代理从“执行中”变为“受阻”，再变为“修正中”和“待复验”。用户不做任何操作也应看到同一行连续更新，并能查看每次状态变化的原因。
+**Board acceptance test.** Leave the page open while a subagent moves from running to blocked, then to correcting and awaiting recheck. The same row should update at each transition without user action, and the user should be able to inspect the reason for every change.
 
-#### ② 持续监督并行任务
+#### ② Supervise parallel work continuously
 
-主代理主动跟踪每个子代理的中间产物、检查点、最近回报和依赖关系，核实实际工作与报告的进度是否一致。发现超时、阻塞或冲突，立即追问并处理，必要时补派或改派。其他任务继续并行。集成和返工期间仍须持续监督。
+Track each subagent's intermediate outputs, checkpoints, latest report, and dependencies. Compare the report with the actual work. Follow up immediately on timeouts, blocks, and conflicts. Assign extra help or reassign work when necessary. Keep other tasks running in parallel and continue supervision through integration and rework.
 
-#### ③ 汇总各子代理的成果并负责最终合并
+#### ③ Collect results and own the final merge
 
-随提交逐项接手产物、必要证据和未解决问题。对同一任务的不同方案按统一标准选择或合并优点，复验选定版本，最后集成所有任务成果。对未通过的部分，主代理可以退回原代理或改派，保留合格部分并复验受影响的下游。具体评审与合并方式沿用第 04 节。
+As each submission arrives, take over its artifacts, supporting evidence, and outstanding issues. Apply the same criteria to variants of a task, choose the strongest or combine their strengths, recheck the selected version, and integrate results across tasks. Return deficient work to the original agent or reassign it. Preserve accepted work and recheck affected downstream tasks. Follow the review and merge procedure in section 04.
 
-#### ④ 对照原始需求，实时微调与纠偏
+#### ④ Correct deviations from the original requirements as they arise
 
-主代理在执行过程中就要依据用户原始需求和最近一次明确确认的版本检查工作方向。发现偏差立即介入，修正指令、回执、复验结果同步显示在看板上。
+During execution, compare the work with the user's original requirements and latest explicitly confirmed version. Intervene as soon as a deviation appears. Show the corrective instruction, acknowledgment, and recheck result on the board as they arrive.
 
-首份可检查产物、关键接口变更、依赖交接、发现阻塞和提交前都是检查点。主模型按「需求编号 → 确认版要求 → 当前证据」比对，不能只看代理自报的进度。
+Check the first reviewable artifact, every critical interface change, dependency handoff, and block, and the work just before submission. Trace each requirement ID to the confirmed requirement and then to the current evidence. A progress report alone is insufficient.
 
-- **符合要求。** 更新进度和下一检查点，约定的方案到齐后进入评审。
-- **局部偏差。** 主模型直接说明偏差、保留项、修正要求和复验方法。子代理回执后修改并提交新证据。与偏差无关的任务继续并行。
-- **影响其他任务。** 暂停依赖错误结果的下游，修复后重验接口再放行。
-- **改变用户已确认的需求或安排。** 先更新任务设计和工具匹配，再回到 archify 更新图并由用户确认新版本。主模型不得自行改变验收标准来让结果通过。
+- **Work meets the requirement.** Update progress and the next checkpoint. Begin review when all agreed variants have arrived.
+- **Local deviation.** Identify the deviation, what to keep, how to correct it, and how to recheck it. The worker acknowledges the instruction, makes the correction, and submits fresh evidence. Unrelated tasks continue in parallel.
+- **Other tasks are affected.** Pause downstream tasks that rely on the incorrect result. Recheck the interface after the fix before allowing those tasks to proceed.
+- **Confirmed requirements or arrangements would change.** Update the task design and tool choices, redraw the diagram with archify, and obtain the user's confirmation of the new version. The lead must never change the acceptance criteria unilaterally to make a result pass.
 
-## 04　同一任务如何择优或合并
+## 04 Choose or merge variants of one task
 
-1. **先检查硬性条件。** 用同一份已确认需求核对各版本的必备内容、格式、接口和限制。单版也要通过这一步。未达标的版本不能直接交付。
-2. **再比较实际效果。** 对照用户优先级和可复核证据评审。某一版优势明显时直接采用。各版都不达标时，指出失败项并退回修改或改派。
-3. **优势互补时再合并。** 指定一名负责人以选定版本为基础整合，保留来源和原稿。合并版按原标准独立复验，并与最佳单版比较。如果效果退步，保留通过验收的最佳单版。
-4. **向下游发布一个明确版本。** 将采用结果与理由写入 `subExcel.md`，在 `progress.md` 记录验证过程。未入选的版本标记为未采用，不作为未完成任务反复派发。
+1. **Check mandatory requirements first.** Compare content, format, interfaces, and restrictions against the same confirmed requirements, even when only one variant exists. Withhold any version that fails.
+2. **Compare actual results.** Use the user's priorities and evidence that reviewers can check. Adopt a clear winner directly. If none passes, identify the failures and return or reassign the work.
+3. **Merge complementary strengths.** Assign one integrator to build on the selected version. Keep the originals and record provenance. Independently recheck the merged version against the original criteria and compare it with the best individual draft. If the merge performs worse, retain the best passing draft.
+4. **Release one explicit version downstream.** Record the choice and rationale in `subExcel.md` and the verification process in `progress.md`. Mark other variants as unselected so they are not repeatedly dispatched as unfinished work.
 
-### 示例 · 两名代理为同一场活动制作海报
+### Example of two agents designing a poster for the same event
 
-两名代理拿到相同的文案、产品素材、尺寸和验收要求。假设 A 版的产品形象突出，B 版的日期、地点和报名信息更容易找到。主模型可保留 A 版主视觉，采用 B 版信息排布，形成 C 版。
+Both agents receive identical copy, product assets, dimensions, and acceptance criteria. Suppose A makes the product stand out while B makes the date, venue, and registration details easier to find. The lead can combine A's main image with B's information layout to produce C.
 
-| 任务与方案 | 负责人 | 方案特点 | 评审记录示例 |
+| Task and variant | Owner | Approach | Sample review note |
 | --- | --- | --- | --- |
-| P01-A | 代理 A | 以产品大图为视觉中心 | 保留主视觉 |
-| P01-B | 代理 B | 用标题与日程组织阅读顺序 | 保留时间、地点与报名信息布局 |
-| P01-C | 指定整合者 | 主视觉来自 A，信息布局来自 B | 待复验。检查文字准确、缩略图可读性及主视觉是否被遮挡 |
+| P01-A | Agent A | A large product photo anchors the design | Keep the main image |
+| P01-B | Agent B | The headline and schedule guide the reading order | Keep the layout for the time, venue, and registration details |
+| P01-C | Assigned integrator | Main image from A, information layout from B | Awaiting recheck. Verify copy, thumbnail legibility, and visibility of the main image |
 
-### 总代理接手后返工
+### Rework after the lead takes over
 
-总代理是主模型在集成阶段的角色。集成后按确认版逐条核验用户可见的整体结果。发现未满足项时，保留已通过的成果，记录失败证据，退回原代理或改派。返工结果必须重新经过子任务检查、集成和受影响部分的回归验证。多次失败时，先复查根因、任务拆分与接口，再决定换代理或调整方案。
+The lead acts as integrator. After integration, check the entire user-visible result against each confirmed requirement. Preserve passing work, record evidence of failures, and return failed items to the original agent or reassign them. Recheck the subtask, repeat integration, and run regression checks on the affected parts. If failures recur, investigate root causes, task boundaries, and interfaces before deciding whether to change agents or approaches.
 
-## 05　交付条件
+## 05 Delivery criteria
 
-- 当前确认版本至少八名不同原生子代理有实际提交及独立复验记录。主代理、空预留和重复线程不增加人数。重要消息与纠偏均已处理。
+- At least eight distinct native subagents have submitted real work for the current confirmed version, with independent rechecks on record. The lead, unused reservations, and duplicate threads add nothing to the count. All important messages and corrections have been resolved.
+- Every requirement in the user-confirmed version has a verifiable result.
+- Every required task has exactly one accepted version. All deviations are resolved, rework has been rechecked, and every affected downstream task has been covered.
+- All four primary records agree and the required hooks have passed their applicable checks. After delivery, restore settings changed temporarily for this run.
 
-- 用户确认版的每条需求都有可复核的验证结果。
-- 每项必需任务都有唯一明确的采用版本且已通过，无未解决偏差、未复验返工或被遗漏的下游。
-- 四份主记录一致，所需 hooks 已通过相应验证。交付后恢复本次临时改动的配置。
+## Design references
 
-## 设计参考
-
-- [planning-with-files 原版三文件](https://github.com/OthmanAdi/planning-with-files/blob/master/README.md)
-- [Codex hooks 与信任机制](https://learn.chatgpt.com/docs/hooks)
-- [持久模式](https://learn.chatgpt.com/docs/long-running-work?surface=app)
-- [子代理并发配置](https://learn.chatgpt.com/docs/agent-configuration/subagents)
-- [canvas-design 的适用场景](https://github.com/anthropics/skills/blob/main/skills/canvas-design/SKILL.md)
-- [Taste Skill 的前端设计范围](https://github.com/Leonxlnx/taste-skill)
-
+- [The original planning-with-files records](https://github.com/OthmanAdi/planning-with-files/blob/master/README.md)
+- [Codex hooks and trust](https://learn.chatgpt.com/docs/hooks)
+- [Persistent mode](https://learn.chatgpt.com/docs/long-running-work?surface=app)
+- [Subagent concurrency settings](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+- [When to use canvas-design](https://github.com/anthropics/skills/blob/main/skills/canvas-design/SKILL.md)
+- [Front-end design with Taste Skill](https://github.com/Leonxlnx/taste-skill)

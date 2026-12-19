@@ -35,14 +35,14 @@ class CatalogTests(unittest.TestCase):
     def test_skill_load_error_is_scoped_to_the_current_installation(self):
         responses = self.host.metadata()
         errors = [
-            {"path": str(self.other), "message": "previous installation"},
-            {"path": str(self.host.skill), "message": "current installation"},
+            {"path": str(self.other), "message": "old-install-error-canary"},
+            {"path": str(self.host.skill), "message": "active-install-error-canary"},
         ]
         responses[-1]["data"][0]["errors"] = errors
         report = self.host.inspect(*responses)
         self.assertFalse(report["skill"])
         self.assertFalse(report["ok"])
-        self.assertNotIn("installation", str(report))
+        self.assertNotIn("install-error-canary", str(report))
         self.assertNotIn(str(self.host.base), str(report))
         errors.pop()
         recovered = self.host.inspect(*responses)

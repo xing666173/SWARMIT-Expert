@@ -43,7 +43,10 @@ def _match(options):
                 queue.clear()
                 break
         if start not in assigned:
-            raise SwarmError("无法将整批许可与各次预留、启动及停止顺序一一对应，请核对原生记录")
+            raise SwarmError(
+                "Cannot match each batch permit to the reservation, launch and stop order. "
+                "Check the native records"
+            )
     return assigned
 
 
@@ -108,10 +111,11 @@ def assign(waiting, claims):
     """Return receipt bundles by key. Claims contain (subject, previous stop, latest stop)."""
     require(
         len(waiting) == len(claims) >= 2 and {r["key"] for r in waiting} == set(claims),
-        "整批登记须覆盖全部待登记预留，每项仅限一次",
+        "Batch registration must cover each pending reservation exactly once",
     )
     require(
-        len({claim[0][:16] for claim in claims.values()}) == len(claims), "整批登记须提供不同的线程标识"
+        len({claim[0][:16] for claim in claims.values()}) == len(claims),
+        "Batch registration requires distinct thread IDs",
     )
     grants = {}
     launches = {}
@@ -124,18 +128,19 @@ def assign(waiting, claims):
             and row.get("permitted")
             and kind in {"spawn", "followup"}
             and type(row.get("reserved_seq")) is int,
-            "整批登记需要完整的原生许可与预留序号。普通消息续派请单独登记",
+            "Batch registration requires complete native permits and reservation sequence numbers. "
+            "Register message follow-ups separately",
         )
         grants[seq] = row
         if kind == "spawn":
             token = row.get("launch_seen")
             require(
                 token and token not in launches and type(row.get("launch_seq")) is int,
-                "首次启动缺少独立的 SubagentStart 回执",
+                "The first launch lacks a distinct SubagentStart receipt",
             )
             launches[token] = {name: row[name] for name in LAUNCH}
         else:
-            require(not row.get("launch_seen"), "续派许可不能关联首次启动回执")
+            require(not row.get("launch_seen"), "A follow-up permit cannot use a first launch receipt")
 
     options, callbacks = {}, {}
     for row in waiting:
@@ -144,7 +149,7 @@ def assign(waiting, claims):
         if prior is None:
             kind = "spawn"
             callback = launches.get(subject[:16])
-            require(callback, "整批登记须核实每个首次启动的线程标识")
+            require(callback, "Batch registration must verify the thread ID for each first launch")
             low, high = 0, callback["launch_seq"]
             callbacks[key] = callback
         else:

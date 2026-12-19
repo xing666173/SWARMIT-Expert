@@ -14,9 +14,11 @@ def plan_issue(plan):
     if count >= MINIMUM:
         return None
     return (
-        f"当前仅 {count} 个分工，至少需要 {MINIMUM} 名不同原生子代理。"
-        "若任务无法细分，请安排同题独立方案，以同一标准复验后择优或合并。"
-        "请修订任务图并重新确认。容量不足可分批执行。"
+        f"The plan has only {count} assignments. At least {MINIMUM} distinct native subagents are "
+        "required. "
+        "If the work cannot be split further, assign independent variants of the same task. "
+        "Review them against the same criteria, then select or merge. "
+        "Revise the task diagram and confirm it again. Use batches if capacity is limited."
     )
 
 
@@ -110,10 +112,14 @@ def _check_routes(s):
             continue
         if row.get("previous_sources"):
             continue  # Reworking a selected merge only carries reference keys.
-        require(pair not in editors, "已接手合并原稿的线程不能再独立完成同题候选，请另派新子代理")
+        require(
+            pair not in editors,
+            "A thread that handled merge sources cannot produce an independent variant of the same task. "
+            "Assign a new subagent",
+        )
         require(
             routes.setdefault(pair, row["variant"]) == row["variant"],
-            "同题独立候选不能复用另一候选的原生线程，请另派新子代理",
+            "Independent variants of the same task cannot share a native thread. Assign a new subagent",
         )
 
 
@@ -122,8 +128,8 @@ def check_start(s):
     stats = summary(s)
     require(
         stats["fresh_needed"] <= stats["remaining"],
-        f"本版至少需要 {MINIMUM} 名不同原生子代理，剩余分工不足。"
-        "请核对在途任务并改用新线程，已停止的轮次需先 retry。",
+        f"This version requires at least {MINIMUM} distinct native subagents. Too few assignments remain. "
+        "Check active work and use new threads. Run retry first for stopped rounds.",
     )
     _check_routes(s)
 
@@ -133,7 +139,8 @@ def check_result(s):
     stats = summary(s)
     require(
         stats["reviewed"] >= MINIMUM,
-        f"只有 {stats['reviewed']} 名不同原生子代理已提交并完成复验，至少需要 {MINIMUM} 名。"
-        "核实缺少的回报或改派，必要时更新任务图并重新确认。",
+        f"Only {stats['reviewed']} distinct native subagents have submitted work that has been reviewed. "
+        f"At least {MINIMUM} are required. "
+        "Check for missing reports or reassign. Update and reconfirm the task diagram if necessary.",
     )
     _check_routes(s)

@@ -29,15 +29,22 @@ from swarm_it.store import Store, principal
 def _reader(store):
     """Pin the ledger while reading projections. Never load a write connection."""
     require(
-        store.db.is_file() and store.db.stat().st_nlink == 1, "找不到独立任务库，请先在目标项目初始化任务"
+        store.db.is_file() and store.db.stat().st_nlink == 1,
+        "No standalone run database found. Initialize a run in the target project first",
     )
     for suffix in ("-wal", "-shm", "-journal"):
         sidecar = safe(store.root, f"{store.base.name}/{store.db.name}{suffix}")
-        require(not sidecar.exists(), "任务库在写入或有待恢复的日志，等待写入结束后重试")
+        require(
+            not sidecar.exists(),
+            "The run database is being written or a journal needs recovery. Wait for writes to finish and retry",
+        )
     # Even mode=ro may create -wal and -shm files. SWARM_IT uses rollback
     # journaling, identified by the database header's write/read versions.
     with store.db.open("rb") as source:
-        require(source.read(20)[18:20] == b"\x01\x01", "任务库日志格式不符，请核对原任务库")
+        require(
+            source.read(20)[18:20] == b"\x01\x01",
+            "Unexpected journal format. Check the original run database",
+        )
     with closing(sqlite3.connect(store.db.as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("PRAGMA query_only=ON")
@@ -49,10 +56,12 @@ def _read_ledger(root: Path, run, *, user=False):
     store = Store(root, user=user)
     with _reader(store) as db:
         name = slug(run) if run else store.lookup(principal(), db)
-        require(name, "未找到本线程绑定，请显式指定 --run 任务编号")
+        require(name, "This thread has no binding. Specify --run <run-id>")
         state, dirty, owner = store._load(db, name)
         if store.overlay_fault(db, state):
-            raise SwarmError("存在尚未处理的 hook 回读故障，请核对四份记录并恢复后再检查")
+            raise SwarmError(
+                "An unresolved hook readback failure remains. Verify and recover all four records before retrying"
+            )
         receipts = store.receipts(name, db)
         expected = store.expected_records(state, db)
         directory = store.directory(name)
@@ -75,28 +84,40 @@ def local(root: Path, run=None, *, user=False) -> dict:
     if user and owner:
         workspace = Path(root).resolve(strict=True)
         if user_routes.other_scope(workspace, owner, user=True):
-            errors.append("当前主会话同时绑定了项目版，请核实两个入口并安全解除冲突")
+            errors.append(
+                "The main session is also bound to the project installation. Check both entry points and resolve the conflict safely"
+            )
         try:
             routed = user_routes.route(workspace, owner)
         except ValueError:
-            errors.append("用户会话索引冲突或损坏。请先核实当前工作目录与上级目录的绑定")
+            errors.append(
+                "The user session index has a conflict or is corrupt. Check bindings in the working directory and its parents"
+            )
             routed = None
         if routed != workspace:
             errors.append(
-                "用户会话索引缺失或异常。核对原工作目录及 CODEX_HOME，由绑定主线程执行 "
-                "--run <任务编号> recover --preserve 后重新核对回执"
+                "The user session index is missing or invalid. Check the original working directory and CODEX_HOME. In the bound main thread, run "
+                "--run <run-id> recover --preserve and recheck the receipts"
             )
     if dirty:
-        errors.append("投影写入尚未完成。保持现场，核查中断后再按需 recover --preserve")
+        errors.append(
+            "Projection writes are incomplete. Preserve the files and investigate the interruption before using recover --preserve if needed"
+        )
     if not all(files.values()):
-        errors.append("四文件缺失、链接异常或内容不一致。先保留差异，再按需 recover --preserve")
+        errors.append(
+            "One or more of the four records are missing, linked incorrectly or inconsistent. Save the differences before using recover --preserve if needed"
+        )
     history_only = not owner and state["phase"] in model.TERMINAL
     if history_only:
-        pending.append("任务已结束并解除绑定。历史回执的主、子线程归属未知，仅供查阅，不能据此判定通过")
+        pending.append(
+            "The run ended and its binding was removed. Historical receipts cannot identify main and child threads. Use them for reference only"
+        )
     elif not owner:
-        errors.append("任务没有绑定主会话，请在对应 Codex 会话中核查 bind")
+        errors.append("The run has no main session binding. Check bind in the corresponding Codex session")
     elif principal() != owner:
-        pending.append("当前终端无法确认主线程归属。回到绑定的 Codex 主会话核查 identify")
+        pending.append(
+            "This terminal cannot confirm the main thread's identity. Check identify in the bound Codex main session"
+        )
     if gap := compact_gap(state):
         errors.append(gap)
     current = digest(dumps(files)) if not dirty and all(files.values()) else None
@@ -120,25 +141,29 @@ def local(root: Path, run=None, *, user=False) -> dict:
                 and age(r["at"]) != float("inf")
             )
             if not valid:
-                errors.append(f"{event} 回执字段异常，检查任务库及系统时间")
+                errors.append(f"Invalid {event} receipt fields. Check the run database and system clock")
             if current and r["seq"] == state["seq"]:
                 if r["record_hash"] != current:
-                    errors.append(f"{event} 同一序号的四文件摘要冲突")
+                    errors.append(
+                        f"Conflicting digests for the four records at the same sequence number for {event}"
+                    )
                 elif valid and r in relevant:
                     verified = True
         latest = max(relevant if owner else rows, key=lambda r: (r["seq"], r["at"]), default=None)
         if not latest:
-            evidence = "未观察" if not rows else "缺目标主体回执"
+            evidence = "Not observed" if not rows else "No receipt for expected thread"
         elif not owner:
-            evidence = "历史回执（归属未知）"
+            evidence = "Historical receipt (unknown attribution)"
         elif verified:
-            evidence = "本版回读"
+            evidence = "Current readback"
         elif latest["seq"] < state["seq"]:
-            evidence = "历史回读"
+            evidence = "Historical readback"
         else:
-            evidence = "未能核对"
+            evidence = "Unverified"
         if event in missing:
-            pending.append(f"缺少当前会话近期主线程 {event}。在绑定会话执行正常的 verify 后再核查")
+            pending.append(
+                f"No recent main-thread {event} in this session. Run verify normally in the bound session and recheck"
+            )
         events[event] = {
             "evidence": evidence,
             "main": sum(r["count"] for r in main),
@@ -148,10 +173,12 @@ def local(root: Path, run=None, *, user=False) -> dict:
             "at": latest["at"] if latest else None,
         }
     if not history_only and any(not item["seq"] for item in events.values()):
-        pending.append("部分事件尚无目标主体回执。仅在真实发生对应操作后复核，无需人为触发权限请求")
+        pending.append(
+            "Some events lack receipts for the expected thread. Recheck after the corresponding actions occur naturally. No need to trigger a permission request"
+        )
     post = events["PostCompact"]["seq"]
     if owner and post and not compact_gap(state) and state.get("compact_trigger_seq") != post:
-        pending.append("缺少本次压缩前后 trigger 匹配记录，请结合宿主事件核查")
+        pending.append("Missing matching triggers before and after this compaction. Check the host events")
     # bind retains historical SubagentStop evidence. It cannot stand in for
     # another worker, a later start, or new work on a previously idle worker.
     starts = {r["subject"]: r for r in receipts if r["event"] == "SubagentStart"}
@@ -165,14 +192,18 @@ def local(root: Path, run=None, *, user=False) -> dict:
     }
     if waiting:
         pending.append(
-            f"{len(waiting)} 个子线程尚无对应的停止回执。待线程正常完成后核实，历史停止记录不能替代"
+            f"Child threads missing matching stop receipts: {len(waiting)}. Check after they finish normally. Earlier stop records do not count"
         )
     for row in missing_stops(state, receipts):
         # Only the individual IDs have a 48-character limit.
         key = f"{slug(row['task'])}-{slug(row['variant'])}-{int(row['round'])}"
-        pending.append(f"{key} 缺少本轮派工后的停止回执，请核对原生线程状态")
-    if not history_only and not any(item["evidence"] == "本版回读" for item in events.values()):
-        pending.append("没有与当前四文件同序号的回执。状态变化后，等待下一次正常回读")
+        pending.append(
+            f"{key} has no stop receipt since dispatch for this round. Check the native thread status"
+        )
+    if not history_only and not any(item["evidence"] == "Current readback" for item in events.values()):
+        pending.append(
+            "No receipt matches the current sequence number of the four records. After a state change, wait for the next normal readback"
+        )
     return {
         "run": state["id"],
         "seq": state["seq"],
@@ -200,13 +231,15 @@ def check(root, run=None, *, user=False) -> dict:
     except (KeyError, OSError, TypeError, sqlite3.Error, OverflowError, ValueError) as exc:
         # Database contents and error messages from SQLite may be user-controlled.
         errors.append(
-            str(exc) if isinstance(exc, SwarmError) else "无法只读核实状态，请核对任务库、编号与软件版本"
+            str(exc)
+            if isinstance(exc, SwarmError)
+            else "Read-only verification failed. Check the run database, run ID and software version"
         )
     if not registration["ok"]:
         errors.append(
-            "宿主未确认用户级注册与信任。核对 CODEX_HOME 和策略，并由用户在桌面端设置的 Hooks 页面审阅"
+            "The host has not confirmed user registration and trust. Check CODEX_HOME and policy, then ask the user to review Hooks in desktop settings"
             if user
-            else "宿主未确认完整注册与信任。核对项目路径、个人或组织策略，并由用户在 /hooks 审阅"
+            else "The host has not confirmed full registration and trust. Check the project path and personal or organizational policy, then ask the user to review /hooks"
         )
     return {
         "code": 2 if errors else 3 if pending else 0,
@@ -215,35 +248,41 @@ def check(root, run=None, *, user=False) -> dict:
         "ledger": ledger,
         "errors": errors,
         "pending": pending,
-        "boundary": "本地回执可核查记录。请结合 Codex 界面或原生 hook/completed 日志确认真实来源及模型回读。",
+        "boundary": "Local receipts let you check the records. Use the Codex UI or native hook/completed logs to confirm the source and model readback.",
     }
 
 
 def render(report):
     reg = report["registration"]
     ledger = report["ledger"]
-    label = {0: "已观察全部事件", 2: "存在阻塞", 3: "尚待观察"}[report["code"]]
-    print(f"SWARM_IT 宿主核验 · {label}")
-    scope = "用户级" if report.get("scope") == "user" else "项目"
-    print(f"Codex CLI {reg['version'] or '未知'} · {scope} Skill {'已发现' if reg['skill'] else '未核实'}")
+    label = {0: "All events observed", 2: "Blocked", 3: "Pending observation"}[report["code"]]
+    print(f"SWARM_IT host verification · {label}")
+    scope = "user" if report.get("scope") == "user" else "project"
+    print(
+        f"Codex CLI {reg['version'] or 'unknown'} · {scope} skill {'discovered' if reg['skill'] else 'unverified'}"
+    )
     if ledger:
-        print(f"任务 {ledger['run']} · 序号 {ledger['seq']} · 阶段 {ledger['phase']}")
-        print("  ".join(f"{name} {'一致' if ok else '异常'}" for name, ok in ledger["files"].items()))
-    print("事件 | 注册 | 回读 | 主 / 子 / 归属未知次数 | 记录序号 | 最近回执 UTC")
+        print(f"Run {ledger['run']} · sequence {ledger['seq']} · phase {ledger['phase']}")
+        print("  ".join(f"{name} {'matches' if ok else 'invalid'}" for name, ok in ledger["files"].items()))
+    print(
+        "Event | Registration | Readback | Main / child / unattributed counts | Sequence | Latest receipt UTC"
+    )
     for event in hooks.EVENTS:
         status = reg["hooks"].get(event, {})
         if status.get("ok"):
-            installation = "可信"
+            installation = "trusted"
         elif not status.get("count"):
-            installation = "未发现" if status else "未核实"
+            installation = "not found" if status else "unverified"
         elif status["count"] > 1:
-            installation = "重复"
+            installation = "duplicate"
         elif not status.get("enabled"):
-            installation = "已禁用"
+            installation = "disabled"
         elif not status.get("matches"):
-            installation = "定义或来源不符"
+            installation = "definition or source mismatch"
         else:
-            installation = {"untrusted": "未信任", "modified": "已变化"}.get(status["trust"], "待核实")
+            installation = {"untrusted": "untrusted", "modified": "changed"}.get(
+                status["trust"], "pending verification"
+            )
         row = ledger["events"][event] if ledger else None
         detail = (
             (
@@ -251,31 +290,39 @@ def render(report):
                 f"{row['seq'] or '—'} | {row['at'] or '—'}"
             )
             if row
-            else "无法读取"
+            else "unreadable"
         )
         print(f"{event} | {installation} | {detail}")
     for problem in report["errors"]:
-        print("阻塞 ·", problem)
+        print("Blocked ·", problem)
     for note in report["pending"]:
-        print("待验证 ·", note)
+        print("Pending ·", note)
     print(report["boundary"])
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="只读核查真实 Codex 注册与已有任务回执，不发起会话、不补造事件"
+        description="Check actual Codex registrations and existing receipts in read-only mode without starting a session or simulating events"
     )
-    parser.add_argument("--root", type=Path, required=True, help="任务所在的工作目录")
+    parser.add_argument("--root", type=Path, required=True, help="Working directory for the run")
     parser.add_argument(
-        "--user", action="store_true", help="核查用户级安装及工作目录的 .swarm-it-user 记录"
+        "--user",
+        action="store_true",
+        help="Check the user installation and .swarm-it-user records in the working directory",
     )
-    parser.add_argument("--run", help="已有任务编号，省略时按当前主线程查找")
-    parser.add_argument("--json", action="store_true", help="输出可解析的检查结果")
+    parser.add_argument(
+        "--run", help="Existing run ID. Defaults to the run bound to the current main thread"
+    )
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON results")
     args = parser.parse_args()
     try:
         report = check(args.root, args.run, user=args.user)
     except (OSError, ValueError):
-        parser.error("请核对工作目录及 CODEX_HOME" if args.user else "目标项目目录不可读取")
+        parser.error(
+            "Check the working directory and CODEX_HOME"
+            if args.user
+            else "Cannot read the target project directory"
+        )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

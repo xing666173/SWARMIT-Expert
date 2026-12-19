@@ -99,7 +99,7 @@ class MixedReuse(unittest.TestCase):
         self.begin_wave()
         self.cmd("capacity", 2, "--evidence", "only two explicit permits")
         self.reject((self.m, self.message))
-        self.reject((self.m, self.message), flags=("--via-message",), reason="超额")
+        self.reject((self.m, self.message), flags=("--via-message",), reason="Over capacity")
         self.wave.batch((self.f, self.explicit), flags=("--via-followup",))
         self.wave.batch((self.n, "new"))
         self.assertEqual(self.wave.view()[self.m]["status"], "pending")
@@ -133,7 +133,7 @@ class MixedReuse(unittest.TestCase):
         self.fire("PreToolUse", tool_name="collaboration.send_message")
         note = self.wave.flow.home / self.wave.view()[first]["directory"] / "existing.txt"
         note.write_bytes(b"unknown work")
-        self.reject((first, self.message), flags=("--via-message",), reason="目录")
+        self.reject((first, self.message), flags=("--via-message",), reason="directory")
         self.wave.batch((first, self.explicit), flags=("--via-followup",))
         self.wave.batch((last, self.message), flags=("--via-message",))
         self.assertEqual(note.read_bytes(), b"unknown work")

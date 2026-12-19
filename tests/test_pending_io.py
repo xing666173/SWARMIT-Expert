@@ -38,7 +38,7 @@ class LastWriteCheck(unittest.TestCase):
         with (
             patch.object(runtime, "registration", return_value=registration),
             patch.object(store.Store, "_publish", blocked),
-            self.assertRaisesRegex(SwarmError, "回读失败"),
+            self.assertRaisesRegex(SwarmError, "Readback failed"),
         ):
             self.cmd("reserve", "--slots", 1)
         self.assertEqual(self.db.read("alpha"), before)

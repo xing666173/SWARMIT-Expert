@@ -39,19 +39,19 @@ class DiscoveryTests(unittest.TestCase):
         self.assertFalse(task[0]["available"])
         self.assertEqual(task[0]["status"], "discovered")
         self.assertTrue(task[0]["verify"] and task[0]["fallback"])
-        self.assertEqual(len(self.find("访谈", phase="plan", limit=1)), 1)
+        self.assertEqual(len(self.find("interview", phase="plan", limit=1)), 1)
 
     def test_interview_tools_are_optional_and_not_default_planners(self):
         self.skill("grill-me")
         self.skill("grilling")
         self.assertEqual(
-            [r["name"] for r in self.find("需求 统计", phase="plan")],
+            [r["name"] for r in self.find("requirements statistics", phase="plan")],
             ["swarm-plan"],
         )
-        for query in ("访谈", "grillme", "grill-me"):
+        for query in ("interview", "grillme", "grill-me"):
             found = {r["name"]: r for r in self.find(query, phase="plan")}
             for name in ("grill-me", "grilling"):
-                self.assertIn("可选", found[name]["reason"])
+                self.assertIn("optional", found[name]["reason"])
                 self.assertFalse(found[name]["available"])
 
     def test_plugin_and_duplicate_name_with_secrets(self):
@@ -101,7 +101,7 @@ class DiscoveryTests(unittest.TestCase):
                 binary = self.base / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
                 self.put(binary, "Deliberately not executable code")
                 binary.chmod(0o700)
-                with_binary = self.find("视频动画")
+                with_binary = self.find("video animation")
                 self.assertTrue(next(r for r in with_binary if r["name"] == "ffmpeg")["available"])
                 self.assertEqual(
                     next(r for r in with_binary if r["name"] == "ffprobe")["status"], "missing"
@@ -162,15 +162,15 @@ class DiscoveryTests(unittest.TestCase):
         self.skill("pptx-posters")
         self.skill("statistical-analysis")
         self.skill("other-analysis")
-        self.skill("zh-summary", "可以核对统计结果。")
+        self.skill("stats-summary", "Can check statistical results.")
         hits = self.find("canvas-design")
         self.assertIn("pptx-posters", {h["name"] for h in hits})
         self.assertNotIn("experimental-design", {h["name"] for h in hits})
         self.assertFalse(any(h["exact_name"] for h in hits))
         self.assertTrue(self.find("pptx-posters")[0]["exact_name"])
-        stats = {h["name"] for h in self.find("统计")}
+        stats = {h["name"] for h in self.find("statistics")}
         self.assertIn("statistical-analysis", stats)
-        self.assertIn("zh-summary", stats)
+        self.assertIn("stats-summary", stats)
         self.assertNotIn("other-analysis", stats)
 
     def test_web_and_modeling_alternatives_keep_host_dependencies_unknown(self):
@@ -182,8 +182,8 @@ class DiscoveryTests(unittest.TestCase):
             json.dumps({"name": "site-tools", "apps": {"token": "PRIVATE_APP"}}),
         )
         self.skill("sites", "Build a website", folder=plugin / "skills")
-        self.assertIn("shape-cad", {r["name"] for r in self.find("三维建模")})
-        first = self.find("网页视觉")[0]
+        self.assertIn("shape-cad", {r["name"] for r in self.find("3D modeling")})
+        first = self.find("website visuals")[0]
         self.assertEqual(first["name"], "site-tools:sites")
         self.assertEqual(first["dependencies"], [{"name": "apps", "status": "unknown"}])
         self.assertFalse(first["available"])
@@ -201,7 +201,7 @@ class DiscoveryTests(unittest.TestCase):
         with patch.dict(os.environ, {"PATH": str(self.base)}):
             hit = self.find("clip-test")[0]
         self.assertEqual(hit["status"], "missing")
-        self.assertIn("显式", hit["reason"])
+        self.assertIn("explicit", hit["reason"])
         self.assertIn({"name": "ffprobe", "status": "missing"}, hit["dependencies"])
         self.assertIn({"name": "docs", "status": "unknown"}, hit["dependencies"])
         self.assertNotIn("PRIVATE_NON_DEPENDENCY", json.dumps(hit))

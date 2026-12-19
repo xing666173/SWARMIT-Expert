@@ -33,7 +33,7 @@ class StorageWindows(unittest.TestCase):
         second = self.cmd(*stale, "bind", "--takeover", "--evidence", "old session closed", actor="third")
         self.assertEqual(second["seq"], first["seq"] + 1)
         self.note.write_bytes(b"handover notes")
-        with self.assertRaisesRegex(common.SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(common.SwarmError, "State has changed"):
             self.flow.takeover(*stale)
         self.assertEqual(self.note.read_bytes(), b"handover notes")
         self.assertEqual(self.db.owner(test_store.RUN), store.principal("third"))
@@ -41,10 +41,10 @@ class StorageWindows(unittest.TestCase):
         self.assertEqual(sum(e["kind"] == "bind" for e in self.cmd("status")["events"]), 2)
 
     def test_unbind_of_already_paused_task_invalidates_previous_sequence(self):
-        self.cmd("pause", "--reason", "手动解除绑定")
+        self.cmd("pause", "--reason", "unbind manually")
         self.cmd("--expect", "2", "unbind")
         self.assertIsNone(self.db.owner(test_store.RUN))
-        with self.assertRaisesRegex(common.SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(common.SwarmError, "State has changed"):
             self.flow.takeover("--expect", "2")
         self.assertEqual(self.fixture.consistent()["seq"], 3)
 
@@ -58,15 +58,19 @@ class StorageWindows(unittest.TestCase):
         self.note.write_bytes(b"note after interrupted projection")
         before = self.fixture.projections()
         for actor, args, error in (
-            ("different-owner", ("report", "T-A-1", "--current", "late", "--next", "wait"), "只接受"),
-            ("synthetic-owner", ("report", "T-A-1", "--current", "late", "--next", "wait"), "过期"),
-            ("synthetic-owner", ("finding", "check", " "), "非空"),
+            (
+                "different-owner",
+                ("report", "T-A-1", "--current", "late", "--next", "wait"),
+                "Only the bound main session",
+            ),
+            ("synthetic-owner", ("report", "T-A-1", "--current", "late", "--next", "wait"), "stale"),
+            ("synthetic-owner", ("finding", "check", " "), "nonblank"),
         ):
             with self.subTest(actor=actor, command=args[0]):
                 with self.assertRaisesRegex(common.SwarmError, error):
                     self.cmd("--expect", "2", *args, actor=actor)
                 self.flow.assert_untouched(before)
-                with self.assertRaisesRegex(common.SwarmError, "尚未同步"):
+                with self.assertRaisesRegex(common.SwarmError, "out of sync"):
                     self.cmd("status")
         result = self.cmd("--expect", "2", "finding", "check", "valid")
         self.assertIn("backup", result)
@@ -121,7 +125,7 @@ class StorageWindows(unittest.TestCase):
         alias = self.fixture.root / "alias"
         alias.hardlink_to(self.home / "subExcel.md")
         before = self.fixture.projections()
-        with self.assertRaisesRegex(common.SwarmError, "硬链接"):
+        with self.assertRaisesRegex(common.SwarmError, "hard link"):
             self.cmd("recover", "--preserve")
         self.flow.assert_untouched(before)
         alias.unlink()
@@ -204,7 +208,7 @@ class StorageWindows(unittest.TestCase):
                 controller.execute(args)
                 return label
             except common.SwarmError as exc:
-                self.assertIn("状态已变化", str(exc))
+                self.assertIn("State has changed", str(exc))
                 return None
 
         identity = {"CODEX_THREAD_ID": "synthetic-owner", "CODEX_SESSION_ID": "synthetic-owner"}

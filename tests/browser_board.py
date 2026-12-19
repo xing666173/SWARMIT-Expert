@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import tempfile
 import threading
 import time
@@ -34,31 +35,31 @@ def sample_plan():
             title=title,
             depends=deps,
             requirements=["R1"],
-            acceptance="核对输入和输出",
+            acceptance="Check the inputs and outputs",
             variants=[
-                dict(id=letter, tool=tool, reason="对照测试", checks=checks)
+                dict(id=letter, tool=tool, reason="Compare results across tools", checks=checks)
                 for letter, tool, checks in variants
             ],
         )
 
     return dict(
         version="V1",
-        goal="验证交付物、纠偏与复验流程",
-        planner="浏览器测试夹具",
-        clarifications=["不调用真实子代理"],
-        requirements=[dict(id="R1", text="保留核验依据", acceptance="校验文件摘要")],
+        goal="Verify deliverables, corrections and final review",
+        planner="Browser test fixture",
+        clarifications=["Use simulated agents only"],
+        requirements=[dict(id="R1", text="Retain verification evidence", acceptance="Verify file hashes")],
         tasks=[
             task(
                 "P01",
-                "文件校验",
+                "File verification",
                 [],
                 [
-                    ("A", "Python", ["读取", "计算", "比对"]),
+                    ("A", "Python", ["Read", "Compute", "Compare"]),
                     ("B", "PowerShell", []),
                 ],
             ),
-            task("P02", "独立复核", [], [("A", "审查", ["核实"])]),
-            task("P03", "交付包", ["P01", "P02"], [("A", "归档", ["打包"])]),
+            task("P02", "Independent review", [], [("A", "Review", ["Verify"])]),
+            task("P03", "Release package", ["P01", "P02"], [("A", "Archive", ["Package"])]),
         ],
     )
 
@@ -66,13 +67,15 @@ def sample_plan():
 def sample():
     plan = sample_plan()
     state = model.initial("browser-fixture", plan, 3)
-    model.confirm(state, plan_hash(plan), "测试夹具确认")
+    model.confirm(state, plan_hash(plan), "Fixture approval")
     model.reserve(state, 3)
     for key, name in (("P01-A-1", "alpha"), ("P01-B-1", "beta"), ("P02-A-1", "audit")):
         model.start(state, key, "/test/" + name)
-    model.report(state, "P01-A-1", "读取文件", "计算摘要", 1)
-    model.report(state, "P01-B-1", "检查路径", "比较结果")
-    model.report(state, "P02-A-1", "等待对照依据", "核对原始材料", 0, blocker="缺少签收记录")
+    model.report(state, "P01-A-1", "Read files", "Compute hashes", 1)
+    model.report(state, "P01-B-1", "Check paths", "Compare results")
+    model.report(
+        state, "P02-A-1", "Waiting for reference data", "Check source files", 0, blocker="Missing receipt"
+    )
     return state
 
 
@@ -87,16 +90,16 @@ def finish(state, home):
         dest.mkdir(parents=True)
         (dest / "result.txt").write_bytes((home / "result.txt").read_bytes())
         if row["status"] != "passed":
-            model.report(state, key, "完成验证", "提交", row["total"])
-            model.submit(state, key, [artifact(dest, "result.txt")], "清单内容相符")
-            model.review(state, key, True, "核对文件完成")
+            model.report(state, key, "Verification complete", "Submit", row["total"])
+            model.submit(state, key, [artifact(dest, "result.txt")], "Manifest matches")
+            model.review(state, key, True, "File checks complete")
         if key == "P01-B-1":
-            quality.select(state, home, "P01-A-1", "采用检查点完整的候选稿")
+            quality.select(state, home, "P01-A-1", "Select the variant with all checkpoints complete")
         elif row["task"] != "P01":
-            quality.select(state, home, key, "文件验证通过")
+            quality.select(state, home, key, "File checks passed")
     quality.integrate(state, home)
-    quality.accept(state, home, "R1", "集成后的文件摘要与源材料一致")
-    quality.deliver(state, home, "总体验收完成")
+    quality.accept(state, home, "R1", "Integrated files match the original hashes")
+    quality.deliver(state, home, "Final acceptance complete")
 
 
 @contextmanager
@@ -136,7 +139,7 @@ def fixture_page(browser, images):
             page.evaluate("window.scrollTo(0, 0)")
             images["fixture-" + name + ".png"] = page.screenshot(full_page=True)
 
-    page = browser.new_page(viewport={"width": 1366, "height": 840}, locale="zh-CN")
+    page = browser.new_page(viewport={"width": 1366, "height": 840}, locale="en-GB")
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda request: requests.append(request.url))
@@ -153,14 +156,14 @@ def exercise(browser, url, publish, folder, images=None):
     detail = row.locator(".detail")
     button = row.get_by_role("button")
     indicator = row.locator(".state .tag")
-    expect(indicator).to_have_text("执行中")
+    expect(indicator).to_have_text("Running")
     expect(row.locator("progress")).to_have_attribute("max", "3")
     expect(page.locator('tbody[data-key="P01-B-1"] progress')).to_have_count(0)
-    expect(page.locator("#gates")).to_contain_text("待核实")
+    expect(page.locator("#gates")).to_contain_text("Needs verification")
     save("desktop")
     button.focus()
     page.keyboard.press("Enter")
-    expect(detail).to_contain_text("保留核验依据")
+    expect(detail).to_contain_text("Retain verification evidence")
     handle = button.element_handle()
 
     def observe(expected):
@@ -180,33 +183,33 @@ def exercise(browser, url, publish, folder, images=None):
 
     transitions.append(dict(seq=state["seq"], at=now(), observed=indicator.inner_text()))
     key = "P01-A-1"
-    model.report(state, key, "发现不一致", "核对输入", 1, blocker="缺少清单")
-    observe("受阻")
-    expect(detail).to_contain_text("缺少清单")
-    model.correct(state, key, "补齐清单并复验")
-    model.report(state, key, "补齐清单", "校验文件", 2, ack="已收到指令")
-    observe("修正中")
-    expect(detail).to_contain_text("已收到指令")
+    model.report(state, key, "Mismatch found", "Check inputs", 1, blocker="Missing manifest")
+    observe("Blocked")
+    expect(detail).to_contain_text("Missing manifest")
+    model.correct(state, key, "Complete the manifest and verify it again")
+    model.report(state, key, "Complete the manifest", "Verify files", 2, ack="Instruction received")
+    observe("Correcting")
+    expect(detail).to_contain_text("Instruction received")
     (folder / "result.txt").write_text("fixture\n", encoding="utf-8")
     record = artifact(folder, "result.txt")
-    model.report(state, key, "完成核对", "提交", 3)
-    model.submit(state, key, [record], "清单内容相符")
-    observe("待复验")
+    model.report(state, key, "Checks complete", "Submit", 3)
+    model.submit(state, key, [record], "Manifest matches")
+    observe("Awaiting review")
     expect(detail).to_contain_text(record["sha256"])
-    expect(detail.locator(".timeline")).to_contain_text("缺少清单")
+    expect(detail.locator(".timeline")).to_contain_text("Missing manifest")
     save("expanded")
-    model.review(state, key, True, "文件摘要复核通过")
-    observe("已通过")
-    expect(detail.locator(".correction")).to_contain_text("文件摘要复核通过")
+    model.review(state, key, True, "File hash review passed")
+    observe("Passed")
+    expect(detail.locator(".correction")).to_contain_text("File hash review passed")
 
     # A polling connection can remain healthy while an agent is stale.
     stale = model.lookup(state, "P01-B-1")
     stale["stale"] = True
     publish(state, advance=False)
-    expect(page.locator(".stale")).to_have_text("待核实")
-    page.get_by_role("button", name="需关注").click()
+    expect(page.locator(".stale")).to_have_text("Needs verification")
+    page.get_by_role("button", name="Needs attention").click()
     expect(page.locator("tbody:visible")).to_have_count(2)
-    page.get_by_role("button", name="全部方案").click()
+    page.get_by_role("button", name="All variants").click()
     expect(detail).to_be_visible()
     page.keyboard.press("/")
     expect(page.locator("#search")).to_be_focused()
@@ -215,12 +218,12 @@ def exercise(browser, url, publish, folder, images=None):
     page.keyboard.press("Escape")
     expect(detail).to_be_visible()
     page.locator("#open-events").click()
-    expect(page.get_by_role("dialog")).to_contain_text("文件摘要复核通过")
+    expect(page.get_by_role("dialog")).to_contain_text("File hash review passed")
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_be_hidden()
     button.click()
     page.locator('tbody[data-key="P03-A-1"] button').click()
-    expect(page.locator("tbody.expanded")).to_contain_text("P01 · 文件校验")
+    expect(page.locator("tbody.expanded")).to_contain_text("P01 · File verification")
     page.locator('tbody[data-key="P03-A-1"] button').click()
 
     for width in [1024, 941, 940, 768, 641, 640, 390, 320]:
@@ -242,30 +245,30 @@ def exercise(browser, url, publish, folder, images=None):
     invalid.update(seq=0, rows=[])
     publish(invalid, advance=False)
     expect(page.locator("#offline")).to_be_visible()
-    expect(detail).to_contain_text("文件摘要复核通过")
+    expect(detail).to_contain_text("File hash review passed")
     publish(state)
     expect(page.locator("#offline")).to_be_hidden()
     page.context.set_offline(True)
-    expect(page.locator("#connection")).to_have_text("同步中断", timeout=8000)
+    expect(page.locator("#connection")).to_have_text("Disconnected", timeout=8000)
     expect(detail).to_be_visible()
     page.context.set_offline(False)
-    expect(page.locator("#connection")).to_have_text("自动同步", timeout=8000)
+    expect(page.locator("#connection")).to_have_text("Live", timeout=8000)
     expect(page.locator("#offline")).to_be_hidden()
     invalid = copy.deepcopy(state)
     invalid["id"] = "wrong-project"
-    invalid["plan"]["goal"] = "不应显示"
+    invalid["plan"]["goal"] = "This must stay hidden"
     publish(invalid)
     expect(page.locator("#offline")).to_be_visible()
-    expect(page.locator("#goal")).not_to_contain_text("不应显示")
+    expect(page.locator("#goal")).not_to_contain_text("This must stay hidden")
     stress = copy.deepcopy(state)
-    stress["plan"]["goal"] = "多行需求" * 600
+    stress["plan"]["goal"] = "Multiline requirement" * 600
     stress["rows"][0]["agent"] = "agent" * 40
     stress["rows"][0]["history"] *= 12
     publish(stress)
     expect(page.locator("#offline")).to_be_hidden()
     expect(page.locator("#goal-toggle")).to_be_visible()
     page.locator("#goal-toggle").click()
-    expect(page.locator("#goal-toggle")).to_have_text("收起目标")
+    expect(page.locator("#goal-toggle")).to_have_text("Collapse goal")
     page.locator("#goal-toggle").click()
     for width in [1366, 768, 390, 320]:
         page.set_viewport_size({"width": width, "height": 844})
@@ -275,11 +278,11 @@ def exercise(browser, url, publish, folder, images=None):
     stale.pop("stale")
     finish(state, folder)
     publish(state)
-    expect(page.locator("#phase")).to_have_text("已交付")
-    expect(page.locator("#delivery")).to_contain_text("集成后的文件摘要与源材料一致")
-    expect(page.locator("#delivery")).to_contain_text("1 / 1 项已复验")
-    expect(page.locator("#tasks .state .tag", has_text="已采用")).to_have_count(3)
-    expect(page.locator("#tasks .state .tag", has_text="未采用")).to_have_count(1)
+    expect(page.locator("#phase")).to_have_text("Delivered")
+    expect(page.locator("#delivery")).to_contain_text("Integrated files match the original hashes")
+    expect(page.locator("#delivery")).to_contain_text("1 / 1 reviewed")
+    expect(page.locator("#tasks .state .tag", has_text=re.compile("^Selected$"))).to_have_count(3)
+    expect(page.locator("#tasks .state .tag", has_text="Not selected")).to_have_count(1)
     expect(detail).to_be_visible()
     assert len([req for req in requests if req == url]) == 1
     assert all(urlsplit(req).netloc == urlsplit(url).netloc for req in requests)
@@ -317,7 +320,7 @@ def exercise_resolution(browser, url, publish, folder, images=None):
     plan["tasks"][1]["id"] = "toString"
     plan["tasks"][2]["depends"] = ["constructor", "toString"]
     state = model.initial("resolution-fixture", plan, 3)
-    model.confirm(state, plan_hash(plan), "测试夹具确认")
+    model.confirm(state, plan_hash(plan), "Fixture approval")
     model.reserve(state, 3)
     winner, failed, audit, pending = state["rows"]
     for row in (winner, failed):
@@ -326,151 +329,155 @@ def exercise_resolution(browser, url, publish, folder, images=None):
         dest = folder / row["directory"]
         dest.mkdir(parents=True)
         (dest / "result.txt").write_text(key, encoding="utf-8")
-        model.report(state, key, "完成检查", "提交", row["total"])
-        model.submit(state, key, [artifact(dest, "result.txt")], "提交检查结果")
-        model.review(state, key, True, "初步核对完成")
+        model.report(state, key, "Checks complete", "Submit", row["total"])
+        model.submit(state, key, [artifact(dest, "result.txt")], "Check results submitted")
+        model.review(state, key, True, "Initial checks complete")
 
-    merged = quality.merge(state, folder, [winner["key"], failed["key"]], "C", "Python", "合并检查")
+    merged = quality.merge(state, folder, [winner["key"], failed["key"]], "C", "Python", "Combine checks")
     model.reserve(state, 1)
     model.start(state, merged["key"], "/test/merge")
-    model.report(state, merged["key"], "准备提交", "提交合并稿", merged["total"])
-    model.correct(state, merged["key"], "复核合并稿")
-    model.review(state, failed["key"], False, "缺少文件摘要")
+    model.report(state, merged["key"], "Ready to submit", "Submit the merge", merged["total"])
+    model.correct(state, merged["key"], "Review the merge")
+    model.review(state, failed["key"], False, "Missing file hash")
 
     page, errors, requests, save = fixture_page(browser, images)
 
     def update():
         publish(state)
-        expect(page.locator("#snapshot")).to_contain_text(f"#{state['seq']}　更新于")
+        expect(page.locator("#snapshot")).to_contain_text(f"#{state['seq']} · Updated")
 
     def group(row):
         return page.locator(f'tbody[data-key="{row["key"]}"]')
 
     def tab(name):
-        return page.get_by_role("button", name=name)
+        return page.locator("#filters").get_by_role("button", name=name)
 
     publish(state)
     page.goto(url)
-    expect(group(failed).locator(".state .tag")).to_have_text("未通过")
-    expect(tab("需关注").locator("span")).to_have_text("2")
-    expect(tab("进行中").locator("span")).to_have_text("0")
-    expect(group(merged).locator(".state .tag")).to_have_text("来源失效")
-    expect(group(merged).locator(".current")).not_to_contain_text("提交")
-    expect(group(merged).locator(".next")).to_contain_text("停止")
+    expect(group(failed).locator(".state .tag")).to_have_text("Failed")
+    expect(tab("Needs attention").locator("span")).to_have_text("2")
+    expect(tab("In progress").locator("span")).to_have_text("0")
+    expect(group(merged).locator(".state .tag")).to_have_text("Invalid source")
+    expect(group(merged).locator(".current")).not_to_contain_text("submit")
+    expect(group(merged).locator(".next")).to_contain_text("stop")
     group(merged).locator(".expand").click()
-    expect(group(merged).locator(".detail")).to_contain_text("准备提交")
-    expect(group(merged).locator(".correction")).to_contain_text("复核合并稿")
-    expect(group(merged).locator(".correction")).not_to_contain_text("待回执")
-    expect(group(merged).locator(".correction")).not_to_contain_text("待复验")
+    expect(group(merged).locator(".detail")).to_contain_text("Ready to submit")
+    expect(group(merged).locator(".correction")).to_contain_text("Review the merge")
+    expect(group(merged).locator(".correction")).not_to_contain_text("Awaiting reply")
+    expect(group(merged).locator(".correction")).not_to_contain_text("Awaiting review")
     save("invalid-source")
     merged["host_stopped"] = now()
     update()
-    expect(group(merged).locator(".next")).to_contain_text("核实停工")
-    model.stop(state, merged["key"], "已核实合并代理停止")
+    expect(group(merged).locator(".next")).to_contain_text("Verify and record the stop")
+    model.stop(state, merged["key"], "Merge agent stop verified")
     update()
-    expect(group(merged).locator(".state .tag")).to_have_text("已改派")
-    expect(group(merged).locator(".current")).not_to_contain_text("提交")
-    expect(group(merged).locator(".detail")).to_contain_text("准备提交")
+    expect(group(merged).locator(".state .tag")).to_have_text("Reassigned")
+    expect(group(merged).locator(".current")).not_to_contain_text("submit")
+    expect(group(merged).locator(".detail")).to_contain_text("Ready to submit")
     group(merged).locator(".expand").click()
     group(pending).locator(".expand").click()
-    expect(group(pending).locator(".detail")).to_contain_text("constructor · 文件校验、toString · 独立复核")
+    expect(group(pending).locator(".detail")).to_contain_text(
+        "constructor · File verification, toString · Independent review"
+    )
     group(pending).locator(".expand").click()
-    tab("需关注").click()
+    tab("Needs attention").click()
     expect(page.locator("tbody:visible")).to_have_count(1)
     group(failed).locator(".expand").click()
-    expect(group(failed).locator(".detail")).to_contain_text("缺少文件摘要")
+    expect(group(failed).locator(".detail")).to_contain_text("Missing file hash")
 
-    quality.select(state, folder, winner["key"], "文件摘要齐全")
+    quality.select(state, folder, winner["key"], "All file hashes present")
     # Archived runs can still have the original next step on the failed row.
-    failed["next"] = "返工或改派"
+    failed["next"] = "Rework or reassign"
     update()
-    expect(tab("需关注")).to_have_attribute("aria-pressed", "true")
-    expect(tab("需关注").locator("span")).to_have_text("0")
-    expect(tab("需关注")).to_be_focused()
+    expect(tab("Needs attention")).to_have_attribute("aria-pressed", "true")
+    expect(tab("Needs attention").locator("span")).to_have_text("0")
+    expect(tab("Needs attention")).to_be_focused()
     expect(page.locator("#empty")).to_be_visible()
-    tab("全部方案").click()
+    tab("All variants").click()
     expect(group(failed).locator(".detail")).to_be_visible()
-    expect(group(failed).locator(".state")).to_contain_text("未通过")
-    expect(group(failed).locator(".state")).to_contain_text("未采用")
+    expect(group(failed).locator(".state")).to_contain_text("Failed")
+    expect(group(failed).locator(".state")).to_contain_text("Not selected")
     expect(group(failed).locator(".next")).to_contain_text(winner["key"])
-    expect(group(failed).locator(".detail")).to_contain_text("缺少文件摘要")
-    expect(group(failed).locator(".detail")).not_to_contain_text("返工或改派")
+    expect(group(failed).locator(".detail")).to_contain_text("Missing file hash")
+    expect(group(failed).locator(".detail")).not_to_contain_text("Rework or reassign")
     save("selection")
 
     # A provisional launch is not a registered worker. A takeover leaves
     # this reservation open until a controller reconciles the stop.
-    expect(group(audit).locator(".state .tag")).to_have_text("待登记")
-    expect(group(audit).locator(".current")).not_to_contain_text("等待原生代理启动")
+    expect(group(audit).locator(".state .tag")).to_have_text("Reserved")
+    expect(group(audit).locator(".current")).not_to_contain_text("Waiting for native agent to start")
     audit["launch_seen"] = "a" * 16
-    model.pause(state, "更换主会话")
+    model.pause(state, "Switch lead session")
     update()
-    expect(group(audit).locator(".state .tag")).to_have_text("待核实")
-    expect(group(audit).locator(".agent")).to_contain_text("未登记")
-    expect(group(audit).locator(".next")).to_contain_text("核实停工")
-    expect(tab("需关注").locator("span")).to_have_text("1")
-    model.stop(state, audit["key"], "已核实未登记代理停止")
-    model.resume(state, "核实所有在途工作")
+    expect(group(audit).locator(".state .tag")).to_have_text("Needs verification")
+    expect(group(audit).locator(".agent")).to_contain_text("Unregistered")
+    expect(group(audit).locator(".next")).to_contain_text("Verify and record the stop")
+    expect(tab("Needs attention").locator("span")).to_have_text("1")
+    model.stop(state, audit["key"], "Unregistered agent stop verified")
+    model.resume(state, "Verify all work in progress")
     old = audit
-    audit = quality.retry(state, old["key"], "新一轮复核")
+    audit = quality.retry(state, old["key"], "New review round")
     model.reserve(state, 1)
     model.start(state, audit["key"], "/test/audit")
     update()
-    expect(group(old).locator(".next")).not_to_contain_text("改派")
-    expect(tab("进行中").locator("span")).to_have_text("1")
+    expect(group(old).locator(".next")).not_to_contain_text("Reassign")
+    expect(tab("In progress").locator("span")).to_have_text("1")
     search = page.locator("#search")
-    search.fill("待核实")
+    search.fill("Needs verification")
     expect(page.locator("#empty")).to_be_visible()
     audit["stale"] = True
     publish(state, advance=False)
     expect(group(audit).locator(".stale")).to_be_visible()
-    expect(group(audit).locator(".report")).to_contain_text("暂无回报")
+    expect(group(audit).locator(".report")).to_contain_text("No report yet")
     expect(group(audit).locator(".report time")).to_have_attribute("datetime", audit["started_at"])
-    expect(tab("需关注").locator("span")).to_have_text("1")
+    expect(tab("Needs attention").locator("span")).to_have_text("1")
     audit["stale"] = False
     publish(state, advance=False)
     expect(page.locator("#empty")).to_be_visible()
     expect(search).to_be_focused()
     search.fill("")
-    model.report(state, audit["key"], "等待核查", "等待清单", blocker="待补核对项")
-    model.correct(state, audit["key"], "复核校验流程")
+    model.report(
+        state, audit["key"], "Awaiting checks", "Waiting for the manifest", blocker="Missing checks"
+    )
+    model.correct(state, audit["key"], "Review the verification process")
     update()
-    expect(group(audit).locator(".state .tag")).to_have_text("修正中")
-    expect(group(audit).locator(".current")).to_contain_text("待补核对项")
-    expect(tab("需关注").locator("span")).to_have_text("1")
-    expect(tab("进行中").locator("span")).to_have_text("0")
-    search.fill("代理已停止")
+    expect(group(audit).locator(".state .tag")).to_have_text("Correcting")
+    expect(group(audit).locator(".current")).to_contain_text("Missing checks")
+    expect(tab("Needs attention").locator("span")).to_have_text("1")
+    expect(tab("In progress").locator("span")).to_have_text("0")
+    search.fill("Agent stopped")
     audit["host_stopped"] = now()
     update()
     expect(group(audit)).to_be_visible()
-    expect(group(audit).locator(".state .tag")).to_have_text("待核实")
-    expect(group(audit).locator(".next")).to_contain_text("记录停止")
-    expect(tab("需关注").locator("span")).to_have_text("1")
+    expect(group(audit).locator(".state .tag")).to_have_text("Needs verification")
+    expect(group(audit).locator(".next")).to_contain_text("record the stop")
+    expect(tab("Needs attention").locator("span")).to_have_text("1")
     search.fill("")
-    expect(tab("进行中").locator("span")).to_have_text("0")
-    model.pause(state, "再次核实停工")
+    expect(tab("In progress").locator("span")).to_have_text("0")
+    model.pause(state, "Verify the stop again")
     update()
-    expect(group(audit).locator(".next")).to_contain_text("核实停工")
-    expect(group(audit).locator(".next")).not_to_contain_text("提交")
+    expect(group(audit).locator(".next")).to_contain_text("Verify and record the stop")
+    expect(group(audit).locator(".next")).not_to_contain_text("submit")
     save("verify-stop")
-    model.stop(state, audit["key"], "测试结束，已核实停止")
+    model.stop(state, audit["key"], "Test complete, stop verified")
     update()
-    expect(tab("需关注").locator("span")).to_have_text("1")
-    model.cancel(state, "测试取消依据")
+    expect(tab("Needs attention").locator("span")).to_have_text("1")
+    model.cancel(state, "Test cancellation reason")
     update()
-    expect(page.locator("#phase")).to_have_text("已取消")
-    expect(page.locator("#issues")).to_contain_text("测试取消依据")
-    expect(tab("需关注").locator("span")).to_have_text("0")
-    expect(tab("待复验").locator("span")).to_have_text("0")
+    expect(page.locator("#phase")).to_have_text("Cancelled")
+    expect(page.locator("#issues")).to_contain_text("Test cancellation reason")
+    expect(tab("Needs attention").locator("span")).to_have_text("0")
+    expect(tab("Awaiting review").locator("span")).to_have_text("0")
     expect(page.locator("tbody:visible")).to_have_count(len(state["rows"]))
-    expect(group(audit).locator(".next")).not_to_contain_text("改派")
-    expect(group(audit).locator(".current")).to_contain_text("已核实停止")
+    expect(group(audit).locator(".next")).not_to_contain_text("Reassign")
+    expect(group(audit).locator(".current")).to_contain_text("stop verified")
     group(audit).locator(".expand").click()
-    expect(group(audit).locator(".correction")).to_contain_text("复核校验流程")
-    expect(group(audit).locator(".correction")).to_contain_text("无回执")
-    expect(group(audit).locator(".correction")).to_contain_text("未复验")
-    expect(group(pending).locator(".state .tag")).to_have_text("已停止")
-    expect(group(pending).locator(".current")).not_to_contain_text("等待分派")
-    expect(group(failed).locator(".detail")).to_contain_text("缺少文件摘要")
+    expect(group(audit).locator(".correction")).to_contain_text("Review the verification process")
+    expect(group(audit).locator(".correction")).to_contain_text("No reply")
+    expect(group(audit).locator(".correction")).to_contain_text("Not reviewed")
+    expect(group(pending).locator(".state .tag")).to_have_text("Stopped")
+    expect(group(pending).locator(".current")).not_to_contain_text("Awaiting dispatch")
+    expect(group(failed).locator(".detail")).to_contain_text("Missing file hash")
     save("cancel")
     assert requests.count(url) == 1
     assert all(urlsplit(req).netloc == urlsplit(url).netloc for req in requests)
@@ -502,7 +509,7 @@ def exercise_exchange(browser, url, publish, folder, images=None):
     state.pop("messages", None)
     publish(state)
     page.goto(url, wait_until="domcontentloaded")
-    expect(page.locator("#connection")).to_have_text("自动同步")
+    expect(page.locator("#connection")).to_have_text("Live")
     expect(page.locator("#exchange")).to_be_hidden()
     expect(page.locator("#participation")).to_be_hidden()
 
@@ -517,7 +524,7 @@ def exercise_exchange(browser, url, publish, folder, images=None):
         state["phase"] = closed
         publish(state)
         expect(page.locator("#participation")).to_have_text(
-            "本版已登记 3 名子代理 · 已提交并复验 0 名 · 登记在途峰值 3"
+            "Agents registered 3 · Submitted and reviewed 0 · Peak concurrency 3"
         )
     state["phase"] = saved_phase
     state["messages"] = [
@@ -528,7 +535,7 @@ def exercise_exchange(browser, url, publish, folder, images=None):
             recipient=peer,
             kind="handoff",
             at=now(),
-            text="核对版本 " + attack,
+            text="Check the version " + attack,
             status="pending",
             files=[before],
         ),
@@ -539,9 +546,9 @@ def exercise_exchange(browser, url, publish, folder, images=None):
             recipient="main",
             kind="feedback",
             at=now(),
-            text="请复核上游",
+            text="Please review the upstream source",
             status="accepted",
-            ack="已开始复核",
+            ack="Review started",
             ack_at=now(),
             reply_to="M1",
         ),
@@ -552,24 +559,26 @@ def exercise_exchange(browser, url, publish, folder, images=None):
             recipient=peer,
             kind="handoff",
             at=now(),
-            text="代交上游选定版本",
+            text="Forward the selected upstream version",
             status="void",
             source="P00-A-1",
         ),
     ]
     publish(state)
-    expect(page.locator("#participation")).to_contain_text("已提交并复验 0 名")
-    expect(page.locator("#participation")).to_contain_text("最低要求 8 名")
-    expect(page.locator("#participation")).to_contain_text("登记在途峰值 3 · 单批名额不足")
-    expect(page.locator("#exchange-counts")).to_have_text("横向 1 上行 1 下行 1 纠偏 0")
+    expect(page.locator("#participation")).to_contain_text("Submitted and reviewed 0")
+    expect(page.locator("#participation")).to_contain_text("Minimum 8")
+    expect(page.locator("#participation")).to_contain_text("Peak concurrency 3 · Multiple batches required")
+    expect(page.locator("#exchange-counts")).to_have_text(
+        "Peers 1 · To lead 1 · From lead 1 · Corrections 0"
+    )
     page.locator("#exchange summary").click()
     feed = page.locator("#exchange-list")
     alert = page.locator("#exchange-alert")
     pending = page.locator('tbody[data-key="P02-A-1"] .awaiting')
-    expect(pending).to_have_text("待回执 1")
-    expect(feed).to_contain_text("代交来源")
+    expect(pending).to_have_text("Awaiting reply 1")
+    expect(feed).to_contain_text("Forwarded from")
     expect(feed).to_contain_text("P00-A-1")
-    expect(feed).to_contain_text("已开始复核")
+    expect(feed).to_contain_text("Review started")
     expect(feed).to_contain_text(attack)
     expect(feed).to_contain_text(before["sha256"])
     expect(page.locator("img")).to_have_count(0)
@@ -577,19 +586,19 @@ def exercise_exchange(browser, url, publish, folder, images=None):
     expect(feed.locator("li")).to_have_count(1)
     expect(feed).to_contain_text("P01-A-1 · /test/alpha → P02-A-1 · /test/audit")
     msg = state["messages"][0]
-    msg.update(status="rejected", ack="需要第二版", ack_at=now())
+    msg.update(status="rejected", ack="Version two required", ack_at=now())
     publish(state)
-    expect(feed).to_contain_text("拒收待主代理核查")
-    model.report(state, first, "检查发现旧版", "等待更正", 1, artifacts=[before])
-    model.correct(state, first, "按清单更正版本号")
+    expect(feed).to_contain_text("Rejected · Lead review needed")
+    model.report(state, first, "Old version detected", "Awaiting correction", 1, artifacts=[before])
+    model.correct(state, first, "Correct the version number to match the manifest")
     msg["correction"] = "C1"
     model.lookup(state, first)["corrections"][0]["message"] = msg["id"]
     publish(state)
-    expect(feed).to_contain_text("已关联纠偏")
-    expect(feed).not_to_contain_text("拒收待主代理核查")
+    expect(feed).to_contain_text("Correction linked")
+    expect(feed).not_to_contain_text("Rejected · Lead review needed")
     expect(feed).to_contain_text("P01-A-1 · C1")
     expect(pending).to_have_count(0)
-    expect(alert).to_have_text("未解决 2 · 待回执 1")
+    expect(alert).to_have_text("Open 2 · Awaiting reply 1")
     expect(page.locator('[data-channel="peer"]')).to_be_focused()
     page.locator('[data-channel="all"]').click()
     page.select_option("#receipt-filter", "open")
@@ -602,38 +611,40 @@ def exercise_exchange(browser, url, publish, folder, images=None):
             save("exchange-mobile")
     page.set_viewport_size({"width": 1366, "height": 840})
     page.locator('[data-channel="correct"]').click()
-    model.report(state, first, "正在改稿", "提交新版", 2, ack="已收到更正要求", ack_id="C1")
+    model.report(
+        state, first, "Revising", "Submit the revision", 2, ack="Correction request received", ack_id="C1"
+    )
     publish(state)
-    expect(feed).to_contain_text("已收到更正要求")
-    expect(feed).to_contain_text("关联消息")
-    expect(alert).to_have_text("未解决 2 · 待回执 0")
+    expect(feed).to_contain_text("Correction request received")
+    expect(feed).to_contain_text("Linked message")
+    expect(alert).to_have_text("Open 2 · Awaiting reply 0")
     fixture.write_text('{"revision":2}', encoding="utf8")
     after = artifact(folder, fixture.name)
-    model.report(state, first, "新版已生成", "核对摘要", 3)
-    model.submit(state, first, [after], "第二版与更正要求一致")
+    model.report(state, first, "New version ready", "Verify the hash", 3)
+    model.submit(state, first, [after], "Version two meets the correction request")
     publish(state)
-    expect(feed).to_contain_text("已提交 · 待复验")
+    expect(feed).to_contain_text("Submitted · Awaiting review")
     expect(feed).to_contain_text(before["sha256"])
     expect(feed).to_contain_text(after["sha256"])
-    expect(feed).to_contain_text("第二版与更正要求一致")
-    msg.update(status="closed", resolution="完成换版", resolved_at=now())
-    model.review(state, first, True, "复核第二版字段合格")
+    expect(feed).to_contain_text("Version two meets the correction request")
+    msg.update(status="closed", resolution="Replacement complete", resolved_at=now())
+    model.review(state, first, True, "Version two passed the field checks")
     publish(state)
-    expect(alert).to_have_text("无待处理")
+    expect(alert).to_have_text("All resolved")
     expect(page.locator("#exchange-empty")).to_be_visible()
     page.select_option("#receipt-filter", "done")
-    expect(feed).to_contain_text("复验通过")
-    expect(feed).to_contain_text("复核第二版字段合格")
+    expect(feed).to_contain_text("Review passed")
+    expect(feed).to_contain_text("Version two passed the field checks")
     page.locator('[data-channel="all"]').click()
     query = page.locator("#exchange-query")
-    query.fill("完成换版")
+    query.fill("Replacement complete")
     expect(feed.locator("li")).to_have_count(1)
-    expect(feed).to_contain_text("需要第二版")
+    expect(feed).to_contain_text("Version two required")
     invalid = copy.deepcopy(state)
     invalid["messages"][0]["files"] = [None]
     publish(invalid)
     expect(page.locator("#offline")).to_be_visible()
-    expect(feed).to_contain_text("完成换版")
+    expect(feed).to_contain_text("Replacement complete")
     publish(state)
     expect(page.locator("#offline")).to_be_hidden()
     expect(query).to_be_focused()
@@ -641,8 +652,8 @@ def exercise_exchange(browser, url, publish, folder, images=None):
     page.select_option("#receipt-filter", "impact")
     state["messages"][2]["needs_check"] = True
     publish(state)
-    expect(feed).to_contain_text("已失效 · 待核查影响")
-    expect(alert).to_have_text("未解决 1 · 待回执 0")
+    expect(feed).to_contain_text("Voided · Impact review needed")
+    expect(alert).to_have_text("Open 1 · Awaiting reply 0")
     assert requests.count(url) == 1
     assert all(urlsplit(req).netloc == urlsplit(url).netloc for req in requests)
     assert not errors, errors

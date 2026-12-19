@@ -47,17 +47,17 @@ class ConciseCLI(unittest.TestCase):
             "report",
             A,
             "--current",
-            "复查",
+            "recheck",
             "--next",
-            "联调",
+            "integration",
             "--blocker",
-            "缺列",
+            "missing column",
             "--file",
             "answer.txt",
             "--evidence",
-            "核对表头",
+            "check header",
         )
-        self.cli("main", "correct", A, "--instruction", "补充缺列")
+        self.cli("main", "correct", A, "--instruction", "add missing column")
         full = self.cli("main", "status", brief=False)
         brief = self.cli("main", "status")
         for key in ("fingerprint", "participation", "gates", "confirmed", "seq", "phase"):
@@ -68,8 +68,8 @@ class ConciseCLI(unittest.TestCase):
         self.assertNotIn("original", brief)
         self.assertLess(len(json.dumps(brief)), len(json.dumps(full)) // 2)
         row = next(r for r in brief["rows"] if r["key"] == A)
-        self.assertEqual((row["done"], row["total"], row["blocker"]), (0, 0, "缺列"))
-        self.assertEqual(row["evidence"], ["核对表头"])
+        self.assertEqual((row["done"], row["total"], row["blocker"]), (0, 0, "missing column"))
+        self.assertEqual(row["evidence"], ["check header"])
         self.assertEqual(row["artifacts"][0]["sha256"], digest(A))
         self.assertEqual(row["corrections"][0]["id"], "C1")
         self.assertNotIn("history", row)
@@ -82,32 +82,32 @@ class ConciseCLI(unittest.TestCase):
         self.assertNotIn("competitions", watch["coordination"])
 
     def test_messages_keep_hashes_and_explicit_history_with_worker_scope(self):
-        sent = self.cli(A, "send", A, B, "样本", "--kind", "handoff", "--file", "answer.txt")
+        sent = self.cli(A, "send", A, B, "sample", "--kind", "handoff", "--file", "answer.txt")
         message = sent["message"]
         self.assertEqual(message["files"][0]["sha256"], digest(A))
         self.assertEqual(self.cli(B, "inbox")["messages"], [message])
         self.assertEqual(self.cli(B, "status")["messages"], [message])
-        signed = self.cli(B, "receipt", message["id"], "--accept", "已读", "--sha256", digest(A))
-        self.assertEqual(signed["message"]["ack"], "已读")
+        signed = self.cli(B, "receipt", message["id"], "--accept", "read", "--sha256", digest(A))
+        self.assertEqual(signed["message"]["ack"], "read")
         self.assertFalse(self.cli("main", "status")["messages"])
         self.assertEqual(self.cli(A, "inbox", "--all")["messages"], [signed["message"]])
-        self.cli(C, "report", C, "--current", "私有进度", "--next", "复验")
-        self.cli(C, "send", C, "main", "私有稿件")
+        self.cli(C, "report", C, "--current", "private progress", "--next", "review")
+        self.cli(C, "send", C, "main", "private draft")
         for cmd in ("status", "inbox", "watch"):
             result = self.cli(D, cmd)
-            self.assertNotIn("私有", str(result))
+            self.assertNotIn("private", str(result))
             self.assertNotIn("coordination", result)
         self.assertEqual([row["key"] for row in self.cli(D, "status")["rows"]], [D])
 
     def test_pause_stale_input_and_projection_recovery(self):
         seq = self.cli("main", "status")["seq"]
-        paused = self.cli("main", "pause", "--reason", "核查故障")
-        self.assertEqual((paused["phase"], paused["pause"]), ("paused", "核查故障"))
+        paused = self.cli("main", "pause", "--reason", "audit failure")
+        self.assertEqual((paused["phase"], paused["pause"]), ("paused", "audit failure"))
         self.assertTrue(any(a["kind"] == "hold" for a in paused["coordination"]["actions"]))
-        self.assertEqual(self.cli(A, "status")["pause_reason"], "已暂停")
+        self.assertEqual(self.cli(A, "status")["pause_reason"], "Paused")
         args = ("--expect", str(seq), "finding", "fixture", "stale")
         rejected = self.cli("main", *args, code=2)
-        self.assertIn("已变化", rejected["error"])
+        self.assertIn("changed", rejected["error"])
         self.assertEqual(rejected, self.cli("main", *args, brief=False, code=2))
         self.assertEqual(self.cli("main", "status")["seq"], paused["seq"])
         f = self.case.home / "progress.md"
@@ -118,7 +118,7 @@ class ConciseCLI(unittest.TestCase):
         self.assertEqual(self.cli("main", "verify")["verified"][f.name], digest(f.read_bytes()))
 
     def test_failed_preflight_and_message_instructions_pass_through(self):
-        failure = dict(ok=False, issues=["未核验"], not_observed=["SubagentStop"], backup="review")
+        failure = dict(ok=False, issues=["unverified"], not_observed=["SubagentStop"], backup="review")
         with patch.object(controller, "execute", return_value=failure) as execute:
             self.assertEqual(self.cli("main", "preflight", code=2), failure)
             execute.assert_called_once()

@@ -96,7 +96,7 @@ class WatchRefresh(unittest.TestCase):
         self.assertEqual(self.reads, [seq])
         self.assertEqual(result["seq"], seq)
         self.assert_refresh_needed(result)
-        with self.assertRaisesRegex(SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(SwarmError, "State has changed"):
             self.cmd("--expect", seq, "watch")
 
     def test_advice_after_write_does_not_replay_a_completed_command(self):

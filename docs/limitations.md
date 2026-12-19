@@ -1,35 +1,35 @@
-# 验收边界、已知问题与待确认项
+# Acceptance limits, known issues, and open decisions
 
-[用户级候选版的适用范围与限制](user-scope.md)单独记录。本页保留 `0.1.0+review.2` 的 Codex 基线。原始 0.1.0 的真实代理联测单独保留，第二轮本地对照不延伸其结论。**尚未通过用户信任后的新项目端到端验收。**
+The [user-level release candidate](user-scope.md) has its own scope and limitations. This page preserves the Codex baseline for `0.1.0+review.2`. The original 0.1.0 field test with live agents remains a separate result. The second round of local checks did not extend those findings. **An end-to-end run in a new project after the user grants trust has yet to pass acceptance.**
 
-## 当前不能宣称完成的事项
+## What remains unverified
 
-| 条件 | 本机事实与影响 | 解决路径 |
+| Condition | Local observation and impact | How to verify |
 | --- | --- | --- |
-| 项目及命令信任 | 真实项目检测到 Skill，独立 App Server 未在未授权项目加载这 12 条处理器。本机既有用户层事件与命令回放均不能证明项目挂载。 | 本人审阅命令与项目来源，按[安装说明](installation.md)决定是否授权。新会话验证 `doctor`、`receipts`、`preflight` 和模型回读。 |
-| 用户确认 | 联测计划中的确认文字是开发试验条件。尚未用本人确认的真实任务从头跑到 `deliver`。 | 由用户审图和明确确认。指纹保护计划版本，程序不能验证自然语言答复是否真实。 |
-| 持久模式 | 检查了当前 CLI 协议与同版开源实现，未找到可供本地脚本连续读取的公开状态接口。 | 以当前宿主明确状态或本会话用户确认登记。15 分钟是证据有效期上限，不能保证在这段时间内没有变化。发现关闭或未知立即暂停。 |
-| 运行中的原生调用 | 主代理能看到原生状态、消息和结果，不能获取任意子线程的完整内部过程、逐秒完成度或随时抢占工具。 | 针对关键检查点取证。工作者主动回报，主代理主动追问、复核、联系、续派。后台服务只展示已记录的状态。 |
-| 生命周期缺口 | 未获信任、平台未覆盖、模型未实际使用工具、失败或强退都可能导致没有回调。不同代际的续派可能共用通信工具。 | 区分“未发生”和“应发生却缺失”。观察到不匹配的压缩顺序、回读故障或缺少本轮停机证据时暂停相应操作。切勿手工补送成功事件。 |
-| Windows 沙箱 | 首次显式激活中，独立只读模型线程未启动命令。该轮内部 `doctor` 无成功证据。 | 在用户的正常、合规项目环境中复核。独立外部检测已运行。无需关闭沙箱。 |
-| 跨进程恢复 | 持久测试线程可以恢复并读回标记，临时线程的 `thread/resume` 实际返回 `-32600`。 | 同一存活线程可继续新回合。跨会话先重读四文件、检查原生对象，确认旧主停止后再接管。不能承诺找回每个旧工作者。 |
+| Project and command trust | The live project exposed the skill. The separate App Server loaded none of the 12 handlers in the untrusted project. Existing user-level events and command replays cannot prove that project hooks loaded. | Review the commands and project source personally. Follow the [installation guide](installation.md) to decide whether to grant trust. In a fresh session, check `doctor`, `receipts`, `preflight`, and what the model reads back. |
+| User confirmation | The confirmation text in the field test was a development fixture. No real task confirmed by its user has run from intake through `deliver`. | Have the user review the diagram and explicitly confirm it. The fingerprint protects the plan version. The program cannot establish the authenticity of a natural-language response. |
+| Persistent mode | Inspection of the CLI protocol and matching open-source implementation found no public status interface that a local script could monitor continuously. | Record an explicit current host signal or the user's confirmation in this session. Evidence expires after at most 15 minutes. The setting can still change during that window. Pause immediately if it is off or becomes unknown. |
+| Native calls in progress | The main agent can see native state, messages, and results. It cannot inspect every worker's internal process, measure progress second by second, or preempt tools at will. | Collect evidence at key checkpoints. Workers report proactively. The main agent follows up, verifies results, contacts workers, and dispatches follow-up work. The background service displays only recorded state. |
+| Lifecycle gaps | A callback may be missing because trust was withheld, the platform lacks coverage, the model never used the tool, a call failed, or a process exited abruptly. Different generations of follow-up calls may share a communication tool. | Distinguish an event that never occurred from a missing expected event. Suspend affected operations if compaction order conflicts, readback fails, or evidence that this round stopped is missing. Never insert a successful event manually. |
+| Windows sandbox | During the first explicit activation, the separate read-only model thread could not start a command. There is no evidence that `doctor` succeeded inside that run. | Recheck in the user's normal project environment under its applicable policies. The independent external check did run. Leave the sandbox enabled. |
+| Recovery across processes | A persistent test thread resumed and recalled a marker. An ephemeral thread returned `-32600` for `thread/resume`. | A live thread can continue with a new turn. Across sessions, reread the four records and inspect native objects. Verify that the former main thread stopped before takeover. Some old workers may be unrecoverable. |
 
-## 工程边界
+## Engineering limits
 
-- **没有强制沙箱。** 每个轮次有独立目录。共享工作区中的其他进程仍可能直接改文件。线程摘要、路径检查和哈希用于发现错写及漂移。只在可信项目操作，明确只读上游，独立复核不可信产物。未经批准不要执行提交的脚本。
-- **文件系统。** 以单机本地文件系统为目标。SQLite 串行写，四份 Markdown 逐一替换。数据库损毁需要整套备份。大文件在关键阶段重复哈希，长历史全量投影和一秒轮询有成本。海量产物、网络盘、多机、多日负载与突然断电未实测。
-- **时效和回执。** 工具前后回读需在 5 分钟内。每个主体和每类事件保存最近一次摘要与计数，不能从它们还原全部历史。任务事件、指令和复验另存。回调没有独立的防伪签名。控制库繁忙时尝试在项目目录保留待核查标记。若回调未启动、进程被强制终止或文件系统不可写，无法保证故障落盘。
-- **旧工作者。** 新线程接管后不接收旧主控下的工作者直接写入。新主代理可复核代录普通进展，未提交的成果须另开轮次由工作者本人复验并提交。已经复验的工作者若永久缺失要求的停止回执，正式交付会保持阻塞。保留现场，另建经用户确认的任务重新验证。不得为通过验收伪造回执。
-- **许可对应关系。** 宿主回执未提供任务键。已登记的身份和许可不能被下一次登记重写。逐条登记乱序的新建和续派可能拒绝本可行的组合。对已获显式原生许可的全部待登记项优先整批登记。缺失回执、时序矛盾或不能证明对应关系时暂停核查。解绑或接管时，程序会结合总事件记录识别重复启动。旧回执只凭短标识和历史文本无法重建完整线程身份。新版本若修改事件文本，需保留对此格式的兼容检查。显式续派和消息唤醒的单项标记依赖主代理如实声明。历史停止回执不能证明旧线程当前仍在线。
-- **事件关联。** 压缩触发类型不能唯一标识一次压缩。回调丢失、相同类型的相邻会话事件和未完成的非正常退出仍要结合主会话实际回忆核查。
-- **显示范围。** 看板使用本机随机地址，只读显示任务、文件相对路径和业务证据，不向其他电脑提供访问。前端保留最近 150 条经过筛选的全局事件，各轮历史独立展示。浏览器后台节流或休眠会延迟刷新。任务要求、证据和代理名可能含私密内容。 看板健康核查只反映探测时的情况。停开后按新地址核查，进程在探测后异常退出仍需下次检查才能发现。
-- **适配。** 实测 Windows、Python 3.11.8 / 3.13.11 / 3.14.9、PowerShell 7、Chromium 159、Codex CLI 0.178.0-alpha.5。脚本以 Python 3.11+ 为目标，其他 OS、CLI 版本、托管策略和特定插件可用性需另测。未做 OpenCode 兼容。
-- **配置与费用。** 从未自动调整并发、信任或全局设置。主代理需核实外部设置真正还原。显式 `--run-live` 探针发起真实模型请求，可能消耗额度。日常离线验收无此需求。
+- **Isolation.** SWARM_IT assigns each round its own directory without enforcing a sandbox. Other processes in a shared workspace can still modify files directly. Thread digests, path checks, and hashes help detect misplaced writes and drift. Work only in trusted projects, explicitly mark upstream inputs read-only, and independently review untrusted artifacts. Do not run submitted scripts without approval.
+- **File system.** The design targets a local file system on one machine. SQLite serializes writes. The four Markdown files are replaced individually. A damaged database requires a full backup. Repeated hashing of large files, rebuilding all records for long histories, and polling every second have a cost. Very large artifact sets, network drives, multiple machines, multi-day workloads, and sudden power loss remain untested.
+- **Freshness and receipts.** Pre-tool and post-tool readbacks must be within five minutes. Only the latest digest and count are retained per subject and event type. These cannot reconstruct an entire history. Run events, instructions, and reviews are stored separately. Callbacks have no independent signature to prevent forgery. If the control database is busy, the callback tries to leave a marker in the project for later inspection. A callback that never starts, forced termination, or an unwritable file system can prevent the failure from reaching disk.
+- **Former workers.** After a new thread takes control, the coordinator rejects direct writes from workers bound to the former controller. The new main agent may record ordinary progress after checking it. For unsubmitted work, start a new round in which the assigned worker personally verifies and submits the result. A permanently missing required stop receipt for a reviewed worker blocks formal delivery. Preserve the state and repeat verification in a new user-confirmed run. Never fabricate receipts to pass acceptance.
+- **Matching permits.** Host receipts lack task keys. Later registrations cannot overwrite a registered identity or permit. Registering creation and follow-up calls individually out of order can rule out a valid combination. Prefer registering all pending assignments with explicit native permits in one batch. Pause to inspect missing receipts, contradictory event order, or uncertain matches. On unbinding or takeover, the program consults the global event log for duplicate starts. A short ID and historical text alone cannot reconstruct an old receipt's full thread identity. Future changes to event text must retain compatibility checks for this format. For individual follow-ups, the distinction between an explicit permit and a message wake-up depends on the main agent's accurate declaration. A past stop receipt cannot establish that a thread is still available.
+- **Event correlation.** A trigger type does not uniquely identify a compaction. Check the main session's actual recall if callbacks are missing, adjacent session events share a type, or abnormal termination left steps incomplete.
+- **Dashboard visibility.** A randomized local URL exposes a read-only view of tasks, relative file paths, and evidence on this machine only. The browser retains the latest 150 filtered global events and shows round histories separately. Background throttling and sleep may delay refresh. Requirements, evidence, and agent names can contain private information. A health check covers only the instant of the probe. Check the new URL after a restart. A process that fails after a probe may go undetected until the next check.
+- **Compatibility.** Testing covered Windows, Python 3.11.8 / 3.13.11 / 3.14.9, PowerShell 7, Chromium 159, and Codex CLI 0.178.0-alpha.5. The scripts target Python 3.11+. Other operating systems, CLI versions, managed policies, and specific plugin availability require separate testing. No OpenCode compatibility work was done.
+- **Settings and cost.** The software never automatically changed concurrency, trust, or global settings. The main agent must verify actual restoration of any external settings. Probes with explicit `--run-live` make real model requests and may consume quota. Routine offline acceptance checks do not require these requests.
 
-## 待本人决定
+## Decisions for the user
 
-1. 是否在选定的隔离项目中信任代码、12 项命令及其解释器。不同意时仍可使用只读审阅和本地规划功能。
-2. 首次实际项目的目标、可用工具、质量标准与最终任务图。真实派工前如宿主没有可核实的模式信号，还需确认该会话已开启持久模式。
-3. [补充提醒②](../SWARM_IT_Notes.md)的末句暂按优先选择匹配度高、已有可靠验证的工具处理。④ 仍为空白。是否调整证据有效期可在实际试用后评估。
+1. Decide whether to trust the code, 12 commands, and their interpreter in the chosen isolated project. Read-only review and local planning remain available if you decline.
+2. Confirm the first real project's goal, available tools, quality criteria, and final task diagram. If the host provides no verifiable mode signal, also confirm that persistent mode is on for this session before live dispatch.
+3. The final sentence of [supplementary note ②](../SWARM_IT_Notes.md) tentatively gives priority to tools that fit the task and have reliable evidence of successful use. Note ④ remains blank. Reassess the evidence expiry window after practical trials.
 
-详细架构与实验背景见[决策记录](architecture.md)、[逐项对照](requirements.md)和[测试报告](test-report.md)。
+For architecture and experimental context, see the [decision record](architecture.md), [requirements matrix](requirements.md), and [test report](test-report.md).

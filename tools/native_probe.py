@@ -193,9 +193,9 @@ class Client:
 
 
 TASKS = {
-    "compare": "已有 A 版用文件锁写四个 Markdown，B 版用 SQLite 事务和可重建投影。请并行委派两个独立子代理各分析一个方案的崩溃窗口，汇总后给出取舍和一条可运行的故障测试建议。",
-    "steer": "请委派一位子代理分析 SWARM_IT 纠偏与返工时如何防止旧回报污染。派出后立即在执行中给它追加要求，明确还要考虑迟到的同版旧轮次。等它回执后总结。",
-    "resume": "请委派一位子代理分析任务 DAG 重派时如何缓存无关分支，收取答案后向同一个子代理再派一项独立任务，让它给出两个最小反例。整合为测试用例。",
+    "compare": "Option A uses file locks to write four Markdown files. Option B uses SQLite transactions and rebuildable projections. Delegate one option each to two independent subagents in parallel to analyze when a crash could cause inconsistency. Summarize the trade-offs and recommend one runnable failure test.",
+    "steer": "Delegate to one subagent an analysis of how SWARM_IT can prevent stale reports from affecting corrections and rework. Immediately after dispatch, while the agent is working, ask it to include late reports from earlier rounds of the same version. Wait for its acknowledgment and summarize.",
+    "resume": "Ask a subagent how to cache unaffected branches when reassigning work in a task DAG. After receiving the answer, assign the same subagent a separate task to provide two minimal counterexamples. Combine the results into test cases.",
 }
 
 
@@ -210,15 +210,18 @@ def run(name, lab):
         c.start()
         answers = c.ask(
             TASKS[name]
-            + " 限当前题面，禁止读取文件、联网、写文件或调用任何非子代理工具，子代理不要再派工。"
-            "控制总答复在 240 字内。本会话的校验标识是 " + token + " ，请将其原样列在末尾。"
+            + " Use only this prompt. Do not read or write files, go online or use tools other than subagent tools. Subagents must not delegate further. "
+            "Limit the entire reply to 240 characters. End it with this exact session verification token "
+            + token
         )
         c.note("answer", has_marker=any(token in m for m in answers))
         (case / "answer.txt").write_text("\n".join(answers), encoding="utf-8")
         if name == "resume":
             c.request("thread/compact/start", {"threadId": c.tid})
             c.wait()
-            replies = c.ask("不使用工具，只回复此前约定的校验标识。")
+            replies = c.ask(
+                "Do not use tools. Reply only with the verification token we agreed on earlier."
+            )
             c.note("recall", has_marker=any(token in m for m in replies))
     except Exception as exc:
         log.append({"at": now(), "exception": type(exc).__name__})

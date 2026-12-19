@@ -354,7 +354,7 @@ class RecoveryWindows(unittest.TestCase):
 
     def test_unbind_and_rebind_cannot_clear_same_thread_compaction_gap(self):
         self.interrupt_compaction()
-        with self.assertRaisesRegex(SwarmError, "压缩"):
+        with self.assertRaisesRegex(SwarmError, "Compaction checkpoint"):
             self.cmd("unbind")
         with self.assertRaises(SwarmError):
             self.cmd("bind", "--takeover", "--evidence", "same thread")

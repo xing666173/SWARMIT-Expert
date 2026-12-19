@@ -1,58 +1,86 @@
-# SWARM_IT 0.1.0 测试与证据
+# SWARM_IT 0.1.0 test report and evidence
 
-> 下列次数、覆盖率、脚本指纹、宿主观测和截图对应原始 0.1.0 归档。第一轮 `tests/test_review_*.py` 和第二轮 `tests/test_r2_*.py` 在临时目录复核行为。整批登记的新增接口另见 `tests/test_batch*.py`。合成事件不能证明真实授权或触发。第二轮的 `REVIEW.md`、`replay.py` 与 `results.json` 位于归档旁。
+**The archived run tested native collaboration and the workflow in isolation.** The host did not have user trust for the new project and its 12 hooks. The [host probe](evidence/host-discovery.json) confirms that the application refused a reservation under those conditions. Positive hook execution, model readback, personal confirmation and end-to-end behavior during real persistent mode changes remain unverified.
 
-验证日期为 2026-12-17。Windows、PowerShell 7、Codex CLI `0.178.0-alpha.5`。原生通知采用 UTC 记录，看板按浏览器时区显示。主机实验、原生协作联测与模拟门禁分别判定，不能拼接成一次已授权的完整运行。
+The tests ran on **2026-12-17** on Windows with PowerShell 7 and Codex CLI `0.178.0-alpha.5`. Native event times use UTC. Dashboard labels use the browser's time zone. Test counts, coverage, probe results and skill fingerprints describe the original 0.1.0 archive. The [English edition](#english-edition-and-checksums) keeps the recorded outcomes and supplies translated text and new illustrations.
 
-## 结论
+## Results
 
-- **自动回归**　Python 3.11.8、3.13.11、3.14.9 开启两项可选检查后各通过 152 项，无跳过。3.13.11 的 `coverage.py` 统计测试主进程的 `skills/swarm-it/scripts`，执行 2,240 条 Python 语句中的 2,096 条，覆盖率四舍五入为 94%。该指标不涉及前端、实际模型判断或其他子进程。见[逐项输出](evidence/tests.txt)。
-- **现场验证**　真实 Codex 观察到并行、在途联系、同一代理续派、压缩、主动中断和跨进程恢复。实际联测文件通过独立哈希复核，真实浏览器记录同一展开行的状态变化。
-- **尚未通过的验收**　未取得新项目和 12 个自有 hook 的用户信任，不具备真实正向触发及模型回读证据。未完成本人确认和真实持久模式开关变化下的全流程。程序在缺少必要条件时拒绝正式派工，见[实机检测](evidence/host-discovery.json)。
+- With both optional checks enabled, Python 3.11.8, 3.13.11 and 3.14.9 each passed 152 tests without skips. On Python 3.13.11, `coverage.py` counted 2,096 of 2,240 Python statements in `skills/swarm-it/scripts` in the main test process, or 94% rounded. This excludes the frontend, model judgments and subprocesses. See the [test output](evidence/tests.txt).
+- Native Codex runs demonstrated parallel turns, in-flight contact, follow-up on the same agent, compaction, deliberate interruption and recovery in another process. Independent checks verified field artifacts by hash. A browser observed status changes while the same dashboard row stayed expanded.
+- The host experiments, native collaboration run and simulated gate checks each have separate results. Combining them cannot establish a single authorized run. Synthetic events cannot show that a user granted trust or a hook fired on the host.
 
-## 用户要求的十类测试
+## Ten test areas
 
-| 范围 | 测试类型和观察 | 证据 |
+| Area | Method and observation | Evidence |
 | --- | --- | --- |
-| 1. Skill 加载和触发 | 真实 App Server 返回唯一启用的仓库级技能。首次显式调用能解释流程，Windows 只读沙箱中 8 次命令失败。新装终版再次显式调用，只读问答准确说明建档、出图、确认、派工和取消，无工具调用。未验证隐式自动命中。 | [首次事件](evidence/skill-activation.json)、[首次答复节选](evidence/skill-response.txt)、[终版指纹与事件](evidence/skill-final.json)、[终版答复](evidence/skill-final.txt) |
-| 2. 四文件创建、更新和恢复 | 真实进程和文件。4 写进程各写 8 条，另有 2 个读进程，最终 32 条独立记录，序号 33。写完两份投影后强退，退出码 73，重启重建四份并验证。另覆盖删除、冲突备份、硬链接和 Windows 联接。 | [存储报告](evidence/store.json)、[测试代码](../tests/test_store.py) |
-| 3. hooks 注册、触发与回读 | 真实安装、独立 App Server 发现及未授权拒绝。12 类已安装命令使用合成标准输入，首轮 13 次，换主后另测 1 次。实查前置拒绝、暂停、摘要和身份。真实原生项目事件待授权。 | [发现](evidence/host-discovery.json)、[命令回放](../tests/test_install.py)、[实际能力与限制](research/hooks.md) |
-| 4. 原生并行 | 两轮各 3 个独立对话，分别完成存储方案比较、纠偏分析、DAG 返工分析。第二轮两个子回合有 16.680 秒重叠。另有真实 3 路联测。 | [第一轮比较](evidence/native-compare.json)、[第二轮活动](evidence/trace-compare.json) |
-| 5. 同题多案 | 真实工作者分别使用标准库函数和排序计算。手算独立进行。合并稿单列，重新计算后选 C，保留 A、B。 | [A](evidence/field/work/P01-A-1/compute.py)、[B](evidence/field/work/P01-B-1/compute.py)、[手算](evidence/field/work/P02-A-1/reference.md)、[C](evidence/field/work/P01-C-1/compute.py) |
-| 6. 在途纠偏 | 真实任务故意截断 B 版 JSON。代理报告解析错误，主代理修复输入、发送保留项和复验要求，代理回执并重做。独立探针也记录到子回合结束前的 `interacted`。 | [错误现场](evidence/field/work/P01-B-1/parse_failure.txt)、[联测事件](evidence/field.json)、[首次干预](evidence/native-steer.json)、[二次干预](evidence/trace-steer.json) |
-| 7. 看板自动刷新 | 真实浏览器一次导航、386 次轮询、25 个采样，观察到 P01-B-1 同一展开行从执行中、受阻、修正中到待复验。另用构造数据测焦点、过期、断线、回退、跨任务错误和 320–1366 像素窗口。 | [真实页面日志](evidence/field-browser.json)、[真实截图](evidence/live-review.png)、[界面回归](evidence/tests-browser.json)、[规划图检查](evidence/plan-browser.json) |
-| 8. 异常、失败与改派 | 真实 P03-A-1 写入检查点后被主代理主动中断，核对中断状态，换代理以 A-2 接手。原生续派另见同线程两轮活动。 | [检查点](evidence/field/work/P03-A-1/checkpoint.txt)、[接手稿](evidence/field/work/P03-A-2/verification.md)、[续派](evidence/trace-resume.json) |
-| 9. 压缩、中断和恢复 | 两次真实压缩后均复述随机标记。临时线程在回答中断后显式恢复返回 `-32600`，同线程下一轮仍准确复述。普通持久线程关闭第一个 App Server 后，第二个进程恢复同一线程并读回标记，只归档此次新建的测试线程。项目压缩事件配对使用合成输入。 | [第一次压缩](evidence/native-resume.json)、[第二次压缩](evidence/trace-resume.json)、[中断](evidence/native-interrupt.json)、[冷恢复](evidence/native-restart.json)、[缺失回执测试](../tests/test_controls.py) |
-| 10. 最终合并与验收失败返工 | 故意改动首版集成副本 `P03/verification.md`，`accept R2` 检出哈希漂移。保留 P01、P02，重新派发 P03-A-3，再次集成并重验两项需求。 | [拒绝证据](evidence/field-failure.json)、[失败副本](evidence/field/releases/34-88a34f6b20/P03/verification.md)、[最终复验](evidence/field/releases/42-36c3a9d324/P03/verification.md) |
+| 1. Skill discovery and invocation | App Server reported one matching enabled repository skill. The first explicit invocation explained the workflow, though eight commands failed in the read-only Windows sandbox. An explicit instructions-only request after a fresh installation of the final build explained intake, diagram generation, confirmation, dispatch and cancellation without tool calls. Implicit selection remains untested. | [First events](evidence/skill-activation.json), [response excerpt](evidence/skill-response.txt), [final fingerprint and events](evidence/skill-final.json), [final response](evidence/skill-final.txt) |
+| 2. Creating, updating and recovering the four records | Four writer processes each wrote eight entries alongside two readers, producing 32 unique reports at sequence 33. A forced exit with code 73 after writing two projections left all four recoverable and verifiable on restart. Other cases covered missing files, backups of conflicting edits, hard links and Windows junctions. | [Storage report](evidence/store.json), [tests](../tests/test_store.py) |
+| 3. Hook registration, execution and readback | A real installation and independent App Server discovery showed refusal in an unapproved project. Synthetic standard input exercised the 12 installed handlers 13 times initially and once after changing the lead. Checks covered pre-action denial, pausing, summaries and identity. Native project events still require authorization. | [Discovery](evidence/host-discovery.json), [command replay](../tests/test_install.py), [hook capabilities and limits](research/hooks.md) |
+| 4. Native parallelism | Each of two rounds used three independent conversations to compare storage approaches, analyze corrections and examine rework in a dependency graph. In the second round two child turns overlapped by 16.680 seconds. The separate field run involved three concurrent workers. | [First comparison](evidence/native-compare.json), [second trace](evidence/trace-compare.json) |
+| 5. Independent variants | One worker used standard library functions and another sorted values directly. A third calculation by hand provided an independent check. The merged version C had a separate row and was selected after recalculation. Both originals were retained. | [A](evidence/field/work/P01-A-1/compute.py), [B](evidence/field/work/P01-B-1/compute.py), [manual calculation](evidence/field/work/P02-A-1/reference.md), [C](evidence/field/work/P01-C-1/compute.py) |
+| 6. Corrections during execution | The test deliberately truncated B's JSON input. The worker reported a parse error. The lead repaired the input and sent instructions on what to keep and how to retest. The worker acknowledged and reran the task. A separate probe also recorded `interacted` before the child turn ended. | [Parse failure](evidence/field/work/P01-B-1/parse_failure.txt), [field events](evidence/field.json), [first intervention](evidence/native-steer.json), [second intervention](evidence/trace-steer.json) |
+| 7. Dashboard refresh | One browser navigation, 386 polls and 25 samples captured the same expanded P01-B-1 row moving from Running through Blocked and Correcting to Awaiting review. Fixtures separately tested focus, stale state, disconnects, regressions, foreign runs and viewport widths from 320 to 1,366 pixels. | [Browser observations](evidence/field-browser.json), [UI regression](evidence/tests-browser.json), [plan checks](evidence/plan-browser.json) |
+| 8. Interruption and reassignment | After P03-A-1 saved its checkpoint the lead interrupted the worker, verified the interrupted state and assigned a different agent to A-2. A separate native trace shows a follow-up in two turns on one thread. | [Checkpoint](evidence/field/work/P03-A-1/checkpoint.txt), [successor review](evidence/field/work/P03-A-2/verification.md), [follow-up](evidence/trace-resume.json) |
+| 9. Compaction, interruption and recovery | Both native compaction tests recalled a random marker. Explicit resume after interrupting a temporary thread returned `-32600`. The next turn on that thread still recalled the marker exactly. For a persistent thread, a second App Server process resumed the same thread after the first closed and recovered its marker. Only the new test thread was archived. Pairing project compaction events used synthetic inputs. | [First compaction](evidence/native-resume.json), [second compaction](evidence/trace-resume.json), [interruption](evidence/native-interrupt.json), [cold resume](evidence/native-restart.json), [missing receipt tests](../tests/test_controls.py) |
+| 10. Rework after integration | Altering `P03/verification.md` in the first integrated copy made `accept R2` detect a hash mismatch. The lead kept P01 and P02, dispatched P03-A-3, reintegrated the work and retested both requirements. | [Rejection](evidence/field-failure.json), [altered copy](evidence/field/releases/34-88a34f6b20/P03/verification.md), [final check](evidence/field/releases/42-36c3a9d324/P03/verification.md) |
 
-## 如何解读联测
+## How to read the field run
 
-主代理通过本次开发会话的原生工具派工、发消息、主动中断、改派，并依据真实文件和回报更新隔离的领域层试验。联测直接调用状态、存储和质量模块，独立于面向用户的正式执行入口。`confirmed=true` 仅表示试验使用固定计划，`phase=delivered` 仅表示业务复验结束。`gates.hooks` 和 `gates.persistent` 在归档中均为 `unknown`。没有向生产控制器注入信任凭据或让用户代为确认。
+The lead used native tools in the development session to assign work, send messages, interrupt a worker and reassign the task. Files and worker reports drove an isolated test of the state, storage and quality modules. This test called the modules directly, outside the production dispatch path. The test supplied no trust credentials to the production controller and obtained no user confirmation.
 
-[联测归档](evidence/field/)保留 13 份工作文件、4 份最终副本和 1 份故障副本。`P01-C-1` 的样本 `[2, 8, 2, 4]` 输出计数 4、和 16、均值 4、中位数 3。[校验器](../tools/verify_evidence.py)核对 8 份核心 JSON 的规范化摘要、实际文件、代理时间线及看板样本。它不会执行归档脚本，也不提供外部签名。归档反映当时的实现，后续新增的分工列和指令编号见当前回归。
+In [field.json](evidence/field.json), `confirmed=true` denotes a fixed test plan and `phase=delivered` marks the end of workflow verification. Both `gates.hooks` and `gates.persistent` remain `unknown`. This archive predates later assignment columns and instruction IDs. Current regression tests cover those additions.
 
-## 回归重点
+The [field archive](evidence/field/) contains 13 work files, four final copies and one deliberately altered copy. For `[2, 8, 2, 4]`, [P01-C-1](evidence/field/work/P01-C-1/summary.json) reports count 4, sum 16, mean 4 and median 3. The [offline verifier](../tools/verify_evidence.py) checks eight core JSON logs against a canonical digest and checks file bytes, agent timelines and dashboard samples. It never executes archived code. Its checks establish internal consistency without an external signature.
 
-| 用例 | 验证内容 |
+## English edition and checksums
+
+The English edition translates plan text, agent reports, dashboard labels, diagnostics, manual calculations, verification notes and archived skill responses. It retains run identifiers, timestamps, counts, classifications, gate states and native traces. Message lengths and skill, host and storage fingerprints in the probes still describe the original runs. Translating the archive did not rerun the host experiments.
+
+The [dashboard](evidence/live-review.png), [UI fixture](evidence/browser-ui-fixture.png) and [plan](evidence/plan.png) are new English illustrations from local fixtures. The original browser measurements remain in the JSON logs. The screenshot hash in [plan-browser.json](evidence/plan-browser.json) identifies the original capture.
+
+### Checksum history
+
+The original archive passed verification before translation. The English edition recalculates the plan fingerprint, manifest byte sizes and hashes, checkpoint entries, hashes embedded in review notes, and both hashes in the rejection record. The final P02 and P03 copies match their respective work files byte for byte. The first release still contains a deliberately altered P03 copy. The Python scripts, numeric inputs and result JSON files are unchanged.
+
+The verifier pins the SHA-256 of the eight logs as a single JSON object keyed by file stem. Both editions use sorted keys, unescaped Unicode, UTF-8 and compact separators. The same canonical representation applies to the plan.
+
+| Record | Original SHA-256 | English edition SHA-256 |
+| --- | --- | --- |
+| Eight logs | `ba94dc21670a4d3fc6f7bf8348f3134d81c22867c51e6027adf07d35c78a92bc` | `f0b6222f2e67e36923e5619dfb0388d3f60f2adbbab493b9453e35d8ebb1777b` |
+| Field plan | `6bb51fd93aaec55fbd548f1ec76da44d41bf08b3a49a4fe9a76d644f436d2ac4` | `3767fd6914d46d1dff87639a0dbe9939ff3bd3acdf560696893d20561e56f0b7` |
+| P02-A-1 reference, 567 to 632 bytes | `7f9fd6b5af51dae35bac8fddc389f9ca463854bc629ce816f329766aea53d87d` | `a362fd706070cf093b61c7ba167aa8b7cecb3ce6e1ff8a340a0824100f4f7659` |
+| P03-A-1 checkpoint, 176 bytes in both editions | `98b4f7ce6a6f8c1242d15b71a9b0805a6a614e19e563b6aa74d7cf11e23658f2` | `faccea09c83b72c8881a0238794677cf0421db2e4046737b4dbcc7eda61f6e22` |
+| P03-A-2 review, 882 to 969 bytes | `a899dae72aa20f39781bbf0089a11bbbcc71e3df49447c2ff381684763f66831` | `d5a68db2b3950d2a76cb01108c916f216d223de48743a234d992970acc93945e` |
+| First release's altered review, 944 to 1,050 bytes | `9f9620a865b69d12429be2356f5adb162cc81afaaeb5def898ee15e86e8a9158` | `bb32a89e0cc2a34094b716e39f70450fa2f92932d3ae7e9cbb273b62a7d10d3a` |
+| P03-A-3 review, 1,676 to 1,796 bytes | `9c856cfc402ffadb5da8284de29a078df46e25d8c8dc2042b770a4c63a2822a9` | `1e0dcbf421b97ac3356246389e0f919364fabe2573086eb2d22e4770c2942ac2` |
+
+## Regression coverage
+
+The first review added `tests/test_review_*.py` and the second added `tests/test_r2_*.py`. Both exercise behavior in temporary directories. Batch registration has separate coverage in `tests/test_batch*.py`. The original review kept `REVIEW.md`, `replay.py` and `results.json` alongside the archive.
+
+| Tests | Checks |
 | --- | --- |
-| [状态](../tests/test_model.py)、[质量](../tests/test_quality.py) | 非法依赖、过时版本、遗漏回执、合并退步回退、受影响下游和定制交付变更 |
-| [控制](../tests/test_controls.py)、[异常窗口](../tests/test_adversarial.py)、[完整工作流](../tests/test_runtime.py) | 使用模拟宿主配真实磁盘和 HTTP。覆盖反序登记、旧主线程、迟到停止、许可失效、回读冲突、恢复与取消。 |
-| [调度](../tests/test_scheduling.py) | 12 张固定种子依赖图，领域层测试使用模拟文件证据。真实 7 个进程争抢 3 个预留名额，未重复或超额。 |
-| [混合派工](../tests/test_reuse.py) | 6 项合成宿主事件用真实 SQLite 和 HTTP。另在内存枚举两种协作接口下各 560 种有效顺序，核对两个新线程和一个续派线程的许可归属。 |
-| [看板](../tests/test_board.py)、[发现](../tests/test_discovery.py)、[依赖图](../tests/test_diagram.py) | 地址与访问约束、服务重启、工具与限制识别、渲染与内容转义 |
-| [Hooks](../tests/test_hooks.py)、[安装](../tests/test_install.py)、[归档](../tests/test_evidence.py)、[发行](../tests/test_package.py) | 信任状态识别、命令回放、备份与回滚、归档篡改、实际解压和安装 |
+| [State](../tests/test_model.py), [quality](../tests/test_quality.py) | Invalid dependencies, stale versions, missing receipts, fallback after a merge degrades quality, affected downstream tasks and custom delivery changes |
+| [Controls](../tests/test_controls.py), [adversarial timing](../tests/test_adversarial.py), [workflow](../tests/test_runtime.py) | Simulated host with real disk and HTTP. Covers out-of-order registration, previous lead threads, late stops, expired permissions, conflicting readbacks, recovery and cancellation. |
+| [Scheduling](../tests/test_scheduling.py) | Twelve dependency graphs with fixed seeds and simulated file evidence. Seven real processes competed for three reservations without duplicates or overbooking. |
+| [Mixed dispatch](../tests/test_reuse.py) | Six synthetic host events used real SQLite and HTTP. In-memory tests separately enumerated 560 valid orderings for each of two collaboration interfaces and checked ticket ownership for two new threads and one reused thread. |
+| [Dashboard](../tests/test_board.py), [discovery](../tests/test_discovery.py), [dependency graph](../tests/test_diagram.py) | Address and access restrictions, server restarts, tool and limit detection, rendering and content escaping |
+| [Hooks](../tests/test_hooks.py), [installation](../tests/test_install.py), [archive](../tests/test_evidence.py), [release](../tests/test_package.py) | Trust detection, command replay, backup and rollback, archive tampering, extraction and installation |
 
-### 跨版本复查
+### Cross-version checks
 
-在 Windows 下，3.11 最初没有找到缺少扩展名的可执行程序，另有一次看板关闭时读进程正占用 `board.url`。现按受限的 `PATHEXT` 列表检查候选文件，删除标识前核对服务令牌，短暂共享冲突时重试。3.11 随后独立跑完五轮看板套件，每轮 11 项，包含两进程竞争、强制结束和重启。三版本总表统计相同测试集，不重复计入这些轮次。
+On Windows, Python 3.11 initially missed an executable specified without its extension. In a separate incident, a reader held `board.url` during dashboard shutdown. The fixes check candidates against a restricted `PATHEXT` list, check the server token before deleting the marker and retry brief sharing conflicts. Python 3.11 then completed five additional dashboard runs of 11 tests each, including two-process contention, forced termination and restart. The three-version totals above count the common suite once per version and exclude those extra runs.
 
-### 交叉审查后的复验
+### Checks after cross-review
 
-正序、倒序的严格串行计划走同一套依赖分层。先串行再分叉的任务不能全程本地执行。Windows 多行内容按页面原始字节确认，改动换行符会被拒绝。首次绑定普通终端草稿后恢复同一指纹。已启动的子线程不能改成本地执行，已提交但尚未停止的线程不能立即复用或通过修订消除待查回执。取消时核对每一条独立停工依据，不补写原生回执。这些均为模拟宿主的控制测试。
+The simulated host tests verified that forward and reverse listings of a strictly serial plan produce the same dependency layers. A plan that starts serially and later branches cannot run entirely locally. Windows multiline confirmation uses the original page bytes and rejects changed line endings. A terminal draft retains its fingerprint after first binding and resumption.
 
-## 本地复跑
+A started child thread cannot switch to local execution. A submitted thread that has yet to stop cannot be reused immediately, and a revision cannot clear an outstanding receipt check. Cancellation checks each independent reason for stopping work without manufacturing native receipts.
 
-先解压，进入发行包根目录。普通终端即可运行以下命令。
+## Rerun locally
+
+After extracting the release, open a terminal at its root.
 
 ```powershell
 python -B -X utf8 -m unittest discover -s tests -v
@@ -60,7 +88,7 @@ python -B tools/verify_evidence.py --json
 python -B tools/smoke.py
 ```
 
-默认跳过需显式启用的宿主目录探测和命令回放。要运行这两项及新项目拒绝试验，使用已安装的 Codex CLI 与 PowerShell 7，在单独终端执行。仅检测安装目录，不发起模型轮次。
+Host discovery and command replay require explicit opt-in. With Codex CLI and PowerShell 7 installed, use a separate terminal to run these checks and test refusal in a new project. These checks inspect installation state and replay commands without starting model turns.
 
 ```powershell
 $env:SWARM_IT_TEST_CODEX = '1'
@@ -69,7 +97,9 @@ python -B -X utf8 -m unittest discover -s tests -v
 python -B tools/smoke.py --with-host
 ```
 
-`smoke.py` 的顶层 `ok` 只表示试验断言通过。用 `--with-host` 时应分开查看 `registration.ok`、`gate_issues`、`denied_reservation`。终端未绑定 Codex 线程时会另报缺少主会话。浏览器回归另需 Python Playwright 与可用的 Chromium、Chrome 或 Edge，复跑使用新的输出目录。 第二轮起存储报告和浏览器输出遇到同名文件即停止，请使用新路径。文件逐一独占创建，若中途写入失败，请保留现场并另选空目录复测。
+The top-level `ok` from `smoke.py` indicates only that its assertions passed. For `--with-host`, inspect `registration.ok`, `gate_issues` and `denied_reservation` separately. An unbound terminal also reports a missing main session.
+
+Browser tests require Python Playwright and an available Chromium, Chrome or Edge. Use fresh output paths. Since the second review, the storage report and browser outputs stop at a file name collision. They create files individually and exclusively. If a write fails partway through, keep the partial output for diagnosis and retry in a new directory.
 
 ```powershell
 python -B tests/browser_board.py --out .lab/browser-local
@@ -77,9 +107,9 @@ python -B tests/browser_diagram.py --out .lab/diagram-local
 python -B tests/test_store.py --evidence .lab/store-local.json
 ```
 
-### 真实对话探针
+### Live conversation probes
 
-**以下命令会使用当前账户和模型额度。** 只在确认允许后执行。使用全新的输出路径，保持当前客户端权限和信任设置。`$Project` 须指向已按说明安装的独立项目。激活探针将保存模型答复，发布前须检查其中的个人信息。
+**These commands use the signed-in account and consume model quota.** Run them only with permission. Use fresh paths and keep the client's permissions and trust settings unchanged. Set `$Project` to a separate project with the skill already installed as documented. The activation probe saves model responses. Check for personal information before publication.
 
 ```powershell
 python -B tools/native_probe.py --run-live --output .lab/new-native
@@ -88,4 +118,4 @@ python -B tools/restart_probe.py --run-live --output .lab/new-restart
 python -B tools/activation_probe.py --run-live --root $Project --instructions-only --output .lab/new-skill.json
 ```
 
-模型行为和版本可能变化。检查事件中的实际子线程、时间重叠、交互前后次序、压缩记录与召回结果。命令退出成功不保证满足以上条件。受信任项目的人工验收步骤见 [HANDOFF.md](../HANDOFF.md)。
+Model behavior and versions can change. Review actual child thread IDs, overlapping time intervals, interaction order, compaction events and recall results. A successful exit alone cannot establish these observations. See [HANDOFF.md](../HANDOFF.md) for manual acceptance in a trusted project.

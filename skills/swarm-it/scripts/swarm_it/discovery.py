@@ -14,20 +14,20 @@ from textwrap import dedent
 
 # Terms broaden a query; any other name or description can still match directly.
 _CONCEPTS = (
-    "规划 分工 拆解 计划 planning brainstorming decomposition planning-with-files",
-    "需求 边界 requirements",
-    "澄清 访谈 grilling grill-me grillme clarification",
-    "架构图 流程图 依赖图 图示 archify diagram mermaid mmdc graphviz dot",
-    "视频 动画 剪辑 渲染 video animation remotion ffmpeg ffprobe",
-    "三维 建模 3d blender cad gltf webgl",
-    "海报 印刷 画布 poster posters canvas-design illustration inkscape",
-    "网页 前端 网站 界面 frontend web website websites sites html css design-taste-frontend",
-    "文档 报告 排版 document docx pandoc",
-    "演示 幻灯片 ppt pptx presentations slides",
-    "电子表格 表格 spreadsheet spreadsheets xlsx",
-    "统计 均值 中位数 statistics statistical median",
-    "可视化 图表 visualization matplotlib seaborn",
-    "测试 验证 验收 test verification validation",
+    "plan planning assignments breakdown brainstorming decomposition planning-with-files",
+    "requirements constraints scope",
+    "clarification interview grilling grill-me grillme",
+    "architecture flowchart dependencies archify diagram mermaid mmdc graphviz dot",
+    "video animation editing rendering remotion ffmpeg ffprobe",
+    "3d modeling modelling blender cad gltf webgl",
+    "poster posters print canvas canvas-design illustration inkscape",
+    "frontend web website websites sites interface html css design-taste-frontend",
+    "document report typesetting docx pandoc",
+    "presentation ppt pptx presentations slides",
+    "table spreadsheet spreadsheets xlsx",
+    "statistics statistical mean median",
+    "visualization charts matplotlib seaborn",
+    "test testing verification validation acceptance",
 )
 _PLAN = {
     "planning",
@@ -41,10 +41,15 @@ _COMMANDS = set(
     "python python3 git node npm ffmpeg ffprobe blender inkscape pdftotext "
     "dot mmdc pandoc libreoffice typst pwsh docker uv pytest playwright".split()
 )
-_EXTERNAL = "核对当前宿主启用状态、权限和输入输出，用最小样本验证后再选。"
-_FALLBACK = "按相同验收标准复核下一候选。若改变格式、质量或安排，修订任务图并重新确认。"
+_EXTERNAL = (
+    "Check host availability, permissions, inputs, and outputs. Test a minimal sample before choosing."
+)
+_FALLBACK = (
+    "Evaluate the next candidate against the same criteria. If the format, quality, or assignments "
+    "change, revise the task diagram and request confirmation again."
+)
 _LABEL = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.+-]{0,80}")
-_TOKEN = re.compile(r"[a-z0-9]+(?:[+._-][a-z0-9]+)*|[\u3400-\u9fff]+")
+_TOKEN = re.compile(r"[a-z0-9]+(?:[+._-][a-z0-9]+)*|[^\W_a-z0-9]+")
 
 
 def _plain(path, *, directory=False):
@@ -164,7 +169,7 @@ def _terms(query):
     terms = set(_TOKEN.findall(query))
     for group in _CONCEPTS:
         words = set(group.split())
-        if words & terms or any(w in query for w in words if not w.isascii()):
+        if words & terms:
             terms.update(words)
     return terms
 
@@ -201,13 +206,13 @@ def _skill(folder, plugin, version, inherited=()):
     if not name or not description:
         return
     policy = _read(folder / "agents/openai.yaml")
-    restriction = "调用策略读取失败，需人工核实" if policy is None else ""
+    restriction = "invocation policy unavailable, manual check required" if policy is None else ""
     policy = dedent(policy or "")
     if (
         _field(head, "disable-model-invocation").lower() == "true"
         or _field(_section(policy, "policy"), "allow_implicit_invocation").lower() == "false"
     ):
-        restriction = "仅限显式调用"
+        restriction = "explicit invocation only"
     deps = list(inherited)
     deps.extend(("host", value) for value in _mcp_names(policy))
     compatibility = _field(head, "compatibility")
@@ -293,12 +298,12 @@ def _roots(project, roots):
 def discover(project: Path, query: str, *, phase: str = "task", roots=None, limit: int = 12) -> list[dict]:
     """Rank local metadata, not invocation permissions. Explicit roots replace defaults."""
     if phase not in {"plan", "task"} or not 1 <= limit <= 100:
-        raise ValueError("phase 应为 plan 或 task，limit 应为 1–100")
+        raise ValueError("phase must be plan or task and limit must be between 1 and 100")
     if not query.strip() or len(query) > 1024:
-        raise ValueError("查询应为 1–1024 个字符")
+        raise ValueError("Query length must be between 1 and 1024 characters")
     query = query.strip().casefold()
     direct, terms = set(_TOKEN.findall(query)), _terms(query)
-    chinese = [w for w in terms if len(w) >= 2 and not w.isascii()]
+    non_ascii_terms = [w for w in terms if len(w) >= 2 and not w.isascii()]
     ranked, binaries = [], {}
 
     def command_status(name):
@@ -338,8 +343,9 @@ def discover(project: Path, query: str, *, phase: str = "task", roots=None, limi
             "swarm-it",
             "",
             "available",
-            "按需求拆分并生成候选任务图，必要时澄清",
-            "核对依赖、验收和方案差异，向用户展示并等待明确确认。",
+            "Break down the requirements and draft a task diagram. Clarify details as needed",
+            "Check dependencies, acceptance criteria, and differences between variants. Show "
+            "the diagram to the user and wait for explicit confirmation.",
         )
     if terms & {"archify", "diagram", "mermaid", "swarm-diagram"}:
         add(
@@ -349,8 +355,8 @@ def discover(project: Path, query: str, *, phase: str = "task", roots=None, limi
             "swarm-it",
             "",
             "available",
-            "从计划生成离线架构图",
-            "在浏览器中核对任务图的版本、依赖及验收要求。",
+            "Generate an offline architecture diagram from the plan",
+            "Check the diagram version, dependencies, and acceptance criteria in a browser.",
         )
     for command in sorted(terms & _COMMANDS):
         status = command_status(command)
@@ -361,8 +367,9 @@ def discover(project: Path, query: str, *, phase: str = "task", roots=None, limi
             "PATH",
             "",
             status,
-            "直接匹配命令" if command in direct else "与交付物相关的命令",
-            "核对来源、版本、权限和样本输出。PATH 仅检查可执行文件是否存在。",
+            "Direct command match" if command in direct else "Command related to the deliverable",
+            "Check the source, version, permissions, and sample output. The PATH "
+            "check only tests for the executable's presence.",
         )
 
     # Check containing plugins before overlapping loose skill roots, preserving
@@ -381,7 +388,7 @@ def discover(project: Path, query: str, *, phase: str = "task", roots=None, limi
             names = _tokens(short)
             planning = phase == "plan" and bool(names & _PLAN)
             matches = _tokens(description) & terms
-            matches.update(w for w in chinese if w in description)
+            matches.update(w for w in non_ascii_terms if w in description)
             score = (
                 100
                 if exact_name(name)
@@ -401,11 +408,13 @@ def discover(project: Path, query: str, *, phase: str = "task", roots=None, limi
             ]
             missing = any(c["status"] == "missing" for c in checks)
             status = "missing" if missing else "manual" if manual else "discovered"
-            reason = "规划候选" if planning else "名称匹配" if names & terms else "描述匹配"
+            reason = (
+                "Planning candidate" if planning else "Name match" if names & terms else "Description match"
+            )
             if short in {"grill-me", "grillme", "grilling"}:
-                reason += "，可选访谈工具"
+                reason += ", optional interview tool"
             if manual:
-                reason += "，" + manual
+                reason += ", " + manual
             add(score, name, kind, source, version, status, reason, _EXTERNAL, checks, plugin_version)
     if not ranked:
         add(
@@ -415,8 +424,9 @@ def discover(project: Path, query: str, *, phase: str = "task", roots=None, limi
             "swarm-it",
             "",
             "manual",
-            "本次本地检索未命中",
-            "换用目标格式、工具名称或同义词检索，核对宿主清单。仍无合适工具时说明缺口与替代成本。",
+            "No local matches",
+            "Search by output format, tool name, or synonym and check the host inventory. If no suitable "
+            "tool is available, explain what's missing and the cost of alternatives.",
         )
     ranked.sort(key=lambda item: (-item[0], item[1]["name"], item[1]["source"], item[1]["version"]))
     return [row for _, row in ranked[:limit]]

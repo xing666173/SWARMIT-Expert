@@ -22,7 +22,7 @@ from swarm_it.common import SwarmError
 
 class ViewerTests(unittest.TestCase):
     def setUp(self):
-        self.state = {"id": "local", "seq": 1, "rows": [], "label": "校验中"}
+        self.state = {"id": "local", "seq": 1, "rows": [], "label": "Verifying"}
         self.calls = 0
 
         def snapshot():

@@ -132,19 +132,19 @@
       }
     },
     "errors": [
-      "核查项目信任、hooks 开关、定义、来源和 /hooks 逐项审阅状态"
+      "Check project trust, the hooks switch, definitions, sources and individual review status in /hooks"
     ],
     "version": "0.178.0-alpha.5",
     "warnings": 0
   },
   "gate_issues": [
-    "核查项目信任、hooks 开关、定义、来源和 /hooks 逐项审阅状态",
-    "宿主未核实全部 SWARM_IT hooks 和 Skill",
-    "等待当前主会话近期四文件回读 · PreToolUse",
-    "等待当前主会话近期四文件回读 · PostToolUse",
-    "用户尚未确认当前方案",
-    "请先用 capacity 登记实际可用容量",
-    "请核实本会话当前持久模式并记录依据"
+    "Check project trust, the hooks switch, definitions, sources and individual review status in /hooks",
+    "The host has yet to verify all SWARM_IT hooks and the skill",
+    "Awaiting a recent readback of all four files in the current main session · PreToolUse",
+    "Awaiting a recent readback of all four files in the current main session · PostToolUse",
+    "The user has yet to confirm the current plan",
+    "Run capacity to record the available slots first",
+    "Verify persistent mode for this session and record the evidence"
   ],
   "not_observed": [
     "SessionStart",

@@ -1,17 +1,17 @@
-# V1 独立复验 · P03-A-2
+# V1 independent review · P03-A-2
 
-读取 P03-A-1 的检查点后，分别用 Get-FileHash 和 Python hashlib 对原始字节计算 SHA-256。两种方法的结果和原检查点逐项一致。
+After reading the P03-A-1 checkpoint, the reviewer hashed both source files with `Get-FileHash` and Python's `hashlib`. Both methods matched the checkpoint. The hashes below refer to the English edition.
 
-- `P01-C-1/summary.json` 原始 JSON 的 SHA-256 为 `d8dbede9b9c2d6136993232022b7ae4b4e5b1bcf5f21e541008f991785c1706d`。
-- `P02-A-1/reference.md` 的 SHA-256 为 `7f9fd6b5af51dae35bac8fddc389f9ca463854bc629ce816f329766aea53d87d`。
+- SHA-256 of `P01-C-1/summary.json` is `d8dbede9b9c2d6136993232022b7ae4b4e5b1bcf5f21e541008f991785c1706d`.
+- SHA-256 of `P02-A-1/reference.md` is `a362fd706070cf093b61c7ba167aa8b7cecb3ce6e1ff8a340a0824100f4f7659`.
 
-样本为 `[2, 8, 2, 4]`，升序为 `[2, 2, 4, 8]`。实测 JSON 恰有四个互异的数值字段。
+The sample `[2, 8, 2, 4]` sorts to `[2, 2, 4, 8]`. The JSON contains exactly four distinct numeric fields.
 
-| 字段 | JSON 实测值 | 手算基准 | 比对结论 |
+| Field | Observed JSON value | Manual calculation | Result |
 | --- | ---: | --- | --- |
-| `count` | 4 | 4 个整数，保留两个 2 | 一致 |
-| `sum` | 16 | 2 + 8 + 2 + 4 = 16 | 一致 |
-| `mean` | 4 | 16 ÷ 4 = 4 | 一致 |
-| `median` | 3.0 | (2 + 4) ÷ 2 = 3 | 一致 |
+| `count` | 4 | Four integers including both occurrences of 2 | Match |
+| `sum` | 16 | 2 + 8 + 2 + 4 = 16 | Match |
+| `mean` | 4 | 16 ÷ 4 = 4 | Match |
+| `median` | 3.0 | (2 + 4) ÷ 2 = 3 | Match |
 
-复验通过。四项与手算记录一致。中位数 3.0 和 3 数值相等。
+The review passed. All four fields match the manual calculation. The median values 3.0 and 3 are numerically equal.

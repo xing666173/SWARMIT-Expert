@@ -24,7 +24,7 @@ def exercise(browser, case, out):
             return view
 
         update()
-        page = browser.new_page(viewport={"width": 1366, "height": 900}, locale="zh-CN")
+        page = browser.new_page(viewport={"width": 1366, "height": 900}, locale="en-GB")
         page.on("pageerror", lambda err: errors.append(str(err)))
         page.on("request", lambda req: urls.append(req.url))
         page.goto(url)
@@ -48,14 +48,14 @@ def exercise(browser, case, out):
         entry.focus()
         case.invoke(fx.B, "receipt", mid, "--reject", "Wrong unit")
         update()
-        expect(page.locator("#net-actions")).to_contain_text("主代理")
+        expect(page.locator("#net-actions")).to_contain_text("Lead agent")
         expect(entry).to_be_focused()
         expect(page.locator("#net-log details[open]")).to_contain_text("Wrong unit")
         case.invoke("main", "correct", fx.A, "--message", mid, "--instruction", "Correct unit")
         view = update()
         expect(page.locator("#net-actions")).to_contain_text(fx.A)
         expect(svg.locator(".net-correct")).to_have_count(1)
-        expect(page.locator("#net-log")).to_contain_text("已关联纠偏")
+        expect(page.locator("#net-log")).to_contain_text("Correction linked")
         page.locator('#net-switch [data-kind="correct"]').click()
         expect(page.locator("#net-log .net-line")).to_have_count(1)
         expect(page.locator("#net-log")).to_contain_text("Correct unit")
@@ -106,20 +106,20 @@ def exercise(browser, case, out):
         view["rows"][0]["status"] = "superseded"
         view["messages"][0].update(status="void", needs_check=True)
         view["coordination"]["actions"] = [
-            dict(actor="main", key=fx.A, id=mid, priority="urgent", action="核查停工影响")
+            dict(actor="main", key=fx.A, id=mid, priority="urgent", action="Review the impact of the stop")
         ]
         view["coordination"]["seq"] = view["seq"] + 1
         publish(view)
         expect(node).to_have_count(0)
         page.locator(f'#net-nodes [data-key="{fx.B}"]').click()
-        expect(page.locator("#net-actions")).to_contain_text("核查停工影响")
+        expect(page.locator("#net-actions")).to_contain_text("Review the impact of the stop")
         view["rows"][0]["status"] = "running"
         view["rows"][0]["invalid_source"] = True
         publish(view)
-        expect(node).to_contain_text("来源失效")
+        expect(node).to_contain_text("Invalid source")
         view["rows"][0].update(invalid_source=False, host_stopped="stopped")
         publish(view)
-        expect(node).to_contain_text("待核实")
+        expect(node).to_contain_text("Needs verification")
         view["plan"]["version"] = "V2"
         publish(view)
         expect(page.locator("#network")).to_be_hidden()

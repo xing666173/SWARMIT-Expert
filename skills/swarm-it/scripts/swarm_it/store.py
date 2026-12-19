@@ -73,7 +73,7 @@ def _projection_exists(target):
         stat.S_ISREG(info.st_mode)
         and info.st_nlink == 1
         and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
-        "投影文件异常或为硬链接 · " + target.name,
+        "Invalid generated file or hard link · " + target.name,
     )
     return True
 
@@ -110,7 +110,7 @@ class Store:
     def connect(self, create=False):
         if create:
             self.base.mkdir(mode=0o700, exist_ok=True)
-        require(create or self.db.is_file(), "项目尚未初始化")
+        require(create or self.db.is_file(), "The project has not been initialized")
         for suffix in ("", "-journal", "-shm", "-wal"):
             path = safe(self.root, self.base.name + "/control.sqlite3" + suffix)
             try:
@@ -121,7 +121,7 @@ class Store:
                 stat.S_ISREG(info.st_mode)
                 and info.st_nlink == 1
                 and not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
-                "控制库路径异常",
+                "Invalid control database path",
             )
         conn = sqlite3.connect(self.db, timeout=self.timeout, isolation_level=None)
         try:
@@ -147,10 +147,13 @@ class Store:
         path = self.directory(name)
         with self.connect(create=True) as db:
             db.execute("BEGIN IMMEDIATE")
-            require(not self.lookup(owner, db), "当前会话已绑定另一任务，请先完成或显式解除")
+            require(
+                not self.lookup(owner, db),
+                "This session is bound to another run. Finish it or explicitly unbind it first",
+            )
             require(
                 not path.exists() and not db.execute("SELECT 1 FROM runs WHERE name=?", (name,)).fetchone(),
-                "任务目录或编号已存在",
+                "The run directory or ID already exists",
             )
             # A failed lookup while this session was unbound cannot refer to a
             # future run. Only retire the unknown markers already present now.
@@ -173,11 +176,14 @@ class Store:
         row = db.execute(
             "SELECT name,body,dirty,owner,checksum FROM runs WHERE name=?", (slug(name),)
         ).fetchone()
-        require(row and row[0] == name, "任务不存在或大小写不匹配")
-        require(digest(row[1]) == row[4], "状态校验失败，请恢复备份")
+        require(row and row[0] == name, "Run not found. Check the spelling and case of the ID")
+        require(digest(row[1]) == row[4], "State checksum failed. Restore a backup")
         state = json.loads(row[1])
-        require(state["id"] == name and state["schema"] == 1, "任务或存储版本不匹配")
-        require(expect is None or expect == state["seq"], "状态已变化，重新核对后再操作")
+        require(state["id"] == name and state["schema"] == 1, "Run ID or storage schema mismatch")
+        require(
+            expect is None or expect == state["seq"],
+            "State has changed. Check the current state before retrying",
+        )
         return state, row[2], row[3]
 
     def read(self, name, *, require_clean=False):
@@ -201,14 +207,17 @@ class Store:
                 state, dirty, owner = self._load(db, name)
                 if first_owner is _LOCAL_OPERATOR:
                     first_owner = owner
-                require(owner == first_owner, "任务已重新绑定，请核对当前会话")
+                require(owner == first_owner, "The run was rebound. Check the current session")
                 if not dirty:
                     if verify:
                         self.verify(state, db)
                     self.overlay_fault(db, state)
                     return state, owner, self.receipts(name, db)
             remaining = deadline - time.monotonic()
-            require(remaining > 0, "四份记录尚未同步，解除占用后执行 verify 再核对 status")
+            require(
+                remaining > 0,
+                "The four records are out of sync. Release any file locks, run verify, then check status",
+            )
             time.sleep(min(0.008, remaining))
 
     def checked(
@@ -226,7 +235,9 @@ class Store:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             s, dirty, bound = self._load(db, name, expect=expect)
-            require(hook_owner is None or hook_owner == bound, "任务已重新绑定，请核对当前会话")
+            require(
+                hook_owner is None or hook_owner == bound, "The run was rebound. Check the current session"
+            )
             if dirty:
                 # Readers may finish a clean replay. Only an explicit check by
                 # the operator may move edited notes into a conflict backup.
@@ -273,7 +284,8 @@ class Store:
                 # channel for handing a backup path back to the controller.
                 require(
                     preserve or allow_unreported or recovery is not None,
-                    "中断后发现外部改动，请用 verify 或 recover --preserve 核对差异备份",
+                    "External edits detected after an interruption. Use verify or "
+                    "recover --preserve to review changes and backups",
                 )
                 if backup is None:
                     backup = safe(path, "backups/" + secrets.token_hex(8))
@@ -283,7 +295,7 @@ class Store:
             target = safe(path, filename)
             require(
                 _projection_bytes(target) == existing,
-                "投影文件在恢复期间发生变化，请重新核对 · " + filename,
+                "Generated file changed during recovery. Check it again · " + filename,
             )
             atomic(target, out[filename], expected=existing)
         # Only the expected text is immutable within this publication. Reopen
@@ -337,7 +349,9 @@ class Store:
             try:
                 require(
                     _projection_exists(target),
-                    "投影文件缺失或为硬链接 · " + filename + "，请检查后 recover --preserve",
+                    "Generated file is missing or is a hard link · "
+                    + filename
+                    + ". Check it before running recover --preserve",
                 )
                 with target.open("r+b") as f:
                     raw = f.read()
@@ -348,9 +362,9 @@ class Store:
                 errors.append(filename)
         require(
             not errors,
-            "四文件缺失、不可写或内容冲突："
-            + "、".join(errors)
-            + "。请先检查变更，再运行 recover --preserve",
+            "Missing, unwritable, or conflicting records · "
+            + ", ".join(errors)
+            + ". Review the changes before running recover --preserve",
         )
         return hashes
 
@@ -358,11 +372,15 @@ class Store:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             s, _, bound = self._load(db, name, expect=expect)
-            require(not bound or bound == owner, "只有绑定的主会话可以恢复投影")
+            require(
+                not bound or bound == owner, "Only the bound main session can restore the generated files"
+            )
             backup = self._publish(db, s, preserve=True)
             if self.user and bound and not self.routed(bound):
                 user_routes.register(self.root, bound)
-                require(self.routed(bound), "用户会话索引有冲突，检查任务根目录")
+                require(
+                    self.routed(bound), "Conflicting user session index. Check the run's root directory"
+                )
                 # A lost route creates a gap. Old tool receipts cannot prove a repair.
                 db.execute(
                     "DELETE FROM receipts WHERE run=? AND event IN ('PreToolUse','PostToolUse')",
@@ -400,18 +418,24 @@ class Store:
             prior = {}
             # SQLite rollback cannot undo a projection already replaced on disk.
             if binding or takeover:
-                require(s["phase"] not in model.TERMINAL, "已结束任务无需重新绑定")
-                require(owner, "请在 Codex 主会话中重新绑定")
-                require(owner != bound, "已经绑定本会话")
-                require(not bound or takeover, "存在先前绑定。确认旧主会话已停止后使用 --takeover")
-                require(not self.lookup(owner, db), "目标会话已有绑定")
+                require(s["phase"] not in model.TERMINAL, "A completed run does not need a new binding")
+                require(owner, "Rebind from the main Codex session")
+                require(owner != bound, "The run is already bound to this session")
+                require(
+                    not bound or takeover,
+                    "A previous binding exists. Confirm the previous main "
+                    "session has stopped before using --takeover",
+                )
+                require(not self.lookup(owner, db), "The target session is already bound")
                 prior = self._pending(None, owner)
             elif not worker:
-                require(bound == owner, "请在已绑定的主会话操作，或显式执行 bind")
+                require(bound == owner, "Use the bound main session or run bind explicitly")
             elif bound != owner:
                 recovery = None  # A worker report is not a controller recovery command.
             if restore:
-                require(takeover, "接管恢复需要空闲的目标主线程")
+                require(
+                    takeover, "Recovery during takeover requires an idle main thread in the target session"
+                )
             deferred = defer_projection and (restore or dirty)
             if not deferred and (restore or dirty):
                 self._publish(db, s, preserve=restore, recovery=recovery)
@@ -423,7 +447,8 @@ class Store:
             except (ValueError, OSError) as exc:
                 if binding and takeover and not restore:
                     raise SwarmError(
-                        "接管前核对四文件差异，确认后用 bind --takeover --preserve 并提供依据"
+                        "Review changes to all four files before takeover. Once confirmed, "
+                        "run bind --takeover --preserve with evidence"
                     ) from exc
                 raise
             version = s["plan"]["version"]
@@ -434,7 +459,7 @@ class Store:
                     db,
                     name,
                     bound,
-                    "控制库不可用，回执未核实",
+                    "Control database unavailable. Receipts are unverified",
                     boundary=bool({"boundary", "compact"} & set(fresh.values())),
                     compact="compact" in fresh.values(),
                 )
@@ -447,14 +472,18 @@ class Store:
                 db.execute("DELETE FROM hook_session_faults WHERE run=?", (name,))
                 if s["phase"] not in model.TERMINAL:
                     if boundary and (boundary[0] or s.get("compacting") or s.get("awaiting_readback")):
-                        s.setdefault("compact_error", "压缩期间主会话回读失败，请重新核对完整压缩过程")
+                        s.setdefault(
+                            "compact_error",
+                            "Main session readback failed during compaction. Check "
+                            "the entire compaction sequence again",
+                        )
                     s["gates"]["persistent"] = "unknown"
                     reason = s["gates"]["issues"][0]
                     model.event(s, "hook_failure", reason)
                     model.pause(s, reason, self.directory(name))
             yield s, db, hashes, bound
             if prior:
-                require(self.lookup(owner, db) == name, "请核对新会话的任务绑定")
+                require(self.lookup(owner, db) == name, "Check the new session's run binding")
                 self._unhandled(db, prior, acknowledge=True)
             if deferred:
                 # Only the original committed generation may reach disk before commit.
@@ -473,7 +502,7 @@ class Store:
                 )
             require(
                 not self._pending(name, bound).keys() - pending.keys(),
-                "操作期间回读失败，暂停并核实门禁后重试",
+                "Readback failed during the operation. Pause and verify the gates before retrying",
             )
             retired = self.user and bound and self.lookup(bound, db) != name
             db.commit()
@@ -495,7 +524,7 @@ class Store:
             db.rollback()
 
     def bind(self, db, name, owner, *, preserve_receipts=False):
-        require(not owner or self.lookup(owner, db) in (None, name), "目标会话已有绑定")
+        require(not owner or self.lookup(owner, db) in (None, name), "The target session is already bound")
         if self.user:
             user_routes.register(self.root, owner)
         db.execute("UPDATE runs SET owner=? WHERE name=?", (owner, name))
@@ -519,7 +548,7 @@ class Store:
         """The ledger is busy. An empty file can only veto, never certify an event."""
         # A path failure during initial lookup must not bootstrap an unrelated project.
         info = safe(self.root, self.base.name + "/control.sqlite3").lstat()
-        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "控制库路径异常")
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Invalid control database path")
         folder = self._fault_folder(owner)
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         scope = digest(name)[:32] if name else "unknown"
@@ -628,7 +657,13 @@ class Store:
         if pending is None:
             owner = db.execute("SELECT owner FROM runs WHERE name=?", (s["id"],)).fetchone()[0]
             if self._unhandled(db, self._pending(s["id"], owner)):
-                s["gates"].update(hooks="blocked", issues=["控制库不可用时回读失败，请核对四文件和门禁"])
+                s["gates"].update(
+                    hooks="blocked",
+                    issues=[
+                        "Readback failed while the control database was unavailable. "
+                        "Check all four files and the gates"
+                    ],
+                )
                 return True
         if not db.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='hook_faults'"
@@ -639,7 +674,10 @@ class Store:
             event, at, count = fault
             s["gates"].update(
                 hooks="blocked",
-                issues=[f"回读故障 {count} 次 · 最近 {event} · {at} · 核对四份记录后复核门禁"],
+                issues=[
+                    f"Readback failures · {count} · Latest event {event} · {at} · "
+                    "Check all four records, then recheck the gates"
+                ],
             )
         return bool(fault)
 

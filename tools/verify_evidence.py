@@ -28,9 +28,10 @@ LOGS = (
     "native-interrupt",
     "native-restart",
 )
-# SHA-256 of the canonical JSON object keyed by the eight log stems. Update only
-# after independently reviewing a new run. Raw files retain their own byte hashes.
-LOG_DIGEST = "ba94dc21670a4d3fc6f7bf8348f3134d81c22867c51e6027adf07d35c78a92bc"
+# SHA-256 of the canonical English archive keyed by the eight log stems.
+# See docs/test-report.md for the original digest and the translation history.
+# Only update this constant after independent review of the new archive.
+LOG_DIGEST = "f0b6222f2e67e36923e5619dfb0388d3f60f2adbbab493b9453e35d8ebb1777b"
 WORK = {
     "P01-A-1": ("compute.py", "summary.json"),
     "P01-B-1": ("compute.py", "summary.json", "input.json", "parse_failure.txt", "rejected-input.txt"),
@@ -59,19 +60,22 @@ def digest(obj):
 
 def unique(pairs):
     obj = dict(pairs)
-    require(len(pairs) == len(obj), "JSON 中存在重复键")
+    require(len(pairs) == len(obj), "Duplicate JSON key")
     return obj
 
 
 def plain(path, *, directory=False):
     info = path.lstat()
-    require(not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT, "拒绝重解析点")
+    require(
+        not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+        "The archive contains a reparse point",
+    )
     if directory:
-        require(stat.S_ISDIR(info.st_mode), "归档目录异常")
+        require(stat.S_ISDIR(info.st_mode), "Invalid archive directory")
     else:
         require(
             stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 1_000_000,
-            "归档文件异常或超出大小限制",
+            "Invalid archive file or file exceeds the size limit",
         )
         return path.read_bytes()
 
@@ -89,23 +93,23 @@ def archive(folder, wanted):
                 scan(entry)
             else:
                 name = rel.as_posix()
-                require(name in wanted, "归档出现清单外的条目")
+                require(name in wanted, "Unlisted archive entry")
                 result[name] = plain(entry)
 
     scan(folder)
-    require(set(result) == wanted, "归档缺少文件 " + ", ".join(sorted(wanted - result.keys())))
+    require(set(result) == wanted, "Missing archive files · " + ", ".join(sorted(wanted - result.keys())))
     return result
 
 
 def moment(timestamp):
     value = datetime.fromisoformat(timestamp)
-    require(value.utcoffset() is not None, "缺少事件时区")
+    require(value.utcoffset() is not None, "Missing time zone in event timestamp")
     return value
 
 
 def timeline(events, field="at"):
     stamps = [moment(event[field]) for event in events]
-    require(stamps and stamps == sorted(stamps), "事件缺失或时间倒退")
+    require(stamps and stamps == sorted(stamps), "Missing events or timestamps out of order")
 
 
 def check_field(root, field, failure):
@@ -113,30 +117,31 @@ def check_field(root, field, failure):
         field["phase"] == "delivered"
         and set(field["acceptance"]) == {"R1", "R2"}
         and digest(field["plan"]) == field["fingerprint"],
-        "联测终点或计划指纹异常",
+        "Unexpected field run outcome or plan fingerprint",
     )
     gates = field["gates"]
     require(
-        gates["hooks"] == gates["persistent"] == "unknown" and gates["issues"], "隔离联测未验证真实宿主门禁"
+        gates["hooks"] == gates["persistent"] == "unknown" and gates["issues"],
+        "The host gates must remain unverified in this isolated run",
     )
     rows = {r["key"]: r for r in field["rows"]}
-    require(set(rows) == set(WORK) and len(rows) == len(field["rows"]), "工作轮次清单异常")
+    require(set(rows) == set(WORK) and len(rows) == len(field["rows"]), "Invalid work round manifest")
     final = field["integration"]
     require(
         field["selected"] == CHOSEN == final["sources"]
         and {k for k, r in rows.items() if r["status"] == "selected"} == set(CHOSEN.values()),
-        "采用稿与集成来源不一致",
+        "The selected variants do not match the integration sources",
     )
     require(
         rows["P01-C-1"]["sources"] == ["P01-A-1", "P01-B-1"]
         and all(rows[k]["status"] == "rejected" for k in rows["P01-C-1"]["sources"]),
-        "合并来源异常",
+        "Invalid merge sources",
     )
     require(
         rows["P03-A-2"]["replaces"] == "P03-A-1"
         and rows["P03-A-3"]["replaces"] == "P03-A-2"
         and rows["P03-A-1"]["agent"] != rows["P03-A-2"]["agent"],
-        "中断改派或返工记录异常",
+        "Inconsistent interruption, reassignment or rework history",
     )
     events = field["events"]
     timeline(events)
@@ -145,7 +150,7 @@ def check_field(root, field, failure):
     require(
         moment(first["at"]) < moment(failure["at"]) <= moment(rework["at"]) < moment(last["at"])
         and events[-1]["kind"] == "deliver",
-        "漂移与返工顺序异常",
+        "Unexpected order of drift and rework events",
     )
     old = re.search(r"releases/[0-9]+-[0-9a-f]{10}", first["message"])
     release = final["directory"]
@@ -154,16 +159,19 @@ def check_field(root, field, failure):
         and re.fullmatch(r"releases/[0-9]+-[0-9a-f]{10}", release)
         and release != old[0]
         and release in last["message"],
-        "集成目录异常",
+        "Invalid integration directory",
     )
     failed = old[0] + "/P03/verification.md"
 
     manifest = {}
 
     def register(group, directory, names):
-        require(group["directory"] == directory, "工作目录异常")
+        require(group["directory"] == directory, "Invalid working directory")
         items = group["artifacts"]
-        require({i["path"] for i in items} == set(names) and len(items) == len(names), "文件清单异常")
+        require(
+            {i["path"] for i in items} == set(names) and len(items) == len(names),
+            "Invalid artifact manifest",
+        )
         for item in items:
             manifest[directory + "/" + item["path"]] = item
 
@@ -179,25 +187,31 @@ def check_field(root, field, failure):
         data = files[path]
         require(
             sha256(data).hexdigest() == item["sha256"] and len(data) == item["size"],
-            "SHA-256 或大小不符 " + path,
+            "SHA-256 or size mismatch for " + path,
         )
     for target, source in sources.items():
-        require(files[release + "/" + target] == files[source], "集成副本与采用稿不一致 " + target)
+        require(
+            files[release + "/" + target] == files[source],
+            "Integrated copy differs from the selected file · " + target,
+        )
     before = files["work/P03-A-2/verification.md"]
     require(
         failure["path"] == "P03/verification.md"
         and failure["code"] == 1
-        and "产物已变化" in failure["error"]
+        and "Artifact changed" in failure["error"]
         and before != files[failed]
         and sha256(before).hexdigest() == failure["before"].lower()
         and sha256(files[failed]).hexdigest() == failure["after"].lower(),
-        "漂移负例 SHA-256 不符",
+        "File drift test failed to match the rejection record and SHA-256 values",
     )
     sample = json.loads(files["work/P01-B-1/input.json"])
-    require(sample == [2, 8, 2, 4], "联测样本异常")
+    require(sample == [2, 8, 2, 4], "Unexpected sample in the field run")
     for key in ("P01-A-1", "P01-B-1", "P01-C-1"):
         summary = json.loads(files["work/" + key + "/summary.json"], object_pairs_hook=unique)
-        require(summary == dict(count=4, sum=16, mean=4, median=3), "统计结果与手算不符")
+        require(
+            summary == dict(count=4, sum=16, mean=4, median=3),
+            "The statistics disagree with the manual calculation",
+        )
     return {"work_files": work_count, "release_files": len(sources), "drift_detected": True}
 
 
@@ -210,31 +224,36 @@ def check_browser(log, field):
         and log["responses"] == [200]
         and log["polls"] >= len(samples)
         and all(s["detail_open"] is True for s in samples),
-        "看板导航、轮询或详情展开异常",
+        "Unexpected dashboard navigation, polling or detail view",
     )
     snapshots = [int(re.search(r"#([0-9]+)", s["label"])[1]) for s in samples]
     require(
-        snapshots == sorted(set(snapshots)) and snapshots[-1] == field["seq"], "看板序号倒退或终点不匹配"
+        snapshots == sorted(set(snapshots)) and snapshots[-1] == field["seq"],
+        "Unexpected dashboard sequence or final snapshot",
     )
     labels = {
-        "reserved": "待启动",
-        "running": "执行中",
-        "blocked": "受阻",
-        "correcting": "修正中",
-        "submitted": "待复验",
-        "passed": "已通过",
-        "rejected": "未采用",
+        "reserved": "Reserved",
+        "running": "Running",
+        "blocked": "Blocked",
+        "correcting": "Correcting",
+        "submitted": "Awaiting review",
+        "passed": "Passed",
+        "rejected": "Not selected",
     }
     row = next(r for r in field["rows"] if r["key"] == "P01-B-1")
     timeline(row["history"])
     for s in samples:
         observed = [h for h in row["history"] if moment(h["at"]) <= moment(s["utc"])]
-        require(observed and labels[observed[-1]["status"]] == s["status"], "看板与代理历史不符")
+        require(
+            observed and labels[observed[-1]["status"]] == s["status"],
+            "The dashboard disagrees with the agent history",
+        )
     sequence = [k for k, _ in groupby(s["status"] for s in samples)]
     phases = [k for k, _ in groupby(s["phase"] for s in samples)]
     require(
-        sequence == list(labels.values()) and phases == ["协作中", "集成中", "协作中", "集成中", "已交付"],
-        "看板四态或集成返工顺序不完整",
+        sequence == list(labels.values())
+        and phases == ["In progress", "Integrating", "In progress", "Integrating", "Delivered"],
+        "Incomplete dashboard status sequence or integration and rework cycle",
     )
     return {"browser_polls": log["polls"], "browser_samples": len(samples)}
 
@@ -248,18 +267,21 @@ def ordered(log, label, *steps):
                 item["name"] == event and all(item.get(k) == v for k, v in qualifiers.items())
                 for item in records
             ),
-            label + "缺少预期事件或次序有误 " + event,
+            label + " event missing or out of order · " + event,
         )
 
 
 def collaboration(log, mode):
     root = log[0]["thread"]
-    require(log[0]["name"] == "session", "原生会话缺失")
+    require(log[0]["name"] == "session", "Missing native session")
     activity = [e for e in log if e["name"] == "item/completed" and e.get("item") == "subAgentActivity"]
-    require(all(e["thread"] == root and e["child"] != root for e in activity), "原生交互归属异常")
+    require(
+        all(e["thread"] == root and e["child"] != root for e in activity),
+        "A native interaction belongs to the wrong thread",
+    )
     children = [e["child"] for e in activity if e["activity"] == "started"]
     count = 2 if mode == "compare" else 1
-    require(len(set(children)) == len(children) == count, "子线程数异常")
+    require(len(set(children)) == len(children) == count, "Unexpected number of child threads")
     intervals = []
     for child in children:
         actions = [e for e in activity if e["child"] == child]
@@ -268,7 +290,7 @@ def collaboration(log, mode):
         require(
             [(e["name"], e["status"]) for e in rounds]
             == [("turn/started", "inProgress"), ("turn/completed", "completed")] * expected,
-            "子代理轮次或状态异常",
+            "Unexpected subagent turns or statuses",
         )
         times = [moment(e["at"]) for e in rounds]
         intervals.append(times[:2])
@@ -277,14 +299,23 @@ def collaboration(log, mode):
             "steer": ["started", "interacted", "completed"],
             "resume": ["started", "completed", "interacted", "completed"],
         }
-        require([a["activity"] for a in actions] == kinds[mode], "子代理交互顺序或目标异常")
+        require(
+            [a["activity"] for a in actions] == kinds[mode],
+            "Unexpected subagent interaction order or target",
+        )
         if mode == "steer":
-            require(times[0] < moment(actions[1]["at"]) < times[1], "交互未在执行中发生")
+            require(
+                times[0] < moment(actions[1]["at"]) < times[1],
+                "The interaction occurred outside the active turn",
+            )
         if mode == "resume":
-            require(times[1] < moment(actions[2]["at"]) < times[2], "续派未在同一线程两轮之间发生")
+            require(
+                times[1] < moment(actions[2]["at"]) < times[2],
+                "The follow-up did not occur between turns on the same thread",
+            )
     ordered(
         log,
-        "原生主线程",
+        "Native root thread",
         ("thread/started", {"thread": root}),
         ("turn/started", {"thread": root}),
         ("turn/completed", {"thread": root, "status": "completed"}),
@@ -293,7 +324,7 @@ def collaboration(log, mode):
     if mode == "resume":
         ordered(
             log,
-            "压缩",
+            "Context compaction",
             ("answer", {"has_marker": True}),
             ("turn/started", {"thread": root}),
             ("item/started", {"thread": root, "item": "contextCompaction"}),
@@ -309,18 +340,18 @@ def collaboration(log, mode):
 def check_native(logs):
     for name in LOGS[3:]:
         timeline(logs[name])
-    require(len({logs[k][0]["thread"] for k in LOGS[3:]}) == 5, "原生主线程不独立")
+    require(len({logs[k][0]["thread"] for k in LOGS[3:]}) == 5, "Native root threads must be distinct")
     intervals = collaboration(logs["trace-compare"], "compare")
     start = max(a for a, b in intervals)
     end = min(b for a, b in intervals)
-    require(end > start, "两个子回合没有重叠")
+    require(end > start, "The two child turns did not overlap")
     collaboration(logs["trace-steer"], "steer")
     collaboration(logs["trace-resume"], "resume")
     log = logs["native-interrupt"]
     root = log[0]["thread"]
     ordered(
         log,
-        "中断",
+        "Interruption",
         ("checkpoint", {"exact": True}),
         ("turn/started", {"thread": root}),
         ("partial-answer-observed", {}),
@@ -335,7 +366,7 @@ def check_native(logs):
     root = log[0]["thread"]
     ordered(
         log,
-        "冷恢复",
+        "Cold resume",
         ("created-new-test-thread", {"thread": root}),
         ("turn/completed", {"thread": root, "status": "completed"}),
         ("checkpoint", {"exact": True}),
@@ -365,13 +396,16 @@ def _verified_archive(root):
         files = check_field(root, logs["field"], logs["field-failure"])
         browser = check_browser(logs["field-browser"], logs["field"])
         native = check_native(logs)
-        require(digest(logs) == LOG_DIGEST, "日志摘要与已核查版本不一致")
+        require(digest(logs) == LOG_DIGEST, "The log digest differs from the reviewed English archive")
         summary = {
             "ok": True,
             **files,
             **browser,
             **native,
-            "scope": "离线复核。无法由归档证明用户授权、事件真实性或新 hooks 已触发。",
+            "scope": (
+                "Offline check of the English archive. It cannot establish user authorization, "
+                "event authenticity or whether new hooks fired."
+            ),
         }
         return summary, logs["field"]
     except EvidenceError:
@@ -387,7 +421,7 @@ def _verified_archive(root):
         OverflowError,
         RecursionError,
     ) as exc:
-        raise EvidenceError("证据缺失、不可读或结构错误 " + type(exc).__name__) from exc
+        raise EvidenceError("Evidence is missing, unreadable or malformed · " + type(exc).__name__) from exc
 
 
 def verify(root=DEFAULT):
@@ -405,10 +439,10 @@ def _view(field):
 
     snapshot = runtime.public_state(field)
     date = moment(snapshot["updated_at"]).date().isoformat()
-    notice = f"归档快照 · {date} · 历史联测，非当前派工"
+    notice = f"Archived snapshot · {date} · Historical field test only"
     snapshot["gates"]["issues"].insert(0, notice)
     with board.make_server(lambda: snapshot) as server:
-        print(notice + "。仅限本机只读查看，按 Ctrl+C 停止。")
+        print(notice + ". Read-only local view. Press Ctrl+C to stop.")
         print(server.url, flush=True)
         try:
             server.serve_forever()
@@ -417,14 +451,18 @@ def _view(field):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="离线核对已归档的 SWARM_IT 联测、看板和 Codex 观察记录")
-    parser.add_argument("--root", type=Path, help="证据所在目录，默认 docs/evidence")
+    parser = argparse.ArgumentParser(
+        description="Verify archived SWARM_IT field tests, dashboard samples and Codex observations offline."
+    )
+    parser.add_argument("--root", type=Path, help="Evidence directory (default docs/evidence)")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--json", action="store_true", help="以 JSON 输出核查结果")
-    mode.add_argument("--view", action="store_true", help="校验默认归档后在本机只读查看历史快照")
+    mode.add_argument("--json", action="store_true", help="Print verification results as JSON")
+    mode.add_argument(
+        "--view", action="store_true", help="Verify the default archive and open a read-only local view"
+    )
     args = parser.parse_args(argv)
     if args.view and args.root is not None:
-        parser.error("--view 仅可查看默认归档，不能与 --root 同用")
+        parser.error("--view requires the default archive and cannot be used with --root")
     try:
         result, field = _verified_archive(args.root or DEFAULT)
     except EvidenceError as exc:
@@ -433,19 +471,24 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif result["ok"]:
         print(
-            "校验通过。{work_files} 份工作文件、{release_files} 份集成文件及故障副本符合清单。"
-            "看板轮询 {browser_polls} 次。原生子回合重叠 {overlap_ms} 毫秒。".format(**result)
+            "Verified {work_files} work files, {release_files} integrated files and the altered copy. "
+            "The dashboard polled {browser_polls} times. Native child turns overlapped by {overlap_ms} ms.".format(
+                **result
+            )
         )
-        print("已核对运行中交互、续派、压缩、中断后同线程继续及冷恢复。中断后的显式恢复请求返回 -32600。")
+        print(
+            "Verified mid-turn interaction, follow-up, compaction, same-thread continuation "
+            "after interruption and cold resume. Explicit resume after interruption returned -32600."
+        )
         print(result["scope"])
         if args.view:
             try:
                 _view(field)
             except (ImportError, OSError, ValueError) as exc:
-                print("无法启动归档看板。" + type(exc).__name__, file=sys.stderr)
+                print("Could not start the archive viewer · " + type(exc).__name__, file=sys.stderr)
                 return 1
     else:
-        print("校验失败。" + result["error"], file=sys.stderr)
+        print("Verification failed · " + result["error"], file=sys.stderr)
     return 0 if result["ok"] else 1
 
 

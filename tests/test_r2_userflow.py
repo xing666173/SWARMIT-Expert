@@ -65,7 +65,7 @@ class SessionRecovery(unittest.TestCase):
         self.assertFalse(self.cmd("receipts"))
         gate = self.cmd("preflight")
         self.assertFalse(gate["ok"])
-        for item in ("PreToolUse", "PostToolUse", "持久模式"):
+        for item in ("PreToolUse", "PostToolUse", "persistent mode"):
             self.assertIn(item, str(gate["issues"]))
         state = self.cmd("status")
         self.assertEqual(state["phase"], "paused")
@@ -82,7 +82,7 @@ class SessionRecovery(unittest.TestCase):
         self.credentials()
         gate = self.cmd("preflight")
         self.assertFalse(gate["ok"])
-        self.assertIn("压缩", str(gate["issues"]))
+        self.assertIn("compaction", str(gate["issues"]))
         self.observe("PreCompact", trigger="manual")
         self.observe("PostCompact", trigger="manual")
         self.observe("SessionStart", source="compact")

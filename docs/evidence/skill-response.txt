@@ -1,17 +1,22 @@
-**环境实查**  
-当前仅主代理运行，余3席。Windows 沙箱启动失败，沙箱外只读审批请求失败，`doctor` 未能运行。依赖、中文字体及钩子状态均未核实。
+[English translation of an excerpt from the first archived response]
 
-**候选路线**
+**Environment check**
 
-| 任务 | 路线一 | 路线二 |
-|---|---|---|
-| 离线统计图 | Matplotlib，精细控制 | 原生SVG，减少依赖 |
-| 中文说明 | 模板生成，口径统一 | 逐图撰写，解读灵活 |
+Only the lead agent is running, leaving three slots. The Windows sandbox failed to start. A request for read-only approval outside the sandbox also failed, so `doctor` could not run. Dependencies, Chinese fonts and hook status remain unverified.
 
-**正式开工条件**  
-依据所附 $swarm-it，先核验环境及钩子注册、信任、触发、回读。获准写入后生成 `plan.html`，待你明确确认该版再登记哈希。核实持久模式开启，启动并分享本地看板，预检通过后方可派工。两组各自同标评审、择优集成复验。
+**Candidate approaches**
 
-**请明确**  
-数据来源、统计口径、目标读者、交付格式、验收标准及下一轮写入授权。
+| Task | First approach | Second approach |
+| --- | --- | --- |
+| Offline statistical charts | Matplotlib for precise control | Native SVG for fewer dependencies |
+| Chinese-language explanations | Generate from a template for consistent definitions | Write each explanation separately to tailor it to the chart |
 
-本轮未写入、安装、联网、改设置或派工，未视为已确认。
+**Conditions for starting work**
+
+Under the supplied $swarm-it instructions, first check the environment and verify hook registration, trust, execution and readback. Once writing is permitted, generate `plan.html`. Record the hash after you explicitly confirm that version. Verify that persistent mode is on, start and share the local dashboard, and wait for preflight to pass before dispatch. Apply the same criteria within each group, choose the best results, integrate and retest.
+
+**Please clarify**
+
+Please specify the data source, statistical definitions, intended audience, delivery format and acceptance criteria. Please also confirm whether you authorize writing in the next turn.
+
+I wrote no files, installed nothing, made no network requests, changed no settings and dispatched no work this turn. Confirmation remains pending.

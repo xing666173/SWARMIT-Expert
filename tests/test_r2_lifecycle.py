@@ -160,7 +160,7 @@ class LifecycleReview(unittest.TestCase):
         model.resume(state, "valid work can continue")
         self.assertEqual(other["status"], "running")
         self.assertEqual(merged["status"], "paused")
-        self.assertIn("停止", merged["next"])
+        self.assertIn("stop", merged["next"])
         self.assertEqual(sum(r["status"] in model.LIVE for r in model.current(state)), 2)
         model.pause(state, "revision requested")
         model.report(state, other["key"], "saved", "wait", hold=True)

@@ -75,7 +75,11 @@ def exercise(project, with_host):
     handlers = json.loads((project / ".codex/hooks.json").read_bytes())["hooks"]
     check(len(handlers) == 12 and script.is_file(), "Installation incomplete")
     result["installed_handlers"] = len(handlers)
-    task = cli("intake", "--goal", "验证三个样本的消息时间差并保留复算依据")
+    task = cli(
+        "intake",
+        "--goal",
+        "Verify message time differences for three samples and retain the inputs for recalculation",
+    )
     check(task["phase"] == "intake" and task["diagram"] is None, "Unexpected intake state")
     home = Path(task["directory"])
     verified = cli("verify")["verified"]
@@ -84,8 +88,13 @@ def exercise(project, with_host):
     try:
         before = board_state(started["url"])
         check(before["phase"] == "intake" and not before["rows"], "Wrong intake snapshot")
-        cli("finding", "clarification", "保留重复值")
-        draft = cli("revise", installed / "assets/plan.eight.json", "--reason", "已核实样本与复算方法")
+        cli("finding", "clarification", "Keep duplicate values")
+        draft = cli(
+            "revise",
+            installed / "assets/plan.eight.json",
+            "--reason",
+            "Verified the samples and recalculation method",
+        )
         page = Path(draft["diagram"]).read_bytes()
         check(draft["fingerprint"].encode() in page and not draft["confirmed"], "Invalid confirmation flow")
         record_hashes = cli("verify")["verified"]
@@ -114,16 +123,19 @@ def exercise(project, with_host):
             reg = gate["registration"]
             check(reg["skill"] and not gate["ok"], "Expected project skill discovery and a closed gate")
             check(
-                not gate["receipts"] and "用户尚未确认当前方案" in gate["issues"], "Missing gate evidence"
+                not gate["receipts"] and "The user has not confirmed the current plan" in gate["issues"],
+                "Missing gate evidence",
             )
             result["registration"] = reg
             result["gate_issues"] = gate["issues"]
             result["not_observed"] = gate["not_observed"]
             denied = cli("reserve", "--slots", 3, expected=2)
-            check("暂停派工" in denied.get("error", ""), "Reservation did not fail safely")
+            check(
+                "Dispatch and merging paused" in denied.get("error", ""), "Reservation did not fail safely"
+            )
             check(all(r["status"] == "pending" for r in cli("status")["rows"]), "Denied work was reserved")
             result["denied_reservation"] = True
-        cli("cancel", "--reason", "完成隔离安装试验")
+        cli("cancel", "--reason", "Completed the isolated installation test")
         last = board_state(started["url"])
         check(last["phase"] == "cancelled" and not last["confirmed"], "Cancellation not reflected")
         result["viewer_phases"].append(last["phase"])

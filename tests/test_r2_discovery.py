@@ -140,7 +140,7 @@ class CandidateDiscoveryTests(unittest.TestCase):
         )
         row = discover(self.project, "outline")[0]
         self.assertEqual(row["status"], "manual")
-        self.assertIn("显式", row["reason"])
+        self.assertIn("explicit", row["reason"])
         self.assertEqual(row["dependencies"], [])
 
     def test_unreadable_policy_requires_review_and_can_recover(self):
@@ -152,8 +152,8 @@ class CandidateDiscoveryTests(unittest.TestCase):
             with self.subTest(path=path, method=method), self.denied(path, method):
                 row = discover(self.project, "outline")[0]
                 self.assertEqual(row["status"], "manual")
-                self.assertIn("策略", row["reason"])
-                self.assertNotIn("显式", row["reason"])
+                self.assertIn("policy", row["reason"])
+                self.assertNotIn("explicit", row["reason"])
                 self.assertFalse(row["available"])
         self.assertEqual(discover(self.project, "outline")[0]["status"], "discovered")
 
@@ -181,7 +181,7 @@ class CandidateDiscoveryTests(unittest.TestCase):
                 self.write(folder / "agents/openai.yaml", "dependencies:\n" + items)
                 row = discover(self.project, "outline")[0]
                 self.assertEqual(row["status"], "missing")
-                self.assertIn("显式", row["reason"])
+                self.assertIn("explicit", row["reason"])
                 self.assertIn({"name": "docs", "status": "unknown"}, row["dependencies"])
                 self.assertIn({"name": "ffmpeg", "status": "missing"}, row["dependencies"])
                 self.assertNotIn("OTHER", json.dumps(row))

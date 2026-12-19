@@ -1,8 +1,11 @@
-我会按你贴出的 $swarm-it 说明梳理执行顺序，只做只读说明，不运行命令或派工。
-以下按 **SWARM_IT** 说明，未执行任何检查。
+[English translation of the archived instructions-only response]
 
-1. **接收建档**：`doctor` → 获准可写时 `intake --goal` → `verify`、`status`、`receipts`、`watch`，读四份 Markdown。hooks 注册、信任、实际触发、回读缺证，禁止派工和合并。
-2. **两层规划**：你决定统计人群、分母、时间窗及不可接受结果。主代理核实技能、插件、依赖和备选，先考虑独立并行，再考虑同题多案。
-3. **确认版**：`capacity` → `revise` → 展示 `plan.html`。你明确确认本版后才 `confirm`，登记完整 SHA-256 和依据。范围变化须重新出图、确认。
-4. **派工门禁**：持久模式不明须问你，关闭则暂停。`board start` 提供实时看板链接，`preflight` 通过后 `reserve` 取单，调用原生子代理。
-5. **监督与关闭**：等待前后 `watch`，及时补派。停止不等于通过。先验硬条件，再同标择优。集成逐条复验留证，失败返工复测。恢复配置，`deliver` 成功、四文件一致、宿主核验无遗漏才交付。你明确取消才 `cancel`。
+I will use the $swarm-it instructions you shared to outline the workflow. This is a read-only explanation. I will run no commands and assign no tasks.
+
+I have performed no checks. Here is the sequence described in **SWARM_IT**.
+
+1. **Intake and records**. Run `doctor`. Once writing is authorized, run `intake --goal` followed by `verify`, `status`, `receipts` and `watch`. Read all four Markdown files. Block dispatch and merging if evidence of hook registration, trust, actual execution or readback is missing.
+2. **Two levels of planning**. You define the population, denominator, time window and unacceptable outcomes. The lead agent checks skills, plugins, dependencies and alternatives. First identify independent tasks, then consider multiple approaches to the same task.
+3. **Plan confirmation**. Run `capacity` and `revise` and present `plan.html`. Only after you explicitly confirm this version should the lead run `confirm` and record the full SHA-256 and supporting evidence. Scope changes require a new diagram and confirmation.
+4. **Dispatch gates**. If persistent mode is unclear, ask you. If it is off, pause. Use `board start` to share a live dashboard link. Once `preflight` passes, run `reserve` to claim the work and invoke native subagents.
+5. **Supervision and closure**. Run `watch` before and after waiting. Fill open slots promptly. Stopping alone does not establish acceptance. Check the mandatory criteria, then compare candidates against the same standard. After integration, recheck each requirement and retain evidence. Rework and retest failures. Restore the configuration. Deliver only after `deliver` succeeds, all four records agree and all host checks are complete. Use `cancel` only if you explicitly cancel.

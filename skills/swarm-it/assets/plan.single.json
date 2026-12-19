@@ -1,24 +1,24 @@
 {
   "version": "V1",
-  "goal": "交付一个用 Python 标准库计算时间差中位数的函数，以及可复跑的测试。",
-  "planner": "同一任务由 8 名不同原生子代理按 A–H 独立求解。优先同时启动，受限时有空位就补派。主代理逐案复验，正确性相同时优先选易核查的实现。互补时另建合并稿，复验后与最佳单稿比较。",
+  "goal": "Deliver a function that computes the median time interval using only the Python standard library. Include reproducible tests.",
+  "planner": "Assign variants A-H of the same task to 8 distinct native subagents working independently. Start them together when possible. If capacity is limited, fill slots as they open. The lead retests each solution and favors ease of verification when correctness is equal. If solutions complement one another, create a separate combined version, retest it, and compare it with the best individual solution.",
   "requirements": [
-    {"id":"R1","text":"在 latency.py 中实现 median_ms(values)。","acceptance":"输入为整数列表，每项不超过 10 亿。保留重复值，偶数个值取中间两项均值，不修改输入。空列表或含负值时抛出 ValueError。"},
-    {"id":"R2","text":"提供 test_latency.py。","acceptance":"运行 python -m unittest test_latency。核对 [0] 得 0、[10,30,10] 得 10、[2,8,2,5] 得 3.5，原列表不变。另验 [] 和 [0,-1] 均报指定错误。"}
+    {"id":"R1","text":"Implement median_ms(values) in latency.py.","acceptance":"The input is a list of integers each at most 1,000,000,000. Keep duplicates, average the two middle values for even counts, and leave the input unchanged. Raise ValueError for an empty list or any negative value."},
+    {"id":"R2","text":"Provide test_latency.py.","acceptance":"Run python -m unittest test_latency. Verify that [0] returns 0, [10,30,10] returns 10, and [2,8,2,5] returns 3.5. Check that the original list stays unchanged and that [] and [0,-1] both raise the specified error."}
   ],
   "tasks": [
     {
-      "id":"P01","title":"实现并验证中位数函数","requirements":["R1","R2"],"depends":[],
-      "acceptance":"各案在独立目录交付同名文件，互不查看。主代理以相同用例复跑，另以排序结果为基准抽查乱序、重复和边界输入。",
+      "id":"P01","title":"Build and test median_ms","requirements":["R1","R2"],"depends":[],
+      "acceptance":"Deliver the same filenames in separate directories without viewing other candidates' work. The lead reruns identical tests for each solution and spot-checks unsorted data, duplicates, and boundary cases against a sorted reference.",
       "variants":[
-        {"id":"A","tool":"Python · statistics.median","reason":"直接使用标准库定义。","checks":["实现函数","复跑测试"]},
-        {"id":"B","tool":"Python · sorted","reason":"在有序副本中直接取两个中心位置。","checks":["实现函数","复跑测试"]},
-        {"id":"C","tool":"Python · bisect.insort","reason":"逐项插入有序副本，保留重复值。","checks":["实现函数","复跑测试"]},
-        {"id":"D","tool":"Python · collections.Counter","reason":"按不同值的累计频数定位中心。","checks":["实现函数","复跑测试"]},
-        {"id":"E","tool":"Python · heapq","reason":"动态平衡两个堆，从堆顶读取中位数。","checks":["实现函数","复跑测试"]},
-        {"id":"F","tool":"Python · 三路划分","reason":"按枢轴拆分小于、等于和大于三组，只继续查找目标位次。","checks":["实现函数","复跑测试"]},
-        {"id":"G","tool":"Python · 整数二分查找","reason":"在数值范围内二分，累计不大于试探值的项数。","checks":["实现函数","复跑测试"]},
-        {"id":"H","tool":"Python · heapq.nsmallest","reason":"批量选出含中心位置的较小一组，读取末项或末两项。","checks":["实现函数","复跑测试"]}
+        {"id":"A","tool":"Python with statistics.median","reason":"Use the standard library definition directly.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"B","tool":"Python with sorted","reason":"Read the middle positions directly from a sorted copy.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"C","tool":"Python with bisect.insort","reason":"Insert each value into a sorted copy, retaining duplicates.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"D","tool":"Python with collections.Counter","reason":"Locate the middle by accumulating the frequencies of distinct values.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"E","tool":"Python with heapq","reason":"Balance two heaps as values arrive and use their roots to find the median.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"F","tool":"Python with three-way partitioning","reason":"Group values below, equal to, and above a pivot. Continue only in the groups containing the target ranks.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"G","tool":"Python with integer binary search","reason":"Search the range of values by counting entries at or below each trial value.","checks":["Implement the function","Rerun the tests"]},
+        {"id":"H","tool":"Python with heapq.nsmallest","reason":"Select the smallest values through the middle position and use the last one or two entries.","checks":["Implement the function","Rerun the tests"]}
       ]
     }
   ]

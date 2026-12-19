@@ -22,7 +22,8 @@ def run(root):
         thread = c.tid = response["thread"]["id"]
         c.note("created-new-test-thread", thread=tag(thread))
         answers = c.ask(
-            "SWARM_IT 独立跨进程恢复测试。禁止使用工具或派工。请记下这次检查点标识并只原样回复 " + marker
+            "Isolated SWARM_IT cross-process recovery test. Do not use tools or delegate. Remember this checkpoint ID and repeat it exactly, with no other text. "
+            + marker
         )
         c.note("checkpoint", exact=any(a.strip() == marker for a in answers))
         c.close()
@@ -44,7 +45,9 @@ def run(root):
             raise RuntimeError("Unexpected resumed thread")
         c.tid = thread
         c.note("resumed", thread=tag(thread))
-        replies = c.ask("禁止使用工具或派工。请原样只回复上一次的检查点标识。")
+        replies = c.ask(
+            "Do not use tools or delegate. Reply only with the previous checkpoint ID, exactly as given."
+        )
         success = any(a.strip() == marker for a in replies)
         c.note("recall", exact=success)
         if not success:

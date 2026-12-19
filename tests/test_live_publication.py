@@ -118,7 +118,7 @@ class LivePublicationTests(unittest.TestCase):
         self.serve()
         start = time.monotonic()
         self.assertIsNone(board.live_url(self.home, self.name))
-        with self.assertRaisesRegex(SwarmError, "尚未同步"):
+        with self.assertRaisesRegex(SwarmError, "out of sync"):
             self.reader.observed(self.name, verify=True)
         self.assertLess(time.monotonic() - start, 3)
         self.assertEqual(path.read_text("utf8"), "external edit")

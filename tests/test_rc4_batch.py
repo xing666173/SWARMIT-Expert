@@ -65,9 +65,9 @@ class Batch(unittest.TestCase):
             self.call("review", self.x, verdict, "--evidence", "verified", "--also", self.y, "checked")
 
         prior = self.call("status")["seq"]
-        with self.assertRaisesRegex(SwarmError, "仅限"):
+        with self.assertRaisesRegex(SwarmError, "requires every entry to pass"):
             act("fail")
         (Path(self.orders[1]["directory"]) / "file").write_bytes(b"changed")
-        with self.assertRaisesRegex(SwarmError, "已变化"):
+        with self.assertRaisesRegex(SwarmError, "changed"):
             act("pass")
         self.assertEqual(self.call("status")["seq"], prior)

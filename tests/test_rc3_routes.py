@@ -19,7 +19,7 @@ from test_user_install import user
 class ConcurrentBindingTests(unittest.TestCase):
     def setUp(self):
         base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        self.root = base / "新工作区"
+        self.root = base / "new workspace"
         self.home = base / "home"
         self.root.mkdir()
         self.home.mkdir()
@@ -56,7 +56,7 @@ class ConcurrentBindingTests(unittest.TestCase):
             for job in jobs:
                 code, data = job.result()
                 self.assertEqual(code, 2)
-                self.assertIn("正在绑定", data["error"])
+                self.assertIn("binding is in progress", data["error"])
         self.assertFalse(list(self.root.iterdir()))
 
     def test_abrupt_exit_releases_lock_without_a_recovery_file(self):
@@ -83,7 +83,7 @@ with user_routes.binding_lock(Path.cwd(), store.principal()):
         codes = [r[0] for r in outcomes]
         self.assertEqual(sorted(codes), [0, 2], outcomes)
         winner, loser = codes.index(0), codes.index(2)
-        self.assertIn("另一作用域", outcomes[loser][1]["error"])
+        self.assertIn("other scope", outcomes[loser][1]["error"])
         self.assertEqual(self.invoke(scripts[winner], "unbind")[0], 0)
         self.assertEqual(self.invoke(scripts[loser], "intake", "--goal", "retry")[0], 0)
         self.assertEqual(self.invoke(scripts[winner], "bind", "--evidence", "fixture")[0], 2)

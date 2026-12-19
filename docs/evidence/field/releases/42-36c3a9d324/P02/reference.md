@@ -1,12 +1,12 @@
-# V1 样本统计手算记录
+# V1 sample statistics by hand
 
-原始样本为 `[2, 8, 2, 4]`。升序排列后为 `[2, 2, 4, 8]`，两个 2 均保留。
+The original sample is `[2, 8, 2, 4]`. Sorting in ascending order gives `[2, 2, 4, 8]`, keeping both occurrences of 2.
 
-| 字段 | 推导 | 结果 |
+| Field | Calculation | Result |
 | --- | --- | ---: |
-| `count` | 2 出现两次，4 和 8 各一次，2 + 1 + 1 = 4 | 4 |
+| `count` | 2 occurs twice, 4 and 8 once each. 2 + 1 + 1 = 4 | 4 |
 | `sum` | 2 + 8 + 2 + 4 = 16 | 16 |
-| `mean` | 总和除以样本数，16 ÷ 4 = 4 | 4 |
-| `median` | 共 4 项，取排序后第 2 项和第 3 项的平均值，(2 + 4) ÷ 2 = 3 | 3 |
+| `mean` | Divide the sum by the count. 16 ÷ 4 = 4 | 4 |
+| `median` | Average the second and third items in the sorted list of four. (2 + 4) ÷ 2 = 3 | 3 |
 
-复核时按排序后的首尾配对，(2 + 8) + (2 + 4) = 16，与均值乘样本数 4 × 4 一致。中位数 3 的两侧各有两项。
+Pairing the outer and inner values gives (2 + 8) + (2 + 4) = 16. This agrees with the mean times the count, 4 × 4. Two values fall on each side of the median of 3.

@@ -68,11 +68,11 @@ class HandoffWindows(unittest.TestCase):
         with patch.object(store.Store, "checked", after_commit):
             response = hooks.handle(root, event, runtime.callback)
         self.assertNotIn('"rev":', str(response))
-        with self.assertRaisesRegex(SwarmError, "尚未同步"):
+        with self.assertRaisesRegex(SwarmError, "out of sync"):
             self.cmd("status", actor="different-owner")
         self.assertEqual(self.cmd("verify", actor="different-owner")["seq"], 3)
         self.assertFalse(self.cmd("receipts", actor="different-owner"))
-        self.assertNotIn("回读故障", str(self.cmd("status", actor="different-owner")))
+        self.assertNotIn("Readback failures", str(self.cmd("status", actor="different-owner")))
 
     def prepare(self, worker=False):
         with self.db.edit(test_store.RUN, owner=test_store.OWNER) as (s, *_):
@@ -126,7 +126,7 @@ class HandoffWindows(unittest.TestCase):
         )
         self.assertEqual(result["seq"], seq)
         self.assertFalse(result["ready"])
-        self.assertIn("回读故障", str(result["gate_issues"]))
+        self.assertIn("Readback failures", str(result["gate_issues"]))
         self.assertEqual(self.cmd("watch"), result)
 
     def child(self, *args):
@@ -185,7 +185,7 @@ class HandoffWindows(unittest.TestCase):
         ):
             self.report(2)
         self.assertEqual(self.note.read_bytes(), b"written after the report")
-        with self.assertRaisesRegex(SwarmError, "状态已变化"):
+        with self.assertRaisesRegex(SwarmError, "State has changed"):
             self.report(2)
         self.check_backup(3)
         self.assertEqual(sum(e["kind"] == "report" for e in self.cmd("status")["events"]), 1)

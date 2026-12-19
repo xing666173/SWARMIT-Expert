@@ -59,7 +59,7 @@ class Floor(unittest.TestCase):
         self.assertEqual(participation.MINIMUM, 8)
         participation.check_plan(plan())
         participation.check_plan(competing())
-        with self.assertRaisesRegex(SwarmError, "同题独立"):
+        with self.assertRaisesRegex(SwarmError, "independent variants of the same task"):
             participation.check_plan(competing(7))
 
     def test_historical_contributors_never_prompt_a_relaunch(self):
@@ -85,7 +85,7 @@ class Floor(unittest.TestCase):
         self.finish(first)
         second = model.reserve(self.s, 3)
         self.bind(second)
-        with self.assertRaisesRegex(SwarmError, "已提交"):
+        with self.assertRaisesRegex(SwarmError, "submitted"):
             participation.check_result(self.s)
         self.finish(second)
         third = model.reserve(self.s, 3)
@@ -108,7 +108,7 @@ class Floor(unittest.TestCase):
         self.finish(first)
         next_row = model.reserve(self.s, 1)[0]
         model.start(self.s, next_row["key"], "/root/new-name", first[0]["subject"])
-        with self.assertRaisesRegex(SwarmError, "同题"):
+        with self.assertRaisesRegex(SwarmError, "same task"):
             participation.check_start(self.s)
 
     def test_reservations_local_threads_and_main_cannot_fill_slots(self):
@@ -120,7 +120,7 @@ class Floor(unittest.TestCase):
             state = copy.deepcopy(self.s)
             state["rows"][0].update(flag)
             self.assertEqual(participation.summary(state)["distinct"], 2)
-            with self.assertRaisesRegex(SwarmError, "剩余分工"):
+            with self.assertRaisesRegex(SwarmError, "Too few assignments remain"):
                 participation.check_start(state)
 
     def test_stopped_worker_must_be_replaced(self):
@@ -212,7 +212,7 @@ class CLI(unittest.TestCase):
         flow.fire("SubagentStart", child="person")
         token = flow.run_cmd("identify", as_child="person")["subject"]
         for name in ("main", " /root "):
-            with self.assertRaisesRegex(SwarmError, "主代理标识"):
+            with self.assertRaisesRegex(SwarmError, "main agent ID"):
                 flow.run_cmd("start", job["key"], name, "--subject", token)
         self.assertEqual(flow.run_cmd("status")["participation"]["distinct"], 0)
         flow.run_cmd("start", job["key"], "/root/person", "--subject", token)
@@ -224,7 +224,7 @@ class CLI(unittest.TestCase):
         self.addCleanup(flow.doCleanups)
         flow.floor_fixture.stop()  # Production policy, not the four-route legacy fixture.
         self.assertEqual(participation.MINIMUM, 8)
-        with self.assertRaisesRegex(SwarmError, "8 名"):
+        with self.assertRaisesRegex(SwarmError, "8 distinct native subagents"):
             flow.run_cmd("confirm", flow.init["fingerprint"], "--evidence", "reject four")
         path = flow.project / "floor.json"
         path.write_text(json.dumps(dict(competing(), version="V2")), encoding="utf8")

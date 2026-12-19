@@ -28,7 +28,7 @@ FAILED = FIELD + "/releases/34-88a34f6b20/P03/verification.md"
 REQUIRED = {
     "": (
         "install.py install_user.py README.md GUIDE.md HANDOFF.md AGENTS.md ruff.toml "
-        ".gitignore SWARM_IT.md SWARM_IT_Notes.md 设计稿.png"
+        ".gitignore SWARM_IT.md SWARM_IT_Notes.md design.png"
     ),
     SKILL: "SKILL.md",
     SKILL + "/agents": "openai.yaml",
@@ -91,7 +91,7 @@ def check_node(path: Path, *, directory=False):
         stat.S_ISDIR(info.st_mode) if directory else (stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
     )
     if not normal or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-        raise ValueError(f"拒绝链接或异常文件类型 {path}")
+        raise ValueError(f"Refusing link or unsupported file type at {path}")
 
 
 def folder(root: Path, name: str) -> Path:
@@ -120,14 +120,14 @@ def verify_field(files: dict[str, bytes]):
                 remaining.remove(name)
                 data = files[name]
                 if len(data) != entry["size"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
-                    raise ValueError(f"现场产物校验失败 {name}")
+                    raise ValueError(f"Failed to verify field artifact {name}")
         failed = json.loads(files[f"{EVIDENCE}/field-failure.json"])
         if hashlib.sha256(files[FAILED]).hexdigest().upper() != failed["after"]:
-            raise ValueError("验收失败稿摘要与 field-failure.json 不符")
+            raise ValueError("The rejected draft's digest differs from field-failure.json")
     except (TypeError, KeyError, json.JSONDecodeError) as exc:
-        raise ValueError("现场验收清单异常、重复或越界") from exc
+        raise ValueError("Field manifest entries are invalid, duplicated or out of bounds") from exc
     if remaining:
-        raise ValueError("现场验收清单不完整")
+        raise ValueError("The field acceptance manifest is incomplete")
 
 
 def collect(root: Path) -> dict[str, bytes]:
@@ -136,7 +136,7 @@ def collect(root: Path) -> dict[str, bytes]:
         (Path(parent) / name).as_posix() for parent, members in REQUIRED.items() for name in members.split()
     }
     if len({p.casefold() for p in paths}) != len(paths):
-        raise ValueError("发行文件有大小写冲突")
+        raise ValueError("Release file names conflict when case is ignored")
     files = {name: content(root, name) for name in sorted(paths)}
     verify_field(files)
     return files
@@ -171,7 +171,7 @@ def atomic(path: Path, data: bytes, *, expected: bytes | None, attempted=None):
         except FileNotFoundError:
             actual = None
         if actual != expected:
-            raise ValueError(f"发布期间目标文件发生变化 {path.name}")
+            raise ValueError(f"Target file {path.name} changed during publication")
         if attempted is not None:
             attempted[path.name] = temp.lstat()
         os.replace(temp, path)
@@ -184,9 +184,11 @@ def verify(root: Path = ROOT) -> str:
     """Only compare bytes. Never extract or execute an untrusted candidate ZIP."""
     data = content(root, "dist/" + ARCHIVE)
     if content(root, "dist/" + CHECKSUM) != checksum(data):
-        raise ValueError("发行包与 SHA-256 文件不符")
+        raise ValueError("The release package does not match its SHA-256 file")
     if data != encode(collect(root)):
-        raise ValueError("发行包与当前白名单源文件或标准 ZIP 格式不一致")
+        raise ValueError(
+            "The release package differs from the allowlisted source files or the canonical ZIP format"
+        )
     return hashlib.sha256(data).hexdigest()
 
 
@@ -198,7 +200,9 @@ def publication_lock(dist: Path):
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | temporary, 0o600)
     except FileExistsError as exc:
-        raise ValueError("存在发布锁，请等待其他打包完成或检查残留锁") from exc
+        raise ValueError(
+            "A release lock exists. Wait for packaging to finish or check for a stale lock"
+        ) from exc
     try:
         yield
     finally:
@@ -238,7 +242,7 @@ def _publish(root: Path, dist: Path, archive: bytes) -> str:
             if previous[name] == data:
                 continue
             if current(name) != previous[name]:
-                raise ValueError(f"发布期间目标文件发生变化 {name}")
+                raise ValueError(f"Target file {name} changed during publication")
             atomic(dist / name, data, expected=previous[name], attempted=attempted)
         return verify(root)
     except BaseException as exc:
@@ -253,19 +257,25 @@ def _publish(root: Path, dist: Path, archive: bytes) -> str:
                 else:
                     atomic(dist / name, previous[name], expected=outputs[name])
             except (OSError, ValueError) as failure:
-                exc.add_note(f"未能回退 {name}，请保留现场并核对。{failure}")
+                exc.add_note(f"Could not roll back {name}. Preserve the files for review. {failure}")
         raise
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="在 dist/ 生成可复现的本地发行包和 SHA-256 文件")
-    parser.add_argument("--verify", action="store_true", help="只读校验 SHA-256 并与当前源文件逐字节比对")
+    parser = argparse.ArgumentParser(
+        description="Build a reproducible local release package and SHA-256 file in dist/"
+    )
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="Verify SHA-256 and compare the release byte for byte with the current source files without writing",
+    )
     args = parser.parse_args()
     try:
         digest = verify() if args.verify else build()
     except (OSError, ValueError) as exc:
         details = "\n".join([str(exc), *getattr(exc, "__notes__", [])])
-        parser.exit(2, f"发行校验失败 · {details}\n")
+        parser.exit(2, f"Release verification failed · {details}\n")
     print(f"{digest}  dist/{ARCHIVE}")
     return 0
 
