@@ -1,6 +1,6 @@
 <div align="right">
 
-**简体中文** · [English](README.md)
+**简体中文** · [English](README.md) · [DeepSeek Harness 预览版](dsh/README.zh-CN.md)
 
 </div>
 

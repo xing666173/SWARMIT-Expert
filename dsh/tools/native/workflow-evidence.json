@@ -1,0 +1,53 @@
+{
+  "model": "scripted loopback SSE",
+  "approval": "Synthetic controller fixture only. No real user approval or host persistence inferred.",
+  "host": "real DSH headless",
+  "reads": {
+    "a": 4,
+    "b": 4,
+    "c": 4,
+    "d": 4
+  },
+  "totals": {
+    "a": 46,
+    "b": 46,
+    "c": 46,
+    "d": 46
+  },
+  "capacity": "Subagent capacity: running=4, limit=8",
+  "release_total": 46,
+  "phase": "delivered",
+  "participation": {
+    "minimum": 4,
+    "distinct": 4,
+    "reviewed": 4,
+    "peak": 4,
+    "fresh_needed": 0,
+    "remaining": 0
+  },
+  "events": [
+    {
+      "kind": "message",
+      "status": "received",
+      "count": 8
+    },
+    {
+      "kind": "message",
+      "status": "sent",
+      "count": 8
+    },
+    {
+      "kind": "start",
+      "status": null,
+      "count": 5
+    },
+    {
+      "kind": "stop",
+      "status": "completed",
+      "count": 5
+    }
+  ],
+  "elapsed_seconds": 23.4,
+  "errors": [],
+  "passed": true
+}

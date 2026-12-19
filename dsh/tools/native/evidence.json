@@ -1,0 +1,65 @@
+{
+  "host": "DSH headless",
+  "model": "scripted loopback SSE",
+  "cases": {
+    "Capacity": {
+      "elapsed_seconds": 6.55,
+      "checks": {
+        "default_tools": [
+          "list_agents",
+          "send_message"
+        ],
+        "host_snapshot": "Subagent capacity: running=8, limit=8",
+        "overflow": "Error: subagent limit reached (active child limit: 8); wait for an existing child to finish or complete this work with the current agents",
+        "child_totals": {
+          "shard-1": 23,
+          "shard-2": 25,
+          "shard-3": 27,
+          "shard-4": 29,
+          "shard-5": 31,
+          "shard-6": 33,
+          "shard-7": 35,
+          "shard-8": 37
+        },
+        "total": 240
+      },
+      "errors": [],
+      "passed": true
+    },
+    "Messaging": {
+      "elapsed_seconds": 7.79,
+      "checks": {
+        "discovered_peer": "beta",
+        "alpha_to_beta": "SCHEMA?",
+        "beta_to_alpha": "SCHEMA_V2",
+        "alpha_to_lead": "CHECK_SCHEMA",
+        "lead_to_alpha": "USE_V2",
+        "idle_wakeup_with_history": true,
+        "lead_wait_woke": true
+      },
+      "errors": [],
+      "passed": true
+    },
+    "Team": {
+      "elapsed_seconds": 4.76,
+      "checks": {
+        "stopped_notice": true,
+        "stale_revision_rejected": "Error: stale team task \"task-1\" revision 1; current revision is 2",
+        "task": {
+          "id": "task-1",
+          "revision": 3,
+          "subject": "Inventory",
+          "description": "Count files",
+          "status": "completed",
+          "blockedBy": [],
+          "writeScopes": [],
+          "ready": false,
+          "writeScopeWarnings": [],
+          "owner": "owner"
+        }
+      },
+      "errors": [],
+      "passed": true
+    }
+  }
+}

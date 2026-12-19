@@ -1,0 +1,68 @@
+{
+  "model": "scripted loopback SSE",
+  "approval": "Synthetic controller fixture only. No real user approval or host persistence inferred.",
+  "host": "real DSH headless",
+  "reads": {
+    "a": 4,
+    "b": 4,
+    "c": 4,
+    "d": 4
+  },
+  "totals": {
+    "a": 46,
+    "b": 7,
+    "c": 32,
+    "d": 32
+  },
+  "capacity": "Subagent capacity: running=4, limit=8",
+  "contacts": {
+    "a": "b",
+    "b": "a"
+  },
+  "blocked": "Error: 没有有效的协作关系，请检查 contacts、本人回读和轮次",
+  "before_correction": 25,
+  "handoff": {
+    "id": "M1",
+    "sha256": "25fc0e7096fc653718202dc30b0c580b8ab87eac11a700cba03a7c021bc35b0c"
+  },
+  "peer_ack": true,
+  "correction": {
+    "id": "C1",
+    "ack": "I will include row two.",
+    "retest": "All rows rechecked against separate inventory oracle. Expected 32."
+  },
+  "phase": "delivered",
+  "participation": {
+    "minimum": 4,
+    "distinct": 4,
+    "reviewed": 4,
+    "peak": 4,
+    "fresh_needed": 0,
+    "remaining": 0
+  },
+  "events": [
+    {
+      "kind": "message",
+      "status": "received",
+      "count": 13
+    },
+    {
+      "kind": "message",
+      "status": "sent",
+      "count": 13
+    },
+    {
+      "kind": "start",
+      "status": null,
+      "count": 5
+    },
+    {
+      "kind": "stop",
+      "status": "completed",
+      "count": 5
+    }
+  ],
+  "elapsed_seconds": 18.5,
+  "errors": [],
+  "passed": true
+}
