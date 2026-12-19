@@ -1,0 +1,250 @@
+[
+  {
+    "at": "2026-12-17T08:56:35.511+00:00",
+    "name": "session",
+    "thread": "ee778133f93d",
+    "model": "gpt-6.3-astra"
+  },
+  {
+    "at": "2026-12-17T08:56:35.511+00:00",
+    "name": "thread/started",
+    "thread": "ee778133f93d",
+    "status": null,
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T08:56:35.529+00:00",
+    "name": "turn/started",
+    "thread": "ee778133f93d",
+    "status": "inProgress",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T08:56:40.696+00:00",
+    "name": "hook/completed",
+    "event": "sessionStart",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T08:56:41.536+00:00",
+    "name": "hook/completed",
+    "event": "userPromptSubmit",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T08:56:41.536+00:00",
+    "name": "item/started",
+    "item": "userMessage",
+    "status": null,
+    "thread": "ee778133f93d"
+  },
+  {
+    "at": "2026-12-17T08:56:41.537+00:00",
+    "name": "item/completed",
+    "item": "userMessage",
+    "status": null,
+    "thread": "ee778133f93d"
+  },
+  {
+    "at": "2026-12-17T08:56:44.472+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "ee778133f93d",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T08:56:45.309+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "ee778133f93d",
+    "chars": 28
+  },
+  {
+    "at": "2026-12-17T08:56:52.656+00:00",
+    "name": "item/started",
+    "item": "subAgentActivity",
+    "status": null,
+    "thread": "ee778133f93d",
+    "activity": "started",
+    "child": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:56:52.656+00:00",
+    "name": "item/completed",
+    "item": "subAgentActivity",
+    "status": null,
+    "thread": "ee778133f93d",
+    "activity": "started",
+    "child": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:56:52.672+00:00",
+    "name": "turn/started",
+    "thread": "6d185511ff0f",
+    "status": "inProgress",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T08:56:57.680+00:00",
+    "name": "item/started",
+    "item": "subAgentActivity",
+    "status": null,
+    "thread": "ee778133f93d",
+    "activity": "interacted",
+    "child": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:56:57.680+00:00",
+    "name": "item/completed",
+    "item": "subAgentActivity",
+    "status": null,
+    "thread": "ee778133f93d",
+    "activity": "interacted",
+    "child": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:00.248+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:00.806+00:00",
+    "name": "item/started",
+    "item": "collabAgentToolCall",
+    "status": "inProgress",
+    "thread": "ee778133f93d",
+    "tool": "wait",
+    "targets": [],
+    "states": []
+  },
+  {
+    "at": "2026-12-17T08:57:07.798+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:12.353+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:12.365+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:12.487+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "6d185511ff0f",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T08:57:18.392+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "6d185511ff0f",
+    "chars": 225
+  },
+  {
+    "at": "2026-12-17T08:57:18.529+00:00",
+    "name": "item/started",
+    "item": "subAgentActivity",
+    "status": null,
+    "thread": "ee778133f93d",
+    "activity": "completed",
+    "child": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:18.529+00:00",
+    "name": "turn/completed",
+    "thread": "6d185511ff0f",
+    "status": "completed",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T08:57:18.529+00:00",
+    "name": "item/completed",
+    "item": "subAgentActivity",
+    "status": null,
+    "thread": "ee778133f93d",
+    "activity": "completed",
+    "child": "6d185511ff0f"
+  },
+  {
+    "at": "2026-12-17T08:57:18.529+00:00",
+    "name": "item/completed",
+    "item": "collabAgentToolCall",
+    "status": "completed",
+    "thread": "ee778133f93d",
+    "tool": "wait",
+    "targets": [],
+    "states": []
+  },
+  {
+    "at": "2026-12-17T08:57:21.232+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "ee778133f93d"
+  },
+  {
+    "at": "2026-12-17T08:57:21.455+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "ee778133f93d"
+  },
+  {
+    "at": "2026-12-17T08:57:21.455+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "ee778133f93d",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T08:57:24.887+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "ee778133f93d",
+    "chars": 255
+  },
+  {
+    "at": "2026-12-17T08:57:25.707+00:00",
+    "name": "hook/completed",
+    "event": "stop",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T08:57:25.707+00:00",
+    "name": "turn/completed",
+    "thread": "ee778133f93d",
+    "status": "completed",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T08:57:25.707+00:00",
+    "name": "answer",
+    "has_marker": true
+  }
+]

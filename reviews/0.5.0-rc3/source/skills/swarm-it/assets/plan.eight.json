@@ -1,0 +1,44 @@
+{
+  "version": "V1",
+  "goal": "离线统计消息送达时间差，保留可复跑的计算脚本、数据字典、三个样本和独立验收记录。时间差只反映两端日志，不推断已读或网络延迟。",
+  "planner": "P01、P02 互查字段与样本，P03 的 A–E 独立实现统计程序。主代理按共同标准择优或合并复验。P04 等三个上游选定后独立验收。",
+  "clarifications": [
+    "文件统一 UTF-8，两个时间戳均为 UTC 毫秒整数。输入只含 id、sent_ms、received_ms 三列。",
+    "保留重复延时，按 received_ms 减 sent_ms 计算，拒绝负数。中位数在偶数个样本时取中间两项均值。",
+    "候选在独立目录工作，共用本计划的接口和验收条件。均正确时优先选择实现清晰、容易复验的方案。",
+    "本例首批 7 名可同时开工，第 8 名须复验已选文件。容量不足时优先并派 P01、P02，有空位即补派。"
+  ],
+  "requirements": [
+    {"id":"R1","text":"对齐输入合同。","acceptance":"schema.md 描述三列和单位，samples.csv 依次包含三条合法数据，交接双方确认文件指纹。"},
+    {"id":"R2","text":"交付 Python 标准库脚本 stats.py。","acceptance":"运行 python stats.py samples.csv，仅输出含 count、median_ms、max_ms 的 JSON。负时间差时返回非零。"},
+    {"id":"R3","text":"验证入选稿。","acceptance":"verification.md 记录输入和脚本 SHA-256、复跑命令、实测值及负例退出码。"}
+  ],
+  "tasks": [
+    {
+      "id":"P01","title":"定义数据字典","requirements":["R1"],"depends":[],"peers":["P02"],
+      "acceptance":"schema.md 规定表头顺序、单位和负例。把文件交给 P02，检查对方样本并回执。",
+      "variants":[{"id":"A","tool":"Markdown、SHA-256","reason":"固定输入边界并复核实例。","checks":["发送字段合同","核查样本"]}]
+    },
+    {
+      "id":"P02","title":"构造回归样本","requirements":["R1"],"depends":[],"peers":["P01"],
+      "acceptance":"samples.csv 表头为 id,sent_ms,received_ms。三条记录分别为 a,1000,1010 和 b,1050,1080 和 c,1090,1100。与 P01 交换并核查证据。",
+      "variants":[{"id":"A","tool":"Python 3.11+ · csv","reason":"用精确整数生成三行数据。","checks":["核查输入合同","交接样本"]}]
+    },
+    {
+      "id":"P03","title":"独立实现统计程序","requirements":["R2"],"depends":[],
+      "acceptance":"脚本从指定路径读入 CSV，按 R2 输出结果。先按已确认字段自建测试数据，不读另一候选稿。验证奇数、偶数、重复值和时间倒置。",
+      "variants":[
+        {"id":"A","tool":"Python 3.11+ · csv、statistics、json","reason":"用标准库中位数减少边界处理。","checks":["实现脚本","自测四种情形"]},
+        {"id":"B","tool":"Python 3.11+ · csv、sorted、json","reason":"直接展示排序与两项平均的计算。","checks":["实现脚本","自测四种情形"]},
+        {"id":"C","tool":"Python 3.11+ · csv、bisect、json","reason":"逐条有序插入，保留重复值。","checks":["实现脚本","自测四种情形"]},
+        {"id":"D","tool":"Python 3.11+ · csv、collections.Counter、json","reason":"累计各时间差的频数，按位次求中位数。","checks":["实现脚本","自测四种情形"]},
+        {"id":"E","tool":"Python 3.11+ · csv、heapq、json","reason":"用两个堆维护已读数据的上下半区。","checks":["实现脚本","自测四种情形"]}
+      ]
+    },
+    {
+      "id":"P04","title":"对照已选脚本复验","requirements":["R1","R2","R3"],"depends":["P01","P02","P03"],
+      "acceptance":"核对已选的三份输入，复跑脚本验证 count=3、median_ms=10、max_ms=30，另测负例。写入 verification.md。",
+      "variants":[{"id":"A","tool":"Python 3.11+ · subprocess、hashlib、json","reason":"由独立线程核验命令行行为及来源。","checks":["核对上游版次","验证正常与负例","交付验收记录"]}]
+    }
+  ]
+}

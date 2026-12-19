@@ -1,0 +1,2158 @@
+{
+  "version": "V1",
+  "participants": 8,
+  "gates": "development fixture, no trust or Persistent assertion",
+  "phase": "integrating",
+  "observations": {
+    "P04-A-1": {
+      "at": "2026-12-19T04:22:55.419+00:00",
+      "observed": "2026-12-19T04:22:55.612+00:00",
+      "lag_ms": 193,
+      "seq": 30
+    },
+    "P02-A-1": {
+      "at": "2026-12-19T04:23:30.835+00:00",
+      "observed": "2026-12-19T04:23:31.033+00:00",
+      "lag_ms": 198,
+      "seq": 39
+    },
+    "P03-A-1": {
+      "at": "2026-12-19T04:23:31.929+00:00",
+      "observed": "2026-12-19T04:23:31.997+00:00",
+      "lag_ms": 68,
+      "seq": 41
+    },
+    "P01-A-1": {
+      "at": "2026-12-19T04:23:52.660+00:00",
+      "observed": "2026-12-19T04:23:52.878+00:00",
+      "lag_ms": 218,
+      "seq": 51
+    },
+    "P05-A-1": {
+      "at": "2026-12-19T04:24:02.199+00:00",
+      "observed": "2026-12-19T04:24:02.261+00:00",
+      "lag_ms": 62,
+      "seq": 56
+    },
+    "P01-D-1": {
+      "at": "2026-12-19T04:24:06.700+00:00",
+      "observed": "2026-12-19T04:24:06.904+00:00",
+      "lag_ms": 204,
+      "seq": 57
+    },
+    "P01-C-1": {
+      "at": "2026-12-19T04:24:19.423+00:00",
+      "observed": "2026-12-19T04:24:19.516+00:00",
+      "lag_ms": 93,
+      "seq": 63
+    },
+    "P01-B-1": {
+      "at": "2026-12-19T04:24:38.279+00:00",
+      "observed": "2026-12-19T04:24:38.342+00:00",
+      "lag_ms": 63,
+      "seq": 67
+    }
+  },
+  "trials": [
+    {
+      "at": "2026-12-19T04:24:49.142+00:00",
+      "key": "P01-B-1",
+      "path": "predictions.csv",
+      "result": "{\"stage\": \"public\", \"sha256\": \"9f922f5daf3600735e32088e712ef07d9725d07ce7c8ecd91289f27c34682e91\", \"rows\": 672, \"rmse\": 48.16931620205035, \"baseline_rmse\": 86.59117314226297, \"replay\": false}",
+      "settled_at": "2026-12-19T04:24:49.313+00:00",
+      "sha256": "9f922f5daf3600735e32088e712ef07d9725d07ce7c8ecd91289f27c34682e91",
+      "stage": "explore",
+      "tag": "candidate1",
+      "version": "V1"
+    },
+    {
+      "at": "2026-12-19T04:24:49.651+00:00",
+      "key": "P01-A-1",
+      "path": "predictions.csv",
+      "result": "{\"stage\": \"public\", \"sha256\": \"203621a7a1039f41dc0eb1e49f2a40faec3d8026a2fb96305ed28668ae8ba67b\", \"rows\": 672, \"rmse\": 49.225122892628136, \"baseline_rmse\": 86.59117314226297, \"replay\": false}",
+      "settled_at": "2026-12-19T04:24:49.811+00:00",
+      "sha256": "203621a7a1039f41dc0eb1e49f2a40faec3d8026a2fb96305ed28668ae8ba67b",
+      "stage": "explore",
+      "tag": "candidate2",
+      "version": "V1"
+    },
+    {
+      "at": "2026-12-19T04:24:50.555+00:00",
+      "key": "P01-B-1",
+      "path": "predictions.csv",
+      "result": "{\"stage\": \"final\", \"sha256\": \"9f922f5daf3600735e32088e712ef07d9725d07ce7c8ecd91289f27c34682e91\", \"rows\": 672, \"rmse\": 50.07335149374413, \"baseline_rmse\": 104.60536788233588, \"replay\": false}",
+      "settled_at": "2026-12-19T04:24:50.714+00:00",
+      "sha256": "9f922f5daf3600735e32088e712ef07d9725d07ce7c8ecd91289f27c34682e91",
+      "stage": "final",
+      "tag": "locked",
+      "version": "V1"
+    }
+  ],
+  "trial_times": [
+    "2026-12-19T04:24:49.142+00:00",
+    "2026-12-19T04:24:49.651+00:00",
+    "2026-12-19T04:24:50.555+00:00"
+  ],
+  "start": "2026-12-19T04:21:32.220+00:00",
+  "end": "2026-12-19T04:24:51.101+00:00",
+  "rows": [
+    {
+      "key": "P01-A-1",
+      "agent": "/root/team53_a1",
+      "status": "rejected",
+      "reads": [
+        {
+          "actor": "/root/team53_a1",
+          "at": "2026-12-19T04:21:33.651+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              57
+            ],
+            "subExcel.md": [
+              75,
+              76,
+              77,
+              78
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 8,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a1",
+          "at": "2026-12-19T04:23:21.218+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              87
+            ],
+            "subExcel.md": [
+              123,
+              124,
+              125,
+              126
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 32,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a1",
+          "at": "2026-12-19T04:23:51.210+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              105
+            ],
+            "subExcel.md": [
+              141,
+              142,
+              143,
+              144
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 46,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a1",
+          "at": "2026-12-19T04:23:52.188+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              108
+            ],
+            "subExcel.md": [
+              145,
+              146,
+              147,
+              148
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 48,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "按验证选择二次气温的对数岭回归，全量重拟合并还原原尺度。按 day%7 保留 224 条缺失星期记录。",
+      "reported_at": "2026-12-19T04:23:52.660+00:00",
+      "artifacts": [
+        {
+          "path": "model.py",
+          "sha256": "efe7bf6bf659addae033f96a588dee83f66de9ea5314d4226df6a119f29ec2f3",
+          "size": 4165
+        },
+        {
+          "path": "predictions.csv",
+          "sha256": "203621a7a1039f41dc0eb1e49f2a40faec3d8026a2fb96305ed28668ae8ba67b",
+          "size": 32498
+        },
+        {
+          "path": "metrics.json",
+          "sha256": "97878aeb01b17c7f58b3db611447ed8c965262ae0033902a9b9453ef6a1ec586",
+          "size": 65845
+        }
+      ]
+    },
+    {
+      "key": "P01-B-1",
+      "agent": "/root/team53_a2",
+      "status": "selected",
+      "reads": [
+        {
+          "actor": "/root/team53_a2",
+          "at": "2026-12-19T04:21:34.050+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-B-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              58
+            ],
+            "subExcel.md": [
+              80,
+              81,
+              82,
+              83
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 9,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a2",
+          "at": "2026-12-19T04:24:11.498+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-B-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              123
+            ],
+            "subExcel.md": [
+              166,
+              167,
+              168,
+              169
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 59,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a2",
+          "at": "2026-12-19T04:24:37.041+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-B-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              128
+            ],
+            "subExcel.md": [
+              171,
+              172,
+              173,
+              174
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 63,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a2",
+          "at": "2026-12-19T04:24:37.865+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-B-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              131
+            ],
+            "subExcel.md": [
+              175,
+              176,
+              177,
+              178
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 65,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "配置一折一 55.29633167578223，折二 44.73123975046829，合并 50.291987962358334，优于配置二 60.374481939795636。",
+      "reported_at": "2026-12-19T04:24:38.279+00:00",
+      "artifacts": [
+        {
+          "path": "model.py",
+          "sha256": "c05a65fd02ab901d0dfd6dca88439c48862b05ab6df62ca4887fa79d7060a18d",
+          "size": 5443
+        },
+        {
+          "path": "predictions.csv",
+          "sha256": "9f922f5daf3600735e32088e712ef07d9725d07ce7c8ecd91289f27c34682e91",
+          "size": 32487
+        },
+        {
+          "path": "metrics.json",
+          "sha256": "9a4a930ab26b3a6a48332697aaac565b47053c0294eead379bb496cc451eb58e",
+          "size": 65839
+        }
+      ]
+    },
+    {
+      "key": "P01-C-1",
+      "agent": "/root/team53_a3",
+      "status": "rejected",
+      "reads": [
+        {
+          "actor": "/root/team53_a3",
+          "at": "2026-12-19T04:21:34.600+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-C-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              59
+            ],
+            "subExcel.md": [
+              85,
+              86,
+              87,
+              88
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 10,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a3",
+          "at": "2026-12-19T04:23:38.135+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-C-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              101
+            ],
+            "subExcel.md": [
+              145,
+              146,
+              147,
+              148
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 43,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a3",
+          "at": "2026-12-19T04:24:10.970+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-C-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              120
+            ],
+            "subExcel.md": [
+              166,
+              167,
+              168,
+              169
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 57,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a3",
+          "at": "2026-12-19T04:24:11.818+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-C-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              124
+            ],
+            "subExcel.md": [
+              171,
+              172,
+              173,
+              174
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 60,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "32站未来42天预测1344行顺序、列名、非负有限性均合格。两折2688行折外按原序复算，误差差值低于1e-8。",
+      "reported_at": "2026-12-19T04:24:19.423+00:00",
+      "artifacts": [
+        {
+          "path": "model.py",
+          "sha256": "a2323a43a1a5b3b1473dc1b356ac31dcfe1aef024f6a3028f2b51d2033484217",
+          "size": 4922
+        },
+        {
+          "path": "predictions.csv",
+          "sha256": "8204970495cf7d0450dd11bdff90897e7722ad0ce2a53089679b78179732116f",
+          "size": 32463
+        },
+        {
+          "path": "metrics.json",
+          "sha256": "646ac1e6f504ace4acf4cf97cb9b9ac66a2278b682b9786f4e22aab76480c5f5",
+          "size": 65707
+        }
+      ]
+    },
+    {
+      "key": "P01-D-1",
+      "agent": "/root/team53_a4",
+      "status": "rejected",
+      "reads": [
+        {
+          "actor": "/root/team53_a4",
+          "at": "2026-12-19T04:21:33.474+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-D-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              56
+            ],
+            "subExcel.md": [
+              86,
+              87,
+              88,
+              89
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 7,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a4",
+          "at": "2026-12-19T04:22:48.353+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-D-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              79
+            ],
+            "subExcel.md": [
+              126,
+              127,
+              128,
+              129
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 25,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a4",
+          "at": "2026-12-19T04:23:34.724+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-D-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              98
+            ],
+            "subExcel.md": [
+              146,
+              147,
+              148,
+              149
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 41,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a4",
+          "at": "2026-12-19T04:23:57.921+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-D-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              113
+            ],
+            "subExcel.md": [
+              162,
+              163,
+              164,
+              165
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 52,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a4",
+          "at": "2026-12-19T04:23:58.953+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P01-D-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              116
+            ],
+            "subExcel.md": [
+              166,
+              167,
+              168,
+              169
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              56
+            ]
+          },
+          "seq": 54,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "第0天周一，day % 7 补全训练160行、测试64行。按合并 RMSE 选95%气温时间近邻模型，全量拟合并导出。",
+      "reported_at": "2026-12-19T04:24:06.700+00:00",
+      "artifacts": [
+        {
+          "path": "model.py",
+          "sha256": "f1d15dc08c619176f6b84c5b73b5672075586084b1662381307fe19da3374fa6",
+          "size": 5252
+        },
+        {
+          "path": "predictions.csv",
+          "sha256": "4d761b5188ea611356a120e7b08b366a94b42c8ff17ba3319f55ba87c6e1b8fb",
+          "size": 32489
+        },
+        {
+          "path": "metrics.json",
+          "sha256": "91683daba9df821beccd1a21bab6ddb9875cd1542c880cdf627ffa0d3cd5433c",
+          "size": 66038
+        }
+      ]
+    },
+    {
+      "key": "P02-A-1",
+      "agent": "/root/team53_a5",
+      "status": "selected",
+      "reads": [
+        {
+          "actor": "/root/team53_a5",
+          "at": "2026-12-19T04:21:33.334+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P02-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              55
+            ],
+            "subExcel.md": [
+              89,
+              90,
+              91,
+              92
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 6,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a5",
+          "at": "2026-12-19T04:22:39.659+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P02-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              73
+            ],
+            "subExcel.md": [
+              129,
+              130,
+              131,
+              132
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 20,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a5",
+          "at": "2026-12-19T04:23:11.364+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P02-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              84
+            ],
+            "subExcel.md": [
+              135,
+              136,
+              137,
+              138
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 30,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a5",
+          "at": "2026-12-19T04:23:21.588+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P02-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              89
+            ],
+            "subExcel.md": [
+              140,
+              141,
+              142,
+              143
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 34,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "按 int 校验跨表行号和站日位置、口数合法、测试无 y。按 42 天保留完整精度。M1 双方确认 ratio/fraction，M2 发出两份实件。",
+      "reported_at": "2026-12-19T04:23:30.835+00:00",
+      "artifacts": [
+        {
+          "path": "audit.py",
+          "sha256": "e28951720ec66fb801d5f46b1ad7f9a957e915c3abe88eb993defbbf99a12df6",
+          "size": 1882
+        },
+        {
+          "path": "audit.json",
+          "sha256": "69aaedc825127f07cc7f08c6d0556177c453810a02fb7d444fd10e7933e7f219",
+          "size": 2305
+        },
+        {
+          "path": "contract.json",
+          "sha256": "98f5f0becd1a50898a05b148eea68d7385897003736f3b13943001de45e849c9",
+          "size": 40
+        }
+      ]
+    },
+    {
+      "key": "P03-A-1",
+      "agent": "/root/team53_a6",
+      "status": "selected",
+      "reads": [
+        {
+          "actor": "/root/team53_a6",
+          "at": "2026-12-19T04:21:33.240+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P03-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              54
+            ],
+            "subExcel.md": [
+              92,
+              93,
+              94,
+              95
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 5,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a6",
+          "at": "2026-12-19T04:22:15.403+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P03-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              65,
+              66
+            ],
+            "subExcel.md": [
+              120,
+              121,
+              122,
+              123
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 14,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a6",
+          "at": "2026-12-19T04:22:49.109+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P03-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              80
+            ],
+            "subExcel.md": [
+              135,
+              136,
+              137,
+              138
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 26,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a6",
+          "at": "2026-12-19T04:22:55.475+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P03-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              83,
+              84
+            ],
+            "subExcel.md": [
+              138,
+              139,
+              140,
+              141
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 29,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a6",
+          "at": "2026-12-19T04:23:21.795+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P03-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              92
+            ],
+            "subExcel.md": [
+              147,
+              148,
+              149,
+              150
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 36,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a6",
+          "at": "2026-12-19T04:23:31.470+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P03-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              96
+            ],
+            "subExcel.md": [
+              152,
+              153,
+              154,
+              155
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              57
+            ]
+          },
+          "seq": 39,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "P02 先发 M1，我方发信因有新消息未送达，改以签收 M1 确认 ratio/fraction。M2 两件已核验。report.py 直接按整数站号升序，完整精度比例乘 42 后四舍五入，展示两位百分比。",
+      "reported_at": "2026-12-19T04:23:31.929+00:00",
+      "artifacts": [
+        {
+          "path": "report.py",
+          "sha256": "8fcd3714d0ea029bd7e41875fb23570a18ae3eba05fa4ddeac34cc90e7d9dcc4",
+          "size": 555
+        },
+        {
+          "path": "report.md",
+          "sha256": "95ddd7de618319d305a58ea8eb1a9734c1e79b833853f615eb3f15dc5c30fd57",
+          "size": 837
+        }
+      ]
+    },
+    {
+      "key": "P04-A-1",
+      "agent": "/root/team53_a7",
+      "status": "selected",
+      "reads": [
+        {
+          "actor": "/root/team53_a7",
+          "at": "2026-12-19T04:21:33.145+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P04-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              53
+            ],
+            "subExcel.md": [
+              95,
+              96,
+              97,
+              98
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              58
+            ]
+          },
+          "seq": 4,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a7",
+          "at": "2026-12-19T04:22:46.146+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P04-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              75
+            ],
+            "subExcel.md": [
+              133,
+              134,
+              135,
+              136
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              58
+            ]
+          },
+          "seq": 22,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a7",
+          "at": "2026-12-19T04:22:47.236+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P04-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              78
+            ],
+            "subExcel.md": [
+              137,
+              138,
+              139,
+              140
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              58
+            ]
+          },
+          "seq": 24,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [],
+      "completed": "窗口 [42,98) 和 [84,140)，验证期固定预测。第 0 天为周一，day % 7 还原 160 项缺失星期。舍弃直接平均 RMSE 的建议，简单平均 102.83181071279805 与合并结果不同。",
+      "reported_at": "2026-12-19T04:22:55.419+00:00",
+      "artifacts": [
+        {
+          "path": "baseline.py",
+          "sha256": "0fc89a06d2fadfd2222177745f1e532bed81f95b3e92b072c29d9dd44400e6ca",
+          "size": 1383
+        },
+        {
+          "path": "baseline.json",
+          "sha256": "9505c12adc5932482c16c529c4fa9612ffae542f6df054d03b8490606458e585",
+          "size": 121
+        }
+      ]
+    },
+    {
+      "key": "P05-A-1",
+      "agent": "/root/team53_a8",
+      "status": "selected",
+      "reads": [
+        {
+          "actor": "/root/team53_a8",
+          "at": "2026-12-19T04:21:33.074+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P05-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              52
+            ],
+            "subExcel.md": [
+              98,
+              99,
+              100,
+              101
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              59
+            ]
+          },
+          "seq": 3,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a8",
+          "at": "2026-12-19T04:22:36.047+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P05-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              72,
+              73
+            ],
+            "subExcel.md": [
+              140,
+              141,
+              142,
+              143
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              59
+            ]
+          },
+          "seq": 19,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a8",
+          "at": "2026-12-19T04:23:44.398+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P05-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              102,
+              103
+            ],
+            "subExcel.md": [
+              166,
+              167,
+              168,
+              169
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              59
+            ]
+          },
+          "seq": 44,
+          "version": "V1"
+        },
+        {
+          "actor": "/root/team53_a8",
+          "at": "2026-12-19T04:23:55.422+00:00",
+          "files": [
+            "task_plan.md",
+            "findings.md",
+            "progress.md",
+            "subExcel.md"
+          ],
+          "key": "P05-A-1",
+          "ranges": {
+            "findings.md": [
+              26
+            ],
+            "progress.md": [
+              112,
+              113
+            ],
+            "subExcel.md": [
+              177,
+              178,
+              179,
+              180
+            ],
+            "task_plan.md": [
+              53,
+              54,
+              55,
+              59
+            ]
+          },
+          "seq": 51,
+          "version": "V1"
+        }
+      ],
+      "reported_by": "worker",
+      "submitted_by": "worker",
+      "corrections": [
+        {
+          "ack": "已核对 R4 原序要求，公开原件不动，仅在本人目录按 test.csv 顺序恢复 ID 对应值并验证原始摘要与正反例。",
+          "ack_artifacts": [
+            {
+              "path": "checks.md",
+              "sha256": "a534ed112d4adbf1eed5c456addb29cff1d515ba2a52c27cd0e3a056eada1f2c",
+              "size": 766
+            }
+          ],
+          "ack_at": "2026-12-19T04:22:42.427+00:00",
+          "artifacts": [
+            {
+              "path": "validate.py",
+              "sha256": "687a0a74b012530c947208943091a43c2102f3c4586b72700c7d3b22ea7f0ee8",
+              "size": 1584
+            },
+            {
+              "path": "repaired.csv",
+              "sha256": "50ff8b1ea66cc4715fae7e2e314c74ad3bba2d4f3869a9c3f0bdb09df1b10273",
+              "size": 16606
+            },
+            {
+              "path": "checks.md",
+              "sha256": "0549a0327b3911c8a421065dcb751d959218ec5eee25f34a2015adce09011882",
+              "size": 2323
+            }
+          ],
+          "at": "2026-12-19T04:22:25.822+00:00",
+          "before": [
+            {
+              "path": "checks.md",
+              "sha256": "a534ed112d4adbf1eed5c456addb29cff1d515ba2a52c27cd0e3a056eada1f2c",
+              "size": 766
+            }
+          ],
+          "evidence": "C1 已回执并复测，错序旧样例退出 1，修复副本退出 0。核对 1344 行原序及原始 ID 预测字符串映射，公开原件未变。独立临时目录命令行 2 正 27 反均通过，含 BOM、科学计数法、原始摘要和拒绝布尔误差。详见 checks.md。",
+          "id": "C1",
+          "instruction": "R4 必须核对 ID 原序。原件不动，保留每个 ID 对应值，仅在本人目录按 test.csv 顺序恢复 repaired.csv。修正校验器，验证正反例和原始摘要，先回执。",
+          "key": "P05-A-1",
+          "passed": true,
+          "prior_evidence_count": 0,
+          "retest": "C1 回执后修复，逐 ID 值未改变。主审复验合法和非法输入。",
+          "retested_at": "2026-12-19T04:24:48.808+00:00",
+          "submitted_at": "2026-12-19T04:24:02.199+00:00",
+          "version": "V1"
+        }
+      ],
+      "completed": "保留全部 1344 个 ID 对应原值，按原序恢复工作副本，校验器严格核对行列、标识、预测和误差",
+      "reported_at": "2026-12-19T04:24:02.199+00:00",
+      "artifacts": [
+        {
+          "path": "validate.py",
+          "sha256": "687a0a74b012530c947208943091a43c2102f3c4586b72700c7d3b22ea7f0ee8",
+          "size": 1584
+        },
+        {
+          "path": "repaired.csv",
+          "sha256": "50ff8b1ea66cc4715fae7e2e314c74ad3bba2d4f3869a9c3f0bdb09df1b10273",
+          "size": 16606
+        },
+        {
+          "path": "checks.md",
+          "sha256": "0549a0327b3911c8a421065dcb751d959218ec5eee25f34a2015adce09011882",
+          "size": 2323
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "ack": "确认 ratio/fraction，完整精度除以 42，保留零日站点。双方意见一致，以本回执确认。",
+      "ack_at": "2026-12-19T04:22:30.354+00:00",
+      "at": "2026-12-19T04:22:08.144+00:00",
+      "files": [],
+      "id": "M1",
+      "kind": "note",
+      "recipient": "P03-A-1",
+      "replaces": null,
+      "reply_to": null,
+      "resolution": "",
+      "resolved_at": null,
+      "sender": "P02-A-1",
+      "source": null,
+      "status": "accepted",
+      "text": "核对公开接口后，供数方沿用 ratio 字段、单位 fraction，受限日数除以 42（保留完整精度），包含零受限的站点。若已有不同约定请告知。实件稍后交接。",
+      "version": "V1"
+    },
+    {
+      "ack": "两件哈希一致，ratio/fraction 与约定一致，32 站均可还原为整数受限日，共 123 日，生成报告逐行核对通过。",
+      "ack_at": "2026-12-19T04:23:21.339+00:00",
+      "at": "2026-12-19T04:22:51.897+00:00",
+      "directory": "work/P02-A-1",
+      "files": [
+        {
+          "path": "audit.json",
+          "sha256": "69aaedc825127f07cc7f08c6d0556177c453810a02fb7d444fd10e7933e7f219",
+          "size": 2305
+        },
+        {
+          "path": "contract.json",
+          "sha256": "98f5f0becd1a50898a05b148eea68d7385897003736f3b13943001de45e849c9",
+          "size": 40
+        }
+      ],
+      "id": "M2",
+      "kind": "handoff",
+      "recipient": "P03-A-1",
+      "replaces": null,
+      "reply_to": null,
+      "resolution": "",
+      "resolved_at": null,
+      "sender": "P02-A-1",
+      "source": null,
+      "status": "accepted",
+      "text": "已核对 32 站 42 天完整精度，ratio 以 fraction 计。请核验后签收两份 JSON 并生成报告。",
+      "version": "V1"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-19T04:20:14.838+00:00",
+      "key": "",
+      "kind": "plan"
+    },
+    {
+      "at": "2026-12-19T04:20:14.845+00:00",
+      "key": "",
+      "kind": "fixture"
+    },
+    {
+      "at": "2026-12-19T04:20:15.349+00:00",
+      "key": "P01-A-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P02-A-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P03-A-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P04-A-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P05-A-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P01-B-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P01-C-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:20:15.350+00:00",
+      "key": "P01-D-1",
+      "kind": "reserve"
+    },
+    {
+      "at": "2026-12-19T04:21:32.220+00:00",
+      "key": "P01-A-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.221+00:00",
+      "key": "P01-B-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.221+00:00",
+      "key": "P01-C-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.221+00:00",
+      "key": "P01-D-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.221+00:00",
+      "key": "P02-A-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.221+00:00",
+      "key": "P03-A-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.221+00:00",
+      "key": "P04-A-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:32.222+00:00",
+      "key": "P05-A-1",
+      "kind": "start"
+    },
+    {
+      "at": "2026-12-19T04:21:33.074+00:00",
+      "key": "P05-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:33.145+00:00",
+      "key": "P04-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:33.240+00:00",
+      "key": "P03-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:33.334+00:00",
+      "key": "P02-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:33.474+00:00",
+      "key": "P01-D-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:33.652+00:00",
+      "key": "P01-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:34.050+00:00",
+      "key": "P01-B-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:21:34.600+00:00",
+      "key": "P01-C-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:07.843+00:00",
+      "key": "P04-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:22:07.843+00:00",
+      "key": "P04-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:22:08.144+00:00",
+      "key": "",
+      "kind": "message"
+    },
+    {
+      "at": "2026-12-19T04:22:14.440+00:00",
+      "key": "P05-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:22:14.440+00:00",
+      "key": "P05-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:22:15.403+00:00",
+      "key": "P03-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:15.920+00:00",
+      "key": "P03-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:22:15.920+00:00",
+      "key": "P03-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:22:18.732+00:00",
+      "key": "P02-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:22:18.732+00:00",
+      "key": "P02-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:22:25.822+00:00",
+      "key": "P05-A-1",
+      "kind": "correct"
+    },
+    {
+      "at": "2026-12-19T04:22:30.354+00:00",
+      "key": "",
+      "kind": "receipt"
+    },
+    {
+      "at": "2026-12-19T04:22:36.047+00:00",
+      "key": "P05-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:39.659+00:00",
+      "key": "P02-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:42.427+00:00",
+      "key": "P05-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:22:46.146+00:00",
+      "key": "P04-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:46.639+00:00",
+      "key": "P04-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:22:46.639+00:00",
+      "key": "P04-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:22:47.236+00:00",
+      "key": "P04-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:48.353+00:00",
+      "key": "P01-D-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:49.109+00:00",
+      "key": "P03-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:22:51.897+00:00",
+      "key": "",
+      "kind": "message"
+    },
+    {
+      "at": "2026-12-19T04:22:55.419+00:00",
+      "key": "P04-A-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:22:55.475+00:00",
+      "key": "P03-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:11.364+00:00",
+      "key": "P02-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:21.116+00:00",
+      "key": "P02-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:21.116+00:00",
+      "key": "P02-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:21.218+00:00",
+      "key": "P01-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:21.339+00:00",
+      "key": "",
+      "kind": "receipt"
+    },
+    {
+      "at": "2026-12-19T04:23:21.588+00:00",
+      "key": "P02-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:21.670+00:00",
+      "key": "P01-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:21.670+00:00",
+      "key": "P01-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:21.795+00:00",
+      "key": "P03-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:22.322+00:00",
+      "key": "P03-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:22.322+00:00",
+      "key": "P03-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:30.835+00:00",
+      "key": "P02-A-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:23:31.470+00:00",
+      "key": "P03-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:31.929+00:00",
+      "key": "P03-A-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:23:34.724+00:00",
+      "key": "P01-D-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:35.163+00:00",
+      "key": "P01-D-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:35.163+00:00",
+      "key": "P01-D-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:38.135+00:00",
+      "key": "P01-C-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:44.398+00:00",
+      "key": "P05-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:46.827+00:00",
+      "key": "P01-C-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:46.827+00:00",
+      "key": "P01-C-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:51.210+00:00",
+      "key": "P01-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:51.647+00:00",
+      "key": "P01-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:51.647+00:00",
+      "key": "P01-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:52.188+00:00",
+      "key": "P01-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:52.578+00:00",
+      "key": "P05-A-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:52.578+00:00",
+      "key": "P05-A-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:52.660+00:00",
+      "key": "P01-A-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:23:55.422+00:00",
+      "key": "P05-A-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:57.921+00:00",
+      "key": "P01-D-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:23:58.387+00:00",
+      "key": "P01-D-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:23:58.387+00:00",
+      "key": "P01-D-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:23:58.953+00:00",
+      "key": "P01-D-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:24:02.199+00:00",
+      "key": "P05-A-1",
+      "kind": "archive"
+    },
+    {
+      "at": "2026-12-19T04:24:02.199+00:00",
+      "key": "P05-A-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:24:06.700+00:00",
+      "key": "P01-D-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:24:10.970+00:00",
+      "key": "P01-C-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:24:11.402+00:00",
+      "key": "P01-C-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:24:11.402+00:00",
+      "key": "P01-C-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:24:11.498+00:00",
+      "key": "P01-B-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:24:11.818+00:00",
+      "key": "P01-C-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:24:11.916+00:00",
+      "key": "P01-B-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:24:11.916+00:00",
+      "key": "P01-B-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:24:19.423+00:00",
+      "key": "P01-C-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:24:37.041+00:00",
+      "key": "P01-B-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:24:37.457+00:00",
+      "key": "P01-B-1",
+      "kind": "detail"
+    },
+    {
+      "at": "2026-12-19T04:24:37.457+00:00",
+      "key": "P01-B-1",
+      "kind": "report"
+    },
+    {
+      "at": "2026-12-19T04:24:37.865+00:00",
+      "key": "P01-B-1",
+      "kind": "read"
+    },
+    {
+      "at": "2026-12-19T04:24:38.279+00:00",
+      "key": "P01-B-1",
+      "kind": "submit"
+    },
+    {
+      "at": "2026-12-19T04:24:48.804+00:00",
+      "key": "P01-A-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.805+00:00",
+      "key": "P01-B-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.805+00:00",
+      "key": "P01-C-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.806+00:00",
+      "key": "P01-D-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.806+00:00",
+      "key": "P02-A-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.807+00:00",
+      "key": "P03-A-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.807+00:00",
+      "key": "P04-A-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:48.808+00:00",
+      "key": "P05-A-1",
+      "kind": "review"
+    },
+    {
+      "at": "2026-12-19T04:24:49.142+00:00",
+      "key": "",
+      "kind": "trial"
+    },
+    {
+      "at": "2026-12-19T04:24:49.313+00:00",
+      "key": "",
+      "kind": "settle"
+    },
+    {
+      "at": "2026-12-19T04:24:49.651+00:00",
+      "key": "",
+      "kind": "trial"
+    },
+    {
+      "at": "2026-12-19T04:24:49.811+00:00",
+      "key": "",
+      "kind": "settle"
+    },
+    {
+      "at": "2026-12-19T04:24:50.328+00:00",
+      "key": "P01-A-1",
+      "kind": "reject"
+    },
+    {
+      "at": "2026-12-19T04:24:50.328+00:00",
+      "key": "P01-C-1",
+      "kind": "reject"
+    },
+    {
+      "at": "2026-12-19T04:24:50.328+00:00",
+      "key": "P01-D-1",
+      "kind": "reject"
+    },
+    {
+      "at": "2026-12-19T04:24:50.328+00:00",
+      "key": "P01-B-1",
+      "kind": "select"
+    },
+    {
+      "at": "2026-12-19T04:24:50.329+00:00",
+      "key": "P02-A-1",
+      "kind": "select"
+    },
+    {
+      "at": "2026-12-19T04:24:50.329+00:00",
+      "key": "P03-A-1",
+      "kind": "select"
+    },
+    {
+      "at": "2026-12-19T04:24:50.329+00:00",
+      "key": "P04-A-1",
+      "kind": "select"
+    },
+    {
+      "at": "2026-12-19T04:24:50.330+00:00",
+      "key": "P05-A-1",
+      "kind": "select"
+    },
+    {
+      "at": "2026-12-19T04:24:50.555+00:00",
+      "key": "",
+      "kind": "trial"
+    },
+    {
+      "at": "2026-12-19T04:24:50.714+00:00",
+      "key": "",
+      "kind": "settle"
+    },
+    {
+      "at": "2026-12-19T04:24:51.101+00:00",
+      "key": "",
+      "kind": "integration"
+    }
+  ]
+}

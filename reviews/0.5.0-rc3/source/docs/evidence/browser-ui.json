@@ -1,0 +1,52 @@
+{
+  "source": "fixture",
+  "browser": "159.0.8154.107",
+  "transitions": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T09:06:19.021+00:00",
+      "observed": "执行中"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T09:06:19.858+00:00",
+      "observed": "受阻",
+      "elapsed_ms": 828
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T09:06:20.669+00:00",
+      "observed": "修正中",
+      "elapsed_ms": 810
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T09:06:21.994+00:00",
+      "observed": "待复验",
+      "elapsed_ms": 1322
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-17T09:06:22.885+00:00",
+      "observed": "已通过",
+      "elapsed_ms": 819
+    }
+  ],
+  "page_loads": 1,
+  "polls": 14,
+  "errors": [],
+  "checks": [
+    "same row and focus",
+    "history and artifacts",
+    "stale with unchanged seq",
+    "filter and keyboard",
+    "dependency",
+    "responsive width 320-1366",
+    "literal untrusted markup",
+    "regression rejected",
+    "offline/reconnect",
+    "foreign run rejected",
+    "long goal and timeline",
+    "selection and delivery"
+  ]
+}

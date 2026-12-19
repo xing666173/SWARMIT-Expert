@@ -1,0 +1,127 @@
+{
+  "scope": "Temporary SQLite database, Markdown projections and isolated Python processes. No Codex host.",
+  "command": "python tests/test_store.py --evidence docs/evidence/store.json",
+  "os": "Windows",
+  "python": "3.13.11",
+  "sqlite": "3.51.0",
+  "started_utc": "2026-12-17T10:11:27.335+00:00",
+  "finished_utc": "2026-12-17T10:11:39.761+00:00",
+  "tests": [
+    "test_bad_checksum_does_not_replace_projections",
+    "test_clean_conflict_preserves_manual_bytes_and_recovers",
+    "test_concurrent_checked_processes",
+    "test_dirty_external_edit_is_backed_up_before_replay",
+    "test_exception_rolls_back_database_and_projection",
+    "test_exit_mid_projection_recovers_exact_committed_state",
+    "test_hardlinked_projection_and_database_refused",
+    "test_owner_and_run_name_are_unique",
+    "test_owner_transfer_restores_projection_and_retains_historical_stop",
+    "test_redirected_backup_directory_is_refused",
+    "test_repair_after_each_missing_record_and_all_four",
+    "test_utf8_pipes_markup_and_multiline_reports"
+  ],
+  "passed": 12,
+  "skipped": {},
+  "observed": {
+    "concurrent": {
+      "writers": 4,
+      "writes_per_writer": 8,
+      "readers": 2,
+      "checked_sequences": {
+        "r0": [
+          4,
+          4,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          26,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ],
+        "r1": [
+          3,
+          3,
+          3,
+          4,
+          24,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          27,
+          28,
+          33,
+          33
+        ]
+      },
+      "unique_reports": 32,
+      "final_seq": 33,
+      "projection_count": 4
+    },
+    "crash": {
+      "exit_code": 73,
+      "dirty": 1,
+      "replaced": [
+        "task_plan.md",
+        "findings.md"
+      ],
+      "total": 4
+    },
+    "orphan_backup": {
+      "input_sha256": "af2343b0fcca6e7c7f9e56d51131855f65a01bd369954d9b7f724ce80d4a61f0",
+      "matching_backups": 1
+    },
+    "recovery": {
+      "dirty": 0,
+      "seq": 2,
+      "sha256": {
+        "task_plan.md": "ed52e16c755deb1f812f4e88fd79bdb2242bdb1e8a97655653dae558ecb05fe1",
+        "findings.md": "dd5d4b8780558717a2786e98aec5766f0682b3f526eccb42af2defdfc43e4fb1",
+        "progress.md": "8811450e2ad0fb093f6079eb52f9baad0ef0c82d6d6c4532da3af16c5944c7ac",
+        "subExcel.md": "dc9bacbd1bc6ceffd5e25013bdfecd66831d219d6a95474535208859e200a1f5"
+      }
+    },
+    "hard_links_rejected": [
+      "task_plan.md",
+      "control.sqlite3"
+    ],
+    "takeover": {
+      "retained": [
+        "SubagentStop"
+      ],
+      "previous_owner_denied": true
+    },
+    "directory_redirect_rejected": "Windows junction",
+    "repairs": [
+      [
+        "task_plan.md"
+      ],
+      [
+        "findings.md"
+      ],
+      [
+        "progress.md"
+      ],
+      [
+        "subExcel.md"
+      ],
+      [
+        "task_plan.md",
+        "findings.md",
+        "progress.md",
+        "subExcel.md"
+      ]
+    ]
+  }
+}

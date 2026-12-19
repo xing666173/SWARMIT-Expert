@@ -1,0 +1,194 @@
+{
+  "scope": "Offline Chromium, CLI init and verify in disposable projects. Draft plans only. No model or trusted hooks.",
+  "command": "python -B tests/browser_diagram.py --out docs/evidence",
+  "at": "2026-12-17T10:11:38+00:00",
+  "chromium": "159.0.8154.107",
+  "checks": [
+    "four records",
+    "draft and fingerprint",
+    "task and route content",
+    "stage order",
+    "arrow endpoints and no intersections with nodes",
+    "separate cross-rank lanes",
+    "node label bounds",
+    "keyboard scrolling on wide graphs",
+    "no external requests"
+  ],
+  "screenshot": {
+    "file": "plan.png",
+    "fixture": "example",
+    "width": 1366,
+    "sha256": "c5bfc5e19af4dbda31e79c3ad2af110f243ce32d6594b76e46660f60f432df6b"
+  },
+  "samples": [
+    {
+      "fixture": "example",
+      "fingerprint": "163ff09217a17e2154c24fbba5725944ce93fd47d9d863ac97d4b7fab17c6380",
+      "tasks": 3,
+      "layers": [
+        [
+          "P01",
+          "P02"
+        ],
+        [
+          "P03"
+        ]
+      ],
+      "routes": 4,
+      "arrows": [
+        "P01->P03",
+        "P02->P03"
+      ],
+      "cross_rank_lanes": 0,
+      "widths": [
+        {
+          "width": 1366,
+          "min_svg_font_px": 16.1,
+          "route_columns": 2,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 1024,
+          "min_svg_font_px": 16.1,
+          "route_columns": 2,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 768,
+          "min_svg_font_px": 16.1,
+          "route_columns": 2,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 641,
+          "min_svg_font_px": 16.1,
+          "route_columns": 2,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 640,
+          "min_svg_font_px": 16.1,
+          "route_columns": 2,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 390,
+          "min_svg_font_px": 15.6,
+          "route_columns": 1,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 320,
+          "min_svg_font_px": 12.72,
+          "route_columns": 1,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        }
+      ],
+      "errors": [],
+      "external_requests": 0
+    },
+    {
+      "fixture": "complex",
+      "fingerprint": "341c5b8f660066f6df4b58009cd5135cd6fc1481e7c64228ffb6ecb4a15378ff",
+      "tasks": 9,
+      "layers": [
+        [
+          "P01",
+          "P02",
+          "P03",
+          "P04"
+        ],
+        [
+          "P05",
+          "P06"
+        ],
+        [
+          "P07",
+          "P08"
+        ],
+        [
+          "P09"
+        ]
+      ],
+      "routes": 12,
+      "arrows": [
+        "P01->P05",
+        "P01->P08",
+        "P02->P05",
+        "P02->P06",
+        "P02->P07",
+        "P02->P09",
+        "P03->P06",
+        "P04->P07",
+        "P04->P08",
+        "P05->P07",
+        "P06->P07",
+        "P06->P08",
+        "P06->P09",
+        "P07->P09",
+        "P08->P09"
+      ],
+      "cross_rank_lanes": 6,
+      "widths": [
+        {
+          "width": 1366,
+          "min_svg_font_px": 14,
+          "route_columns": 3,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 1024,
+          "min_svg_font_px": 14,
+          "route_columns": 3,
+          "graph_pan_px": 0,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 768,
+          "min_svg_font_px": 14,
+          "route_columns": 3,
+          "graph_pan_px": 212,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 641,
+          "min_svg_font_px": 14,
+          "route_columns": 2,
+          "graph_pan_px": 331,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 640,
+          "min_svg_font_px": 14,
+          "route_columns": 2,
+          "graph_pan_px": 312,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 390,
+          "min_svg_font_px": 14,
+          "route_columns": 1,
+          "graph_pan_px": 547,
+          "page_overflow_px": 0
+        },
+        {
+          "width": 320,
+          "min_svg_font_px": 14,
+          "route_columns": 1,
+          "graph_pan_px": 613,
+          "page_overflow_px": 0
+        }
+      ],
+      "errors": [],
+      "external_requests": 0
+    }
+  ]
+}

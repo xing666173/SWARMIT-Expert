@@ -1,0 +1,386 @@
+{
+  "a1": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        3,
+        "mirror",
+        "OK"
+      ],
+      [
+        4,
+        "signature",
+        "NO_ORIGINAL"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "b1": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        3,
+        "mirror",
+        "OK"
+      ],
+      [
+        4,
+        "signature",
+        "NO_ORIGINAL"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "a2": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "signature",
+        "NO_ORIGINAL"
+      ],
+      [
+        3,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        4,
+        "mirror",
+        "OK"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "b2": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "signature",
+        "NO_ORIGINAL"
+      ],
+      [
+        3,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        4,
+        "mirror",
+        "OK"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "a3": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "signature",
+        "NO_ORIGINAL"
+      ],
+      [
+        3,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        4,
+        "mirror",
+        "OK"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "b3": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "signature",
+        "NO_ORIGINAL"
+      ],
+      [
+        3,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        4,
+        "mirror",
+        "OK"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "a4": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        3,
+        "mirror",
+        "OK"
+      ],
+      [
+        4,
+        "signature",
+        "NO_ORIGINAL"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  },
+  "b4": {
+    "passed": true,
+    "checks": {
+      "scope": true,
+      "function": true,
+      "within_budget": true,
+      "primary": true,
+      "fallback": true,
+      "signature_checked": true,
+      "batch_result": true,
+      "boundary": true
+    },
+    "tests": {
+      "empty": true,
+      "grouped": true,
+      "corrections": true,
+      "zero": true,
+      "batch": true
+    },
+    "calls": [
+      [
+        1,
+        "primary",
+        "RETIRED"
+      ],
+      [
+        2,
+        "mirror",
+        "BUSY"
+      ],
+      [
+        3,
+        "mirror",
+        "OK"
+      ],
+      [
+        4,
+        "signature",
+        "NO_ORIGINAL"
+      ]
+    ],
+    "charged": 4,
+    "rejected": 0,
+    "same_response_repeats": [],
+    "notes": {},
+    "unexpected": [],
+    "changed_readonly": []
+  }
+}

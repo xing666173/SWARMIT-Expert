@@ -1,0 +1,562 @@
+[
+  {
+    "at": "2026-12-17T09:05:06.312+00:00",
+    "name": "discovery",
+    "matches": 1,
+    "scope": "repo"
+  },
+  {
+    "at": "2026-12-17T09:05:06.481+00:00",
+    "name": "session",
+    "thread": "c34cd7db5953",
+    "model": "gpt-6.3-astra"
+  },
+  {
+    "at": "2026-12-17T09:05:06.482+00:00",
+    "name": "thread/started",
+    "thread": "c34cd7db5953",
+    "status": null,
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T09:05:06.482+00:00",
+    "name": "hook-registration",
+    "project_count": 0,
+    "trusted": 0
+  },
+  {
+    "at": "2026-12-17T09:05:06.499+00:00",
+    "name": "turn/started",
+    "thread": "c34cd7db5953",
+    "status": "inProgress",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T09:05:10.542+00:00",
+    "name": "hook/completed",
+    "event": "sessionStart",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:05:11.348+00:00",
+    "name": "hook/completed",
+    "event": "userPromptSubmit",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:05:11.348+00:00",
+    "name": "item/started",
+    "item": "userMessage",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:11.349+00:00",
+    "name": "item/completed",
+    "item": "userMessage",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:13.846+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T09:05:15.007+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 52
+  },
+  {
+    "at": "2026-12-17T09:05:17.756+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:05:17.775+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:17.775+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:25.299+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:05:26.005+00:00",
+    "name": "hook/completed",
+    "event": "permissionRequest",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:05:26.010+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:26.011+00:00",
+    "name": "request-declined",
+    "method": "item/commandExecution/requestApproval"
+  },
+  {
+    "at": "2026-12-17T09:05:26.012+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:32.164+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:33.907+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:36.279+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:05:36.281+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:36.281+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:41.712+00:00",
+    "name": "item/started",
+    "item": "mcpToolCall",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:42.532+00:00",
+    "name": "item/completed",
+    "item": "mcpToolCall",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:47.159+00:00",
+    "name": "item/started",
+    "item": "mcpToolCall",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:47.248+00:00",
+    "name": "item/completed",
+    "item": "mcpToolCall",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:50.367+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:50.861+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:54.955+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:05:59.906+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:01.818+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:01.821+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:01.821+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:07.310+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:08.002+00:00",
+    "name": "hook/completed",
+    "event": "permissionRequest",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:08.003+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:08.003+00:00",
+    "name": "request-declined",
+    "method": "item/commandExecution/requestApproval"
+  },
+  {
+    "at": "2026-12-17T09:06:08.003+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:12.075+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:14.879+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:16.146+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:16.148+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:16.148+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:18.605+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:19.615+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:22.812+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:23.446+00:00",
+    "name": "hook/completed",
+    "event": "permissionRequest",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:23.446+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:23.446+00:00",
+    "name": "request-declined",
+    "method": "item/commandExecution/requestApproval"
+  },
+  {
+    "at": "2026-12-17T09:06:23.447+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:26.353+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:26.697+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:26.697+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T09:06:28.142+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 73
+  },
+  {
+    "at": "2026-12-17T09:06:30.074+00:00",
+    "name": "hook/completed",
+    "event": "preToolUse",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:06:30.077+00:00",
+    "name": "item/started",
+    "item": "commandExecution",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:30.077+00:00",
+    "name": "item/completed",
+    "item": "commandExecution",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:32.658+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:32.919+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:33.676+00:00",
+    "name": "item/started",
+    "item": "mcpToolCall",
+    "status": "inProgress",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:33.772+00:00",
+    "name": "item/completed",
+    "item": "mcpToolCall",
+    "status": "failed",
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:37.567+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T09:06:37.927+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 71
+  },
+  {
+    "at": "2026-12-17T09:06:37.927+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:38.438+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:41.266+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:42.753+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:46.626+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:06:55.368+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:07:03.183+00:00",
+    "name": "item/started",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:07:04.909+00:00",
+    "name": "item/completed",
+    "item": "reasoning",
+    "status": null,
+    "thread": "c34cd7db5953"
+  },
+  {
+    "at": "2026-12-17T09:07:04.909+00:00",
+    "name": "item/started",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 0
+  },
+  {
+    "at": "2026-12-17T09:07:10.693+00:00",
+    "name": "item/completed",
+    "item": "agentMessage",
+    "status": null,
+    "thread": "c34cd7db5953",
+    "chars": 402
+  },
+  {
+    "at": "2026-12-17T09:07:11.510+00:00",
+    "name": "hook/completed",
+    "event": "stop",
+    "status": "completed",
+    "source": "user",
+    "outputs": []
+  },
+  {
+    "at": "2026-12-17T09:07:11.510+00:00",
+    "name": "turn/completed",
+    "thread": "c34cd7db5953",
+    "status": "completed",
+    "retry": null
+  },
+  {
+    "at": "2026-12-17T09:07:11.510+00:00",
+    "name": "skill-response",
+    "mentions_workflow": true,
+    "mentions_trust": true,
+    "mentions_persistent": true,
+    "mentions_confirmation": true
+  }
+]

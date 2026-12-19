@@ -1,0 +1,178 @@
+{
+  "team53_a1": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 2,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_a2": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 2,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_a3": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 3,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_a4": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 3,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_a5": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 5,
+    "submit_calls": 1,
+    "contacts": 1,
+    "other_trial": 0
+  },
+  "team53_a6": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 5,
+    "submit_calls": 1,
+    "contacts": 1,
+    "other_trial": 0
+  },
+  "team53_a7": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 2,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_a8": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 1,
+    "raw_intents": 0,
+    "delta_reads": 4,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_b1": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 3,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_b2": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 3,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_b3": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 2,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_b4": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 4,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_b5": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 6,
+    "submit_calls": 1,
+    "contacts": 1,
+    "other_trial": 0
+  },
+  "team53_b6": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 5,
+    "submit_calls": 1,
+    "contacts": 1,
+    "other_trial": 0
+  },
+  "team53_b7": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 0,
+    "raw_intents": 0,
+    "delta_reads": 2,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  },
+  "team53_b8": {
+    "returned_all_four": 1,
+    "guidance": 1,
+    "questions": 0,
+    "send": 1,
+    "raw_intents": 0,
+    "delta_reads": 4,
+    "submit_calls": 1,
+    "contacts": 0,
+    "other_trial": 0
+  }
+}

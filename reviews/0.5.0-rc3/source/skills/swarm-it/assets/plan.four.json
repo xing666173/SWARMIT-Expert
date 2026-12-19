@@ -1,0 +1,67 @@
+{
+  "version": "V1",
+  "goal": "交付一个用 Python 标准库计算时间差中位数的函数，以及可复跑的测试。",
+  "planner": "四名不同原生子代理独立求解，主代理按相同标准复验并择优。额外路线按需安排。",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "在 latency.py 中实现 median_ms(values)。",
+      "acceptance": "输入为整数列表，每项不超过 10 亿。保留重复值，偶数个值取中间两项均值，不修改输入。空列表或含负值时抛出 ValueError。"
+    },
+    {
+      "id": "R2",
+      "text": "提供 test_latency.py。",
+      "acceptance": "运行 python -m unittest test_latency。核对 [0] 得 0、[10,30,10] 得 10、[2,8,2,5] 得 3.5，原列表不变。另验 [] 和 [0,-1] 均报指定错误。"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P01",
+      "title": "实现并验证中位数函数",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends": [],
+      "acceptance": "各案在独立目录交付同名文件，互不查看。主代理以相同用例复跑，另以排序结果为基准抽查乱序、重复和边界输入。",
+      "variants": [
+        {
+          "id": "A",
+          "tool": "Python · statistics.median",
+          "reason": "直接使用标准库定义。",
+          "checks": [
+            "实现函数",
+            "复跑测试"
+          ]
+        },
+        {
+          "id": "B",
+          "tool": "Python · sorted",
+          "reason": "在有序副本中直接取两个中心位置。",
+          "checks": [
+            "实现函数",
+            "复跑测试"
+          ]
+        },
+        {
+          "id": "C",
+          "tool": "Python · bisect.insort",
+          "reason": "逐项插入有序副本，保留重复值。",
+          "checks": [
+            "实现函数",
+            "复跑测试"
+          ]
+        },
+        {
+          "id": "D",
+          "tool": "Python · collections.Counter",
+          "reason": "按不同值的累计频数定位中心。",
+          "checks": [
+            "实现函数",
+            "复跑测试"
+          ]
+        }
+      ]
+    }
+  ]
+}

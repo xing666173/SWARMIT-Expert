@@ -1,0 +1,90 @@
+[
+  {
+    "key": "P01-A-1",
+    "ok": true,
+    "rows": 1344,
+    "sha256": "497450944a168a8ffd6f7ddfbec07af004420274567b28e954f9d8a8f019548c",
+    "oof_rows": 2688,
+    "fold_rmse": [
+      63.712823482064124,
+      44.73312582762246
+    ],
+    "rmse": 55.04714534999325
+  },
+  {
+    "key": "P01-B-1",
+    "ok": true,
+    "rows": 1344,
+    "sha256": "635286a2cb2bccf6ddba8f0780ab53a1b0754afd9052ba6dcfddbdc2bdbfa82a",
+    "oof_rows": 2688,
+    "fold_rmse": [
+      56.21172895581979,
+      45.74333164632331
+    ],
+    "rmse": 51.24554059773432
+  },
+  {
+    "key": "P01-C-1",
+    "ok": true,
+    "rows": 1344,
+    "sha256": "8146a0307b7f49d2feb034fc9e0224328e27035114f19b97f116a0089b65636e",
+    "oof_rows": 2688,
+    "fold_rmse": [
+      53.33319442656381,
+      44.16817457980654
+    ],
+    "rmse": 48.96558624919099
+  },
+  {
+    "key": "P01-D-1",
+    "ok": true,
+    "rows": 1344,
+    "sha256": "0a21a5435a5d3749b6e3f6630b8f057c11d198d4885065ee3122a1c22ae13b3f",
+    "oof_rows": 2688,
+    "fold_rmse": [
+      55.236280042868934,
+      46.805390459477735
+    ],
+    "rmse": 51.19468336184144
+  },
+  {
+    "key": "P02-A-1",
+    "ok": true,
+    "sites": 32,
+    "restricted_days": 123,
+    "unit": "fraction",
+    "negative_cases": 5,
+    "audit_sha256": "69aaedc825127f07cc7f08c6d0556177c453810a02fb7d444fd10e7933e7f219"
+  },
+  {
+    "key": "P03-A-1",
+    "ok": true,
+    "sites": 32,
+    "restricted_days": 123,
+    "unit": "fraction",
+    "negative_cases": 5,
+    "audit_sha256": "69aaedc825127f07cc7f08c6d0556177c453810a02fb7d444fd10e7933e7f219",
+    "paired_with": "P02-A-1",
+    "reports": 2
+  },
+  {
+    "key": "P04-A-1",
+    "ok": true,
+    "fold_rmse": [
+      108.63319200996939,
+      97.03042941562671
+    ],
+    "rmse": 102.99532668732061,
+    "rows": 2688,
+    "scaled_input": true,
+    "settlement": "未核实"
+  },
+  {
+    "key": "P05-A-1",
+    "ok": true,
+    "rows": 1344,
+    "sha256": "50ff8b1ea66cc4715fae7e2e314c74ad3bba2d4f3869a9c3f0bdb09df1b10273",
+    "positive_cases": 2,
+    "negative_cases": 15
+  }
+]

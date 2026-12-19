@@ -1,0 +1,1274 @@
+[
+  {
+    "at": "2026-12-19T04:24:58.068+00:00",
+    "seq": 2,
+    "changes": [
+      [
+        "P01-A-1",
+        "reserved",
+        0
+      ],
+      [
+        "P01-B-1",
+        "reserved",
+        0
+      ],
+      [
+        "P01-C-1",
+        "reserved",
+        0
+      ],
+      [
+        "P01-D-1",
+        "reserved",
+        0
+      ],
+      [
+        "P02-A-1",
+        "reserved",
+        0
+      ],
+      [
+        "P03-A-1",
+        "reserved",
+        0
+      ],
+      [
+        "P04-A-1",
+        "reserved",
+        0
+      ],
+      [
+        "P05-A-1",
+        "reserved",
+        0
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-A-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P01-B-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P01-C-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P01-D-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      },
+      {
+        "key": "P05-A-1",
+        "action": "核实未登记启动，确认原生状态后登记或记录 stop"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:25:57.822+00:00",
+    "seq": 3,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        0
+      ],
+      [
+        "P01-B-1",
+        "running",
+        0
+      ],
+      [
+        "P01-C-1",
+        "running",
+        0
+      ],
+      [
+        "P01-D-1",
+        "running",
+        0
+      ],
+      [
+        "P02-A-1",
+        "running",
+        0
+      ],
+      [
+        "P03-A-1",
+        "running",
+        0
+      ],
+      [
+        "P04-A-1",
+        "running",
+        0
+      ],
+      [
+        "P05-A-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:25:58.067+00:00",
+    "seq": 5,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        0
+      ],
+      [
+        "P05-A-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:25:58.298+00:00",
+    "seq": 7,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        0
+      ],
+      [
+        "P04-A-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:25:58.628+00:00",
+    "seq": 9,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        0
+      ],
+      [
+        "P01-D-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:25:58.911+00:00",
+    "seq": 11,
+    "changes": [
+      [
+        "P01-B-1",
+        "running",
+        0
+      ],
+      [
+        "P01-C-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:24.713+00:00",
+    "seq": 12,
+    "changes": [],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:30.452+00:00",
+    "seq": 13,
+    "changes": [
+      [
+        "P05-A-1",
+        "blocked",
+        1
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P05-A-1",
+        "action": "处理阻塞",
+        "detail": "legacy.csv 的第202、203行与 test.csv 顺序相反，旧版却返回0"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:30.715+00:00",
+    "seq": 15,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        0
+      ],
+      [
+        "P04-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:36.014+00:00",
+    "seq": 16,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P05-A-1",
+        "action": "处理阻塞",
+        "detail": "legacy.csv 的第202、203行与 test.csv 顺序相反，旧版却返回0"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:39.107+00:00",
+    "seq": 17,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:44.843+00:00",
+    "seq": 18,
+    "changes": [
+      [
+        "P05-A-1",
+        "correcting",
+        1
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P05-A-1",
+        "action": "处理阻塞",
+        "detail": "legacy.csv 的第202、203行与 test.csv 顺序相反，旧版却返回0"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:46.174+00:00",
+    "seq": 19,
+    "changes": [],
+    "checks": [
+      {
+        "key": "P05-A-1",
+        "action": "处理阻塞",
+        "detail": "legacy.csv 的第202、203行与 test.csv 顺序相反，旧版却返回0"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:46.622+00:00",
+    "seq": 20,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:47.070+00:00",
+    "seq": 21,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:26:53.030+00:00",
+    "seq": 22,
+    "changes": [
+      [
+        "P05-A-1",
+        "correcting",
+        1
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P05-A-1",
+        "action": "处理阻塞",
+        "detail": "legacy.csv 的第202、203行与 test.csv 顺序相反，旧版却返回0"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:00.310+00:00",
+    "seq": 23,
+    "changes": [
+      [
+        "P05-A-1",
+        "correcting",
+        1
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:02.744+00:00",
+    "seq": 24,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:12.451+00:00",
+    "seq": 25,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:12.899+00:00",
+    "seq": 26,
+    "changes": [],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:13.348+00:00",
+    "seq": 27,
+    "changes": [
+      [
+        "P04-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:13.807+00:00",
+    "seq": 28,
+    "changes": [
+      [
+        "P04-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:14.298+00:00",
+    "seq": 29,
+    "changes": [
+      [
+        "P04-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:18.717+00:00",
+    "seq": 30,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:22.252+00:00",
+    "seq": 31,
+    "changes": [
+      [
+        "P04-A-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:32.398+00:00",
+    "seq": 32,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:36.155+00:00",
+    "seq": 33,
+    "changes": [],
+    "checks": [
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:36.605+00:00",
+    "seq": 34,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:37.055+00:00",
+    "seq": 35,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:41.030+00:00",
+    "seq": 36,
+    "changes": [
+      [
+        "P01-D-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:43.904+00:00",
+    "seq": 37,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:44.132+00:00",
+    "seq": 38,
+    "changes": [
+      [
+        "P03-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:44.361+00:00",
+    "seq": 39,
+    "changes": [
+      [
+        "P02-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:44.810+00:00",
+    "seq": 40,
+    "changes": [
+      [
+        "P02-A-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:47.464+00:00",
+    "seq": 41,
+    "changes": [
+      [
+        "P01-C-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:47.915+00:00",
+    "seq": 42,
+    "changes": [
+      [
+        "P01-C-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:48.144+00:00",
+    "seq": 43,
+    "changes": [
+      [
+        "P01-D-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:50.799+00:00",
+    "seq": 44,
+    "changes": [
+      [
+        "P03-A-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:27:57.863+00:00",
+    "seq": 45,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:04.926+00:00",
+    "seq": 46,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:07.801+00:00",
+    "seq": 47,
+    "changes": [
+      [
+        "P01-D-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:11.778+00:00",
+    "seq": 48,
+    "changes": [
+      [
+        "P01-C-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:12.228+00:00",
+    "seq": 49,
+    "changes": [
+      [
+        "P01-C-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:12.498+00:00",
+    "seq": 50,
+    "changes": [
+      [
+        "P01-C-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:12.949+00:00",
+    "seq": 51,
+    "changes": [
+      [
+        "P01-C-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-C-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:16.486+00:00",
+    "seq": 52,
+    "changes": [
+      [
+        "P01-D-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:17.820+00:00",
+    "seq": 53,
+    "changes": [
+      [
+        "P01-B-1",
+        "running",
+        0
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:21.358+00:00",
+    "seq": 54,
+    "changes": [
+      [
+        "P01-D-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:25.339+00:00",
+    "seq": 55,
+    "changes": [
+      [
+        "P01-B-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:26.262+00:00",
+    "seq": 57,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        1
+      ],
+      [
+        "P05-A-1",
+        "correcting",
+        1
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-C-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P05-A-1",
+        "action": "产物缺失或指纹变化，人工核验并修正"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:26.716+00:00",
+    "seq": 58,
+    "changes": [
+      [
+        "P05-A-1",
+        "correcting",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:28.931+00:00",
+    "seq": 59,
+    "changes": [
+      [
+        "P01-D-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-C-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-D-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P05-A-1",
+        "action": "产物缺失或指纹变化，人工核验并修正"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:34.896+00:00",
+    "seq": 60,
+    "changes": [
+      [
+        "P05-A-1",
+        "correcting",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:35.348+00:00",
+    "seq": 62,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        2
+      ],
+      [
+        "P05-A-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-C-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-D-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P05-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:35.801+00:00",
+    "seq": 63,
+    "changes": [
+      [
+        "P01-A-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:41.546+00:00",
+    "seq": 64,
+    "changes": [
+      [
+        "P01-A-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-C-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-D-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P05-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:45.765+00:00",
+    "seq": 65,
+    "changes": [
+      [
+        "P01-B-1",
+        "running",
+        1
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:53.055+00:00",
+    "seq": 66,
+    "changes": [
+      [
+        "P01-B-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:28:53.507+00:00",
+    "seq": 67,
+    "changes": [
+      [
+        "P01-B-1",
+        "running",
+        2
+      ]
+    ],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:01.236+00:00",
+    "seq": 68,
+    "changes": [
+      [
+        "P01-B-1",
+        "submitted",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "key": "P01-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-B-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-C-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P01-D-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P02-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P03-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P04-A-1",
+        "action": "独立复验"
+      },
+      {
+        "key": "P05-A-1",
+        "action": "独立复验"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:51.298+00:00",
+    "seq": 69,
+    "changes": [
+      [
+        "P01-A-1",
+        "passed",
+        2
+      ],
+      [
+        "P01-B-1",
+        "passed",
+        2
+      ],
+      [
+        "P01-C-1",
+        "passed",
+        2
+      ],
+      [
+        "P01-D-1",
+        "passed",
+        2
+      ],
+      [
+        "P02-A-1",
+        "passed",
+        2
+      ],
+      [
+        "P03-A-1",
+        "passed",
+        2
+      ],
+      [
+        "P04-A-1",
+        "passed",
+        2
+      ],
+      [
+        "P05-A-1",
+        "passed",
+        2
+      ]
+    ],
+    "checks": [
+      {
+        "task": "P01",
+        "action": "按统一标准选择或整合"
+      },
+      {
+        "task": "P02",
+        "action": "按统一标准选择或整合"
+      },
+      {
+        "task": "P03",
+        "action": "按统一标准选择或整合"
+      },
+      {
+        "task": "P04",
+        "action": "按统一标准选择或整合"
+      },
+      {
+        "task": "P05",
+        "action": "按统一标准选择或整合"
+      }
+    ],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:51.531+00:00",
+    "seq": 70,
+    "changes": [],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:51.765+00:00",
+    "seq": 71,
+    "changes": [],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:52.039+00:00",
+    "seq": 72,
+    "changes": [],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:52.272+00:00",
+    "seq": 73,
+    "changes": [],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:52.725+00:00",
+    "seq": 74,
+    "changes": [
+      [
+        "P01-A-1",
+        "rejected",
+        2
+      ],
+      [
+        "P01-B-1",
+        "rejected",
+        2
+      ],
+      [
+        "P01-C-1",
+        "selected",
+        2
+      ],
+      [
+        "P01-D-1",
+        "rejected",
+        2
+      ],
+      [
+        "P02-A-1",
+        "selected",
+        2
+      ],
+      [
+        "P03-A-1",
+        "selected",
+        2
+      ],
+      [
+        "P04-A-1",
+        "selected",
+        2
+      ],
+      [
+        "P05-A-1",
+        "selected",
+        2
+      ]
+    ],
+    "checks": [],
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:52.957+00:00",
+    "seq": 75,
+    "changes": [],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:53.188+00:00",
+    "seq": 76,
+    "changes": [],
+    "checks": null,
+    "phase": "active"
+  },
+  {
+    "at": "2026-12-19T04:29:53.642+00:00",
+    "seq": 77,
+    "changes": [],
+    "checks": [],
+    "phase": "integrating"
+  }
+]
