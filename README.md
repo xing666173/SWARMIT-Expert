@@ -322,7 +322,7 @@ The left side shows isolated candidates for the same task. The right side shows 
 
 ![Lead and worker feedback, independent candidates and peer handoffs](docs/assets/architecture/en/04-collaboration.png)
 
-Release candidate `0.5.0-rc3` · [Download](reviews/0.5.0-rc3/SWARM_IT-0.5.0-rc3.zip?raw=1) · [Guide](reviews/0.5.0-rc3/source/GUIDE.md) · [Early dashboard replay · #18](docs/assets/energy/en/native-collaboration.png) · [Test report](reviews/0.5.0-rc3/REPORT.md)
+Release candidate `0.5.0-rc3` · [Download](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip) · [Guide](reviews/0.5.0-rc3/source/GUIDE.md) · [Early dashboard replay · #18](docs/assets/energy/en/native-collaboration.png) · [Test report](reviews/0.5.0-rc3/REPORT.md)
 
 Each subagent needs its own context, and coordination takes time. Actual runtime and token consumption depend on the task. For a quick question or a small edit, a single agent is usually simpler.
 
@@ -348,7 +348,7 @@ This guide covers **0.5.0-rc3**. Run the commands below from the extracted packa
 
 The commands below assume Windows, PowerShell 7 and Python 3.11 or later. The scripts use only the Python standard library. You’ll need to be able to sign in to the Codex desktop app and use the `codex` CLI and a browser on the same machine.
 
-Download the [release candidate](reviews/0.5.0-rc3/SWARM_IT-0.5.0-rc3.zip?raw=1), verify the [SHA-256 checksum](reviews/0.5.0-rc3/SWARM_IT-0.5.0-rc3.zip.sha256) and extract the archive. Open PowerShell in the directory containing `install.py` and `install_user.py`. Choose one installation scope.
+Download the [release candidate](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip), verify the [SHA-256 checksum](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip.sha256) and extract the archive. Open PowerShell in the directory containing `install.py` and `install_user.py`. Choose one installation scope.
 
 | Where you’ll use the skill | Installation | Run records |
 | --- | --- | --- |
@@ -416,3 +416,10 @@ We’re also grateful to the following authors and projects for sharing their me
 These [design references](reviews/0.5.0-rc3/source/docs/research/ecosystem.md) require no separate installation.
 
 The film opens with a short clip of xQc saying “Swarm it!” from [ClipKaboom](https://clipkaboom.com/c/xqc-swarm-it).
+
+## Downloads by platform
+
+| Platform | Version | Setup | Download | Checksum |
+| --- | --- | --- | --- | --- |
+| **Codex** | `0.5.0-rc3` | [Install](README.md#install-in-codex) | [Download ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip.sha256) |
+| **DeepSeek Harness (DSH)** | Preview | [Install](dsh/README.md) | [Download ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip.sha256) |

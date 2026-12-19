@@ -322,7 +322,7 @@ sequenceDiagram
 
 ![主代理与子代理的双向反馈、独立竞争和同伴交接](docs/assets/architecture/zh-CN/04-collaboration.png)
 
-候选版 `0.5.0-rc3` · [安装包](reviews/0.5.0-rc3/SWARM_IT-0.5.0-rc3.zip?raw=1) · [操作指南](reviews/0.5.0-rc3/source/GUIDE.md) · [实测看板](reviews/0.5.0-rc3/evidence/native-collaboration.png) · [验收报告](reviews/0.5.0-rc3/REPORT.md)
+候选版 `0.5.0-rc3` · [安装包](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip) · [操作指南](reviews/0.5.0-rc3/source/GUIDE.md) · [实测看板](reviews/0.5.0-rc3/evidence/native-collaboration.png) · [验收报告](reviews/0.5.0-rc3/REPORT.md)
 
 并行处理这类任务时，每个子代理都需要自己的上下文，彼此协调也要花时间。实际耗时和 token 用量取决于任务。简单问答或小改动，交给一个代理通常更省事。
 
@@ -348,7 +348,7 @@ $swarm-it 用 Python 标准库统计 [2, 8, 2, 4] 的个数、总和、均值和
 
 下面的命令适用于 Windows、PowerShell 7 和 Python 3.11+。脚本只依赖 Python 标准库。请确认你能登录 Codex 桌面端，并且在同一台电脑上能使用 `codex` CLI 和浏览器。
 
-下载[候选版压缩包](reviews/0.5.0-rc3/SWARM_IT-0.5.0-rc3.zip?raw=1)，核对 [SHA-256](reviews/0.5.0-rc3/SWARM_IT-0.5.0-rc3.zip.sha256) 后解压。在包含 `install.py` 和 `install_user.py` 的目录打开 PowerShell。两种安装方式选一种即可。
+下载[候选版压缩包](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip)，核对 [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip.sha256) 后解压。在包含 `install.py` 和 `install_user.py` 的目录打开 PowerShell。两种安装方式选一种即可。
 
 | 使用范围 | 安装方式 | 任务记录位置 |
 | --- | --- | --- |
@@ -416,3 +416,10 @@ python -B install.py --root $Project --apply
 这些[设计参考](reviews/0.5.0-rc3/source/docs/research/ecosystem.md)无需另行安装。
 
 宣传片开头 xQc 喊出“Swarm it!”的片段取自 [ClipKaboom](https://clipkaboom.com/c/xqc-swarm-it)。
+
+## 按平台下载
+
+| 平台 | 版本 | 安装指南 | 下载 | 校验 |
+| --- | --- | --- | --- | --- |
+| **Codex** | `0.5.0-rc3` | [安装说明](README.zh-CN.md#安装到-codex) | [下载 ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip.sha256) |
+| **DeepSeek Harness (DSH)** | 预览版 | [安装说明](dsh/README.zh-CN.md) | [下载 ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip.sha256) |

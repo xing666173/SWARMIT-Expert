@@ -57,3 +57,10 @@ python -I -S -B install_dsh.py --home $homePath --uninstall --apply
 ```
 
 卸载仅移除经清单核对的本次安装。保留项目、凭据和会话，检测到手工修改时拒绝覆盖。升级使用同样的安装命令加 --upgrade，先预览后加 --apply。
+
+## 按平台下载
+
+| 平台 | 版本 | 安装指南 | 下载 | 校验 |
+| --- | --- | --- | --- | --- |
+| **Codex** | `0.5.0-rc3` | [安装说明](https://github.com/xing666173/SWARMIT-Expert/blob/main/README.zh-CN.md#安装到-codex) | [下载 ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip.sha256) |
+| **DeepSeek Harness (DSH)** | 预览版 | [安装说明](https://github.com/xing666173/SWARMIT-Expert/blob/main/dsh/README.zh-CN.md) | [下载 ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip.sha256) |

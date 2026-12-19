@@ -59,3 +59,10 @@ python -I -S -B install_dsh.py --home $homePath --uninstall --apply
 ```
 
 The installer verifies ownership and preserves local edits by refusing mismatches. It leaves projects, provider settings and session history in place. To upgrade, preview the original install command with --upgrade, then add --apply.
+
+## Downloads by platform
+
+| Platform | Version | Setup | Download | Checksum |
+| --- | --- | --- | --- | --- |
+| **Codex** | `0.5.0-rc3` | [Install](https://github.com/xing666173/SWARMIT-Expert/blob/main/README.md#install-in-codex) | [Download ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/codex/downloads/SWARMIT-Codex-0.5.0-rc3.zip.sha256) |
+| **DeepSeek Harness (DSH)** | Preview | [Install](https://github.com/xing666173/SWARMIT-Expert/blob/main/dsh/README.md) | [Download ZIP](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip) | [SHA-256](https://github.com/xing666173/SWARMIT-Expert/raw/refs/heads/main/dsh/downloads/SWARMIT-DSH-preview.zip.sha256) |
